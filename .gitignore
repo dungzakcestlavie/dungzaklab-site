@@ -1,0 +1,15 @@
+
+# security: never commit secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.p8
+*.p12
+*.key
+*.jks
+*.keystore
+*.mobileprovision
+service-account*.json
+google-services.json
+GoogleService-Info.plist

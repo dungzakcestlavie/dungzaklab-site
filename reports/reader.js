@@ -131,6 +131,8 @@ function pnLinks(list,idx){
   if(idx<list.length-1)box.appendChild(mk(list[idx+1],1));
 }
 function error(message){
+  // 2026-12-10 (seo-soft404): 빈·잘못된·목록에 없는 report 주소는 검색엔진에 색인하지 않는다(화면은 그대로).
+  try{if(!document.querySelector('meta[name="robots"]')){var nm=document.createElement('meta');nm.name='robots';nm.content='noindex';document.head.appendChild(nm);}}catch(e){}
   status.textContent=message;
   paper.setAttribute('aria-busy','false');
 }

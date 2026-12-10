@@ -1,67 +1,22 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#052E38">
-<meta name="robots" content="noindex,follow">
-<title>Collector Edition | DUNGZAK LAB</title>
-<style>
-:root{color-scheme:dark;--gold:#E6CC86;--line:#B49852;--scale:1}
-*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at 50% 18%,#0B484B 0%,#052E38 47%,#02151E 100%);color:var(--gold);font-family:Georgia,"Noto Serif KR","Malgun Gothic",serif;font-size:calc(1rem * var(--scale));min-height:100vh;min-height:100dvh;line-height:1.7;overflow-wrap:anywhere}
-main{max-width:760px;margin:auto;padding:calc(24px + env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) calc(36px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));text-align:center}
-nav,.settings{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
-button,a{font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:5px;padding:.55em .9em;min-height:44px;cursor:pointer;text-decoration:none}
-button[aria-pressed=true]{background:var(--gold);color:#02151E}
-:focus-visible{outline:3px solid #fff;outline-offset:4px}
-h1{font-weight:400;font-size:2.2em;line-height:1.25;letter-spacing:.025em;margin:1.6em 0 .3em}
-.tag{letter-spacing:.1em;font-size:.85em}
-hr{width:85px;border:0;border-top:1px solid var(--line);margin:2em auto}
-.view{width:100%;margin-top:18px}
-.panel{margin:12px auto;padding:16px;border:1px solid var(--line);border-radius:6px}
-.panel[hidden],[hidden]{display:none!important}
-.status{font-size:1.3em;margin:0 0 .6em}
-.links{display:grid;gap:14px;margin:2em 0}
-.links a{display:block;padding:.85em}
-footer{margin-top:2em;font-size:.9em}
-body.high{background:#000;color:#fff;--gold:#fff;--line:#fff}
-@media(max-width:400px){h1{font-size:1.8em}main{padding-left:16px;padding-right:16px}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta http-equiv="refresh" content="0; url=https://dungzak-collector-private-qa.jubilantclematis4.chatgpt.site/">
+  <title>Collector Edition | DUNGZAK LAB</title>
+  <style>
+    body { margin: 0; padding: 2rem; color: #e6cc86; background: #052e38; font: 1rem/1.6 system-ui, sans-serif; }
+    main { max-width: 36rem; margin: 12vh auto 0; }
+    a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; }
+  </style>
 </head>
 <body>
-<main>
-<nav aria-label="Language">
-<button type="button" data-lang="KR" aria-pressed="true">KR</button>
-<button type="button" data-lang="EN" aria-pressed="false">EN</button>
-<button type="button" data-lang="KREN" aria-pressed="false">KREN</button>
-</nav>
-<button type="button" class="view" id="view" aria-expanded="false" aria-controls="panel">Aa <span data-kr="보기 설정" data-en="View Settings">보기 설정</span></button>
-<div class="panel" id="panel" hidden>
-<div class="settings" role="group" aria-label="Text size">
-<button type="button" data-scale="1" aria-pressed="true">100%</button>
-<button type="button" data-scale="1.25" aria-pressed="false">125%</button>
-<button type="button" data-scale="1.5" aria-pressed="false">150%</button>
-<button type="button" data-scale="2" aria-pressed="false">200%</button>
-<button type="button" id="contrast" aria-pressed="false" data-kr="고대비" data-en="High contrast">고대비</button>
-<button type="button" id="reset" data-kr="기본값 복원" data-en="Reset">기본값 복원</button>
-</div></div>
-<h1>Collector Edition</h1>
-<p class="tag">The Art of Collecting</p>
-<hr>
-<p class="status" data-kr="서비스 준비 중" data-en="Coming Soon">서비스 준비 중</p>
-<p data-kr="예술가와 소장자, 예술을 사랑하는 모든 사람이 작품을 통해 연결되는 공간을 준비하고 있습니다." data-en="A space where artists, collectors and everyone who loves art can connect through artworks is in development.">예술가와 소장자, 예술을 사랑하는 모든 사람이 작품을 통해 연결되는 공간을 준비하고 있습니다.</p>
-<p data-kr="로그인, 작품 등록 및 PDF 도록 기능은 아직 제공되지 않습니다." data-en="Login, artwork registration and PDF catalogues are not available yet.">로그인, 작품 등록 및 PDF 도록 기능은 아직 제공되지 않습니다.</p>
-<div class="links">
-<a href="/discover">COSMOS — Connected Art Network</a>
-<a href="/app/">ARCHIVE PRO — ARTIST EDITION</a>
-<a href="/" data-kr="홈으로 돌아가기" data-en="Back to DUNGZAK LAB">홈으로 돌아가기</a>
-</div>
-<footer>Existence Needs No Proof.<br><span data-kr="존재는 증명하지 않는다." data-en="Existence Needs No Proof.">존재는 증명하지 않는다.</span></footer>
-</main>
-<script>
-(()=>{const key='collector-preview-view-v1';let state={lang:'KR',scale:1,high:false};try{const saved=JSON.parse(localStorage.getItem(key)||'{}');if(['KR','EN','KREN'].includes(saved.lang))state.lang=saved.lang;if([1,1.25,1.5,2].includes(saved.scale))state.scale=saved.scale;state.high=saved.high===true}catch(e){}
-function render(){document.documentElement.lang=state.lang==='EN'?'en':'ko';document.documentElement.style.setProperty('--scale',state.scale);document.body.classList.toggle('high',state.high);document.querySelectorAll('[data-kr][data-en]').forEach(e=>{e.replaceChildren();if(state.lang!=='EN'){const k=document.createElement('span');k.lang='ko';k.textContent=e.dataset.kr;e.append(k)}if(state.lang==='KREN')e.append(document.createElement('br'));if(state.lang!=='KR'){const n=document.createElement('span');n.lang='en';n.textContent=e.dataset.en;e.append(n)}});document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===state.lang)));document.querySelectorAll('[data-scale]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.scale)===state.scale)));document.getElementById('contrast').setAttribute('aria-pressed',String(state.high));try{localStorage.setItem(key,JSON.stringify(state))}catch(e){}}
-document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{state.lang=b.dataset.lang;render()});document.querySelectorAll('[data-scale]').forEach(b=>b.onclick=()=>{state.scale=Number(b.dataset.scale);render()});document.getElementById('contrast').onclick=()=>{state.high=!state.high;render()};document.getElementById('reset').onclick=()=>{state.scale=1;state.high=false;render()};document.getElementById('view').onclick=()=>{const p=document.getElementById('panel');p.hidden=!p.hidden;document.getElementById('view').setAttribute('aria-expanded',String(!p.hidden))};render()})();
-</script>
-</body></html>
+  <main>
+    <h1>Collector Edition</h1>
+    <a href="https://dungzak-collector-private-qa.jubilantclematis4.chatgpt.site/" rel="noreferrer">소유자 전용 테스트 페이지 열기</a>
+  </main>
+</body>
+</html>

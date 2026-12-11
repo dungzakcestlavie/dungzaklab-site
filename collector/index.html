@@ -4397,7 +4397,8 @@ module.exports = QRCode;
     var cloudMeta = document.querySelector('meta[name="archivepro-collector-cloud"]');
     var fsPort = params.get('archivepro-firestore'), stPort = params.get('archivepro-storage');
     var cloudOn = local ? (/^[0-9]{2,5}$/.test(fsPort || '') && /^[0-9]{2,5}$/.test(stPort || ''))
-      : !!(cloudMeta && cloudMeta.content === 'enabled');
+      : !!(cloudMeta && cloudMeta.content === 'enabled') || params.get('archivepro-cloud') === 'verify';
+    // ?archivepro-cloud=verify: owner verification on the production rules before the meta is switched on for everyone.
     if (cloudOn && window.ArchiveProCollectorCloud && typeof window.firebase.storage === 'function') {
       var cloudApp = window.firebase.app('archivepro-collector');
       var cloudDb = cloudApp.firestore();

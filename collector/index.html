@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#052E38">
 <meta name="robots" content="noindex,follow">
 <meta name="collector-public-entry" content="enabled">
+<meta name="archivepro-collector-cloud" content="enabled">
 <title>Collector Edition | DUNGZAK LAB</title>
 <link rel="icon" type="image/png" sizes="16x16" href="./brand/favicon-16.png" data-collector-relative>
 <link rel="icon" type="image/png" sizes="32x32" href="./brand/favicon-32.png" data-collector-relative>
@@ -1464,6 +1465,31 @@
   .admin-save-row p { flex: 1 1 12em; margin: 0; color: #FFD9A0 !important; }
   .admin-history { padding-inline-start: 1.2em; line-height: 1.7; } .admin-history span { color: #D5DAE2; }
   .admin-back { margin-bottom: 8px; }
+  /* ELSOL 2026-12-12: 내 공개 페이지 · 영구 QR */
+  .pubqr { display: grid; justify-items: center; gap: 12px; margin: 16px 0 24px; }
+  .pubqr-canvas { background: #fff; padding: 10px; border-radius: 12px; width: min(260px, 70vw); }
+  .pubqr-canvas figure, .pubqr-canvas canvas { width: 100%; margin: 0; } .pubqr-canvas figcaption { display: none; }
+  .pubqr-canvas p, .pubqr-canvas a { display: none; }
+  .pubqr-url { margin: 0; overflow-wrap: anywhere; text-align: center; } .pubqr-url a { color: #F5D77E; }
+  .pubqr-actions { justify-content: center; }
+  .pubqr-zoom { position: fixed; inset: 0; z-index: 1000; background: rgba(5, 12, 24, .94); display: grid; place-content: center;
+    justify-items: center; gap: 16px; padding: 24px; }
+  .pubqr-zoom img { width: min(86vw, 86vh, 640px); height: auto; background: #fff; padding: 16px; border-radius: 16px; image-rendering: pixelated; }
+  .pubqr-zoom p { color: #F5D77E; margin: 0; overflow-wrap: anywhere; text-align: center; }
+  .pub-works { display: grid; gap: 8px; border: 1px solid rgba(240, 201, 110, .45); border-radius: 12px; padding: 12px 14px; max-height: 50vh; overflow: auto; }
+  .pub-work { display: flex; gap: 8px; align-items: baseline; }
+  .pub-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); margin: 16px 0; }
+  .pub-card { border: 1px solid rgba(240, 201, 110, .35); border-radius: 12px; padding: 12px; }
+  .pub-card .pub-thumb { width: 100%; height: auto; border-radius: 8px; display: block; margin-bottom: 8px; }
+  .pub-card h3 { color: #F5D77E; font-size: 1.0625rem; margin: 0 0 4px; }
+  /* ELSOL 2026-12-12: collector name (warm gold, golden-ratio spacing) between subtitle and KR/EN/KREN */
+  .collector-name { text-align: center; margin-block: calc(.618rem * -.2) .618rem; }
+  .collector-name-text { margin: 0; font-family: "Cosmos Cormorant", "Noto Serif CJK KR", "Iowan Old Style", Georgia, serif;
+    font-size: clamp(1.25rem, calc(1rem + 1.2vw), 1.9rem); font-weight: 700; line-height: 1.3; letter-spacing: .04em;
+    color: #C9962E !important; overflow-wrap: anywhere; text-wrap: balance; }
+  :root[data-contrast="true"] .collector-name-text { color: #FFD27A !important; }
+  .collector-name-setup:not(#elsol-specificity) { min-height: 44px; font-size: 1rem; color: #F5D77E; border: 1px dashed rgba(240, 201, 110, .7); background: transparent; }
+  .masthead .languages { justify-content: center; }
 </style>
 
 <meta name="collector-pwa" content="https://dungzaklab.art/collector/">
@@ -1475,6 +1501,7 @@
 <h1><button type="button" id="collector-home-reset" data-action="home-reset" aria-label="Collector Edition · 홈 화면 초기화">COLLECTOR EDITION</button></h1>
 <p lang="en">The Art of Collecting</p>
 </div>
+<div id="collector-name" class="collector-name" aria-live="polite" hidden></div>
 <div class="languages" aria-label="언어 · Language">
 <button data-lang="KR" lang="ko">KR</button><button data-lang="EN" lang="en">EN</button><button data-lang="KREN">KREN</button>
 </div>
@@ -3322,6 +3349,12 @@ module.exports = QRCode;
         && publicPath.test(parsed.pathname) && !parsed.search) {
       return parsed;
     }
+    // ELSOL 2026-12-12: permanent personal collector address /collector/<slug> (https; http only on a local test host)
+    const localHost = ["localhost", "127.0.0.1"].includes(page.hostname) && parsed.protocol === "http:";
+    if (demo !== true && publicationConfirmed === true && sameSite && (parsed.protocol === "https:" || localHost)
+        && /^\/collector\/[a-z0-9][a-z0-9-]{1,29}$/.test(parsed.pathname) && !parsed.search) {
+      return parsed;
+    }
     throw new TypeError("A verified public HTTPS URL or local preview URL is required.");
   }
 
@@ -4798,6 +4831,9 @@ module.exports = QRCode;
 (function (global) {
   'use strict';
   var ADMIN_ROLES = ['admin', 'super_admin'];
+  // 공개 주소 https://dungzaklab.art/collector/<slug> — Firestore 규칙 collectorSlugOk 와 같은 조건
+  var PUBLIC_SLUG = /^[a-z0-9][a-z0-9-]{1,29}$/;
+  var RESERVED_SLUGS = ['p', 'c', 'w', 'brand', 'fonts', 'pwa', 'admin', 'app', 'index', 'api', 'assets', 'collector', 'cosmos', 'discover', 'archivepro', 'login', 'settings'];
 
   function iso(value) {
     try { if (value && typeof value.toDate === 'function') return value.toDate().toISOString(); } catch (_) {}
@@ -4882,8 +4918,47 @@ module.exports = QRCode;
         return snap.docs.map(function (doc) { var d = doc.data() || {}; return Object.assign({ id: doc.id }, d, { createdAt: iso(d.createdAt) }); });
       });
     }
+    // ---- 공개 컬렉터 페이지·영구 QR (2026-12-12): collector_public_pages/{slug} ----
+    // 공개 키만 저장한다(이름·소개·국가, 작품번호·제목·작가·재료·크기·연도·작은 썸네일). 메모·구입처·가격·문서는 넣지 않는다.
+    function pageOf(doc) { var d = doc.data() || {}; return Object.assign({ id: doc.id }, d, { updatedAt: iso(d.updatedAt) }); }
+    function readPublicPage(slug) {
+      if (!PUBLIC_SLUG.test(String(slug || ''))) return Promise.resolve(null);
+      return db.doc('collector_public_pages/' + slug).get().then(function (doc) { return doc.exists ? pageOf(doc) : null; },
+        function (error) { if (error && error.code === 'permission-denied') return null; throw error; });
+    }
+    function findOwnPublicPage() {
+      var uid = options.uid();
+      if (!uid) return Promise.resolve(null);
+      return db.collection('collector_public_pages').where('uid', '==', uid).limit(1).get().then(function (snap) {
+        return snap.empty ? null : pageOf(snap.docs[0]);
+      });
+    }
+    function savePublicPage(slug, page, previousSlug) {
+      var uid = options.uid();
+      if (!uid) return Promise.reject(new Error('signed-out'));
+      if (!PUBLIC_SLUG.test(slug) || RESERVED_SLUGS.indexOf(slug) !== -1) return Promise.reject(Object.assign(new Error('slug'), { code: 'invalid-slug' }));
+      var ref = db.doc('collector_public_pages/' + slug);
+      return ref.get().then(function (doc) {
+        if (doc.exists && (doc.data() || {}).uid !== uid) throw Object.assign(new Error('taken'), { code: 'slug-taken' });
+      }, function (error) {
+        if (error && error.code === 'permission-denied') throw Object.assign(new Error('taken'), { code: 'slug-taken' });
+        throw error;
+      }).then(function () {
+        var batch = db.batch();
+        batch.set(ref, { slug: slug, uid: uid, published: page.published === true,
+          profile: { name: page.profile.name, title: page.profile.title || '', bio: page.profile.bio || '', country: page.profile.country || '' },
+          works: (page.works || []).slice(0, 36), updatedAt: FieldValue.serverTimestamp() });
+        if (previousSlug && previousSlug !== slug) batch.delete(db.doc('collector_public_pages/' + previousSlug));
+        return batch.commit();
+      });
+    }
+    function deletePublicPage(slug) {
+      if (!PUBLIC_SLUG.test(String(slug || ''))) return Promise.resolve();
+      return db.doc('collector_public_pages/' + slug).delete();
+    }
     return Object.freeze({ role: role, isAdmin: isAdmin, listAuthUsers: listAuthUsers, listWorkspaces: listWorkspaces,
-      listAccess: listAccess, readOwnAccess: readOwnAccess, requestAccess: requestAccess, setAccess: setAccess, listLogs: listLogs });
+      listAccess: listAccess, readOwnAccess: readOwnAccess, requestAccess: requestAccess, setAccess: setAccess, listLogs: listLogs,
+      readPublicPage: readPublicPage, findOwnPublicPage: findOwnPublicPage, savePublicPage: savePublicPage, deletePublicPage: deletePublicPage });
   }
 
   // Effective Collector access from an admin grant (store subscriptions are separate and not part of this record).
@@ -4896,7 +4971,8 @@ module.exports = QRCode;
     return 'active';
   }
 
-  global.ArchiveProCollectorAdmin = Object.freeze({ create: create, accessState: accessState, ADMIN_ROLES: ADMIN_ROLES });
+  global.ArchiveProCollectorAdmin = Object.freeze({ create: create, accessState: accessState, ADMIN_ROLES: ADMIN_ROLES,
+    PUBLIC_SLUG: PUBLIC_SLUG, RESERVED_SLUGS: RESERVED_SLUGS });
   if (typeof module !== 'undefined' && module.exports) module.exports = global.ArchiveProCollectorAdmin;
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -5590,6 +5666,12 @@ const localPreviewURL = id => {
 };
 const requestedPreview = new URLSearchParams(location.search).get('preview');
 const requestedPublic = /^\/collector\/([pwc])\/([a-f0-9]{32})\/?$/.exec(location.pathname);
+// ELSOL 2026-12-12: permanent personal address https://dungzaklab.art/collector/<slug> (404.html → ?c=<slug>)
+const requestedCollectorSlug = (() => {
+  const fromPath = /^\/collector\/([a-z0-9][a-z0-9-]{1,29})\/?$/.exec(location.pathname)?.[1];
+  const slug = fromPath || new URLSearchParams(location.search).get('c') || '';
+  return /^[a-z0-9][a-z0-9-]{1,29}$/.test(slug) && !['p', 'c', 'w', 'brand', 'fonts', 'pwa'].includes(slug) ? slug : '';
+})();
 
 const verificationText = () => t('실제 인증 연결 대기 중입니다. 아래 양식은 화면 확인용입니다.',
   'Live authentication is pending. The form below is for interface review.');
@@ -5761,7 +5843,8 @@ const pages = {
   home: ['홈', 'Home'], cosmos: ['COSMOS', 'COSMOS'],
   collection: ['컬렉션', 'Collection'], add: ['작품 등록', 'Add work'],
   pdf: ['PDF 도록', 'PDF catalogue'], profile: ['내 컬렉터 이야기', 'My Collector Story'],
-  settings: ['설정', 'Settings'], manage: ['관리 메뉴', 'Manage'], admin: ['관리자 대시보드', 'Admin dashboard']
+  settings: ['설정', 'Settings'], manage: ['관리 메뉴', 'Manage'], admin: ['관리자 대시보드', 'Admin dashboard'],
+  mypage: ['내 공개 페이지 · QR', 'My public page · QR'], publicpage: ['컬렉터 공개 페이지', 'Collector page']
 };
 const label = page => page === 'cosmos' ? 'COSMOS' : page === 'profile' && mode === 'KREN'
   ? pages.profile.join(' / ') : t(...pages[page]);
@@ -5812,6 +5895,11 @@ function accountBar() {
       ...(connectedAuth.capabilities.signOut ? [button('sign-out', t('로그아웃', 'Sign out'))] : []));
     return;
   }
+  if (localMode && cloudLoaded && commonAccount() && authState === 'authenticated') {
+    byId('account').innerHTML = actions(manageButton(),
+      ...(connectedAuth.capabilities.signOut ? [button('sign-out', t('로그아웃', 'Sign out'))] : []));
+    return;
+  }
   if (localMode) {
     byId('account').innerHTML = actions('<span>' + (cloudLoaded
       ? t('ARCHIVE PRO 계정에 저장 · 기기 간 동기화', 'Saved to your ARCHIVE PRO account · synced across devices') +
@@ -5829,6 +5917,19 @@ function accountBar() {
   byId('account').innerHTML = actions(
     ...(active !== 'auth' && canSignIn()
       ? [button('auth', t('로그인', 'SIGN IN'), 'login')] : []));
+}
+
+// ELSOL 2026-12-12: signed-in collector's own registered Collector name (never the e-mail) above KR/EN/KREN.
+function collectorNameBar() {
+  const box = byId('collector-name');
+  if (!box) return;
+  const signedIn = commonAccount() && authState === 'authenticated' && cloudLoaded && active !== 'publicpage';
+  box.hidden = !signedIn;
+  if (!signedIn) { box.innerHTML = ''; return; }
+  const name = bilingual(state.profile?.name).replace('</span><span', '</span> <span');
+  box.innerHTML = name ? '<p class="collector-name-text">' + name + '</p>'
+    : '<button type="button" class="collector-name-setup" data-action="navigate" data-id="profile">' +
+      t('컬렉터 이름을 등록해 주세요', 'Add your collector name') + '</button>';
 }
 
 function collectorIdentity() {
@@ -5853,17 +5954,20 @@ function render(focus = false) {
     'Collector Edition · ' + t('홈 화면 초기화', 'Reset and return home'));
   accountBar();
   collectorIdentity();
+  collectorNameBar();
   // ELSOL 2026-12-11: four main menus; the COLLECTOR EDITION title returns home (home-reset).
   byId('nav').innerHTML = ['cosmos', 'collection', 'add', 'pdf'].map(page =>
     '<button type="button" data-action="navigate" data-id="' + page + '"' +
     (active === page ? ' aria-current="page" class="active"' : '') + '>' + label(page) + '</button>').join('') +
     '<a class="button lab-home" href="https://dungzaklab.art/">' +
     bilingual({kr: 'DUNGZAK LAB 홈', en: 'DUNGZAK LAB HOME'}) + '</a>';
-  const screens = {home, cosmos, collection, add, pdf, profile, settings, auth, preview, manage, admin: adminScreen};
+  const screens = {home, cosmos, collection, add, pdf, profile, settings, auth, preview, manage, admin: adminScreen,
+    mypage: myPageScreen, publicpage: publicPageScreen};
   clearUploadPreviews();
   main.innerHTML = screens[active]();
   if (active === 'cosmos' || active === 'collection' || active === 'pdf') updateResults();
   if (active === 'profile' || active === 'preview') setQR();
+  if (active === 'mypage' || active === 'publicpage') afterPublicRender();
   if (viewer.open && previewItem) drawViewer(previewItem);
   if (focus) main.focus();
 }
@@ -6061,6 +6165,11 @@ async function refreshServices() {
   }
   if (generation !== authGeneration) return;
   void refreshAdminRole(generation);
+  // ELSOL 2026-12-12: after sign-in the account workspace opens by itself (no separate "start" button).
+  if (cloudAvailable() && !localMode && !requestedPublic && !requestedPreview && !requestedCollectorSlug) {
+    await enterLocal(['auth', 'home'].includes(active) ? 'home' : active);
+    if (generation !== authGeneration) return;
+  }
   if (window.collectorServer?.enabled && requestedPublic) {
     try {
       const [, target, id] = requestedPublic;
@@ -6093,6 +6202,7 @@ const isAdminRole = () => ['admin', 'super_admin'].includes(adminRole);
 async function refreshAdminRole(generation) {
   const before = adminRole;
   adminRole = null; ownAccess = undefined;
+  myPage = undefined;
   if (commonAccount() && authState === 'authenticated' && window.archiveProAdmin) {
     try { adminRole = await window.archiveProAdmin.role(true); } catch { adminRole = null; }
     try { ownAccess = await window.archiveProAdmin.readOwnAccess(); } catch { ownAccess = null; }
@@ -6133,8 +6243,8 @@ function manage() {
     tile('collection', '컬렉션 관리', 'Manage collections', '') +
     tile('pdf', 'PDF 도록 생성', 'Create PDF catalogue', '') +
     tile('cosmos', 'COSMOS', 'COSMOS', 'We Are the Cosmos') +
-    tile('profile', '내 QR 코드', 'My QR code', t('공개 컬렉터 이야기', 'Public Collector Story')) +
-    tile('profile', '공개 페이지 관리', 'Public page settings', '') +
+    tile('mypage', '내 QR 코드', 'My QR code', t('평생 유지 · 다운로드 · 공유', 'Lifetime · download · share')) +
+    tile('mypage', '공개 페이지 관리', 'Public page settings', 'dungzaklab.art/collector/…') +
     '</div>' +
     '<section class="manage-account-panel"><h3>' + t('계정 및 구독 관리', 'Account and subscription') + '</h3>' +
     '<dl class="manage-kv"><div><dt>' + t('Collector 이용 권한', 'Collector access') + '</dt><dd>' + access + '</dd></div>' +
@@ -6145,6 +6255,181 @@ function manage() {
       t('관리자 대시보드', 'Admin dashboard') + '</button>' : '') +
     (connectedAuth.capabilities.signOut ? button('sign-out', t('로그아웃', 'Sign out')) : '') + '</div></section>';
 }
+// ---- ELSOL 2026-12-12: 내 공개 페이지 · 영구 QR (ONCE COLLECTOR, ALWAYS COLLECTOR — 구독과 무관하게 평생 유지) ----
+var PUBLIC_BASE = 'https://dungzaklab.art/collector/';
+var myPage;            // undefined: not loaded · null: none · object
+var myPageLoading = false;
+var publicView;        // undefined: loading · null: not found · object
+const publicAddress = slug => (['localhost', '127.0.0.1'].includes(location.hostname) ? location.origin + '/collector/' : PUBLIC_BASE) + slug;
+const slugSuggestion = () => {
+  const source = String(state.profile?.name?.en || '').normalize('NFKD').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30);
+  return /^[a-z0-9][a-z0-9-]{1,29}$/.test(source) ? source : '';
+};
+async function loadMyPage(force = false) {
+  if (!window.archiveProAdmin || myPageLoading || (myPage !== undefined && !force)) return;
+  myPageLoading = true;
+  try { myPage = await window.archiveProAdmin.findOwnPublicPage(); } catch { myPage = null; }
+  myPageLoading = false;
+  if (active === 'mypage') render();
+}
+function qrBlock(slug) {
+  return '<div class="pubqr"><div id="pubqr-canvas" class="pubqr-canvas"></div>' +
+    '<p class="pubqr-url"><a href="' + h(publicAddress(slug)) + '" rel="noreferrer">' + h(publicAddress(slug)) + '</a></p>' +
+    '<div class="actions pubqr-actions">' + button('qr-zoom', t('크게 보기', 'Enlarge')) +
+    '<a class="button" id="pubqr-download" download="collector-' + h(slug) + '-qr.png" href="#">' + t('PNG 다운로드', 'Download PNG') + '</a>' +
+    button('qr-share', t('공유', 'Share')) + button('qr-copy', t('주소 복사', 'Copy address')) + '</div></div>';
+}
+function myPageScreen() {
+  if (!(commonAccount() && authState === 'authenticated' && window.archiveProAdmin)) {
+    return '<section class="panel">' + heading('mypage') + notice(t('로그인하면 나만의 공개 페이지와 영구 QR 코드를 만들 수 있습니다.',
+      'Sign in to create your public page and permanent QR code.')) +
+      (canSignIn() ? actions(button('auth', t('로그인', 'SIGN IN'), 'login')) : '') + '</section>';
+  }
+  if (myPage === undefined) { loadMyPage(); return '<section class="panel">' + heading('mypage') + notice(t('불러오는 중…', 'Loading…')) + '</section>'; }
+  const page = myPage || {};
+  const chosen = new Set((page.works || []).map(w => w.code).filter(Boolean));
+  const works = (state.works || []).filter(item => !item.trashedAt && item.code);
+  const name = page.profile?.name || state.profile?.name || {kr: '', en: ''};
+  const bio = page.profile?.bio || {kr: '', en: ''};
+  const list = works.length ? works.slice(0, 200).map(item => '<label class="pub-work"><input type="checkbox" name="work" value="' + h(item.code) + '"' +
+      (chosen.has(item.code) ? ' checked' : '') + '> <span class="art-code">' + h(item.code) + '</span> ' + titleOf(item) + '</label>').join('')
+    : notice(t('공개할 수 있는 작품이 아직 없습니다. 작품을 등록하면 작품번호가 생깁니다.', 'No works yet. Registered works receive an ID.'));
+  return '<section class="manage-page pub-manage"><h2>' + label('mypage') + '</h2>' +
+    notice(t('공개 페이지와 QR 코드는 구독이 끝나도 평생 유지됩니다. 메모·구입처·구입가·소장 이력·문서는 절대 공개되지 않습니다.',
+      'Your public page and QR code stay for life, even after a subscription ends. Notes, sources, prices, provenance and documents are never published.')) +
+    (page.slug ? qrBlock(page.slug) + '<p class="form-hint">' + (page.published ? t('공개 중', 'Published') : t('비공개 · QR을 스캔하면 "공개되지 않은 페이지"로 표시됩니다', 'Not published · the QR shows a not-published notice')) + '</p>' : '') +
+    '<form id="mypage-form" class="cform form-grid">' +
+    '<label>' + t('공개 주소', 'Public address') + ' <span class="form-hint">dungzaklab.art/collector/</span>' +
+    '<input name="slug" required pattern="[a-z0-9][a-z0-9\\-]{1,29}" maxlength="30" autocomplete="off" autocapitalize="off" spellcheck="false" value="' +
+    h(page.slug || slugSuggestion()) + '"></label>' +
+    '<p class="form-hint">' + t('영문 소문자·숫자·하이픈 2~30자. 한 번 정한 주소는 바꾸지 않는 것을 권장합니다(QR이 바뀝니다).',
+      '2–30 lowercase letters, digits or hyphens. Keep it unchanged once printed — changing it changes the QR.') + '</p>' +
+    '<label>' + t('공개 이름 (국문)', 'Public name (Korean)') + '<input name="namekr" maxlength="80" value="' + h(name.kr || '') + '"></label>' +
+    '<label>' + t('공개 이름 (영문)', 'Public name (English)') + '<input name="nameen" maxlength="80" value="' + h(name.en || '') + '"></label>' +
+    '<label>' + t('짧은 소개 (국문)', 'Short bio (Korean)') + '<textarea name="biokr" maxlength="600">' + h(bio.kr || '') + '</textarea></label>' +
+    '<label>' + t('짧은 소개 (영문)', 'Short bio (English)') + '<textarea name="bioen" maxlength="600">' + h(bio.en || '') + '</textarea></label>' +
+    '<fieldset class="pub-works"><legend>' + t('공개할 작품 (최대 36점, 선택한 것만 공개)', 'Works to show (up to 36, only those selected)') + '</legend>' + list + '</fieldset>' +
+    '<label><input type="checkbox" name="published"' + (page.published ? ' checked' : '') + '> ' +
+    t('이 페이지를 공개합니다', 'Publish this page') + '</label>' +
+    '<div class="actions"><button type="submit">' + t('저장', 'Save') + '</button>' +
+    (page.slug && page.published ? button('mypage-unpublish', t('공개 중지', 'Unpublish')) : '') +
+    button('navigate', t('관리 메뉴', 'Manage'), 'manage') + '</div></form></section>';
+}
+async function thumbOf(dataUrl) {
+  if (!/^data:image\//.test(dataUrl || '')) return '';
+  try {
+    const img = new Image(); img.src = dataUrl; await img.decode();
+    for (const [edge, q] of [[320, .72], [260, .62], [200, .55], [160, .5]]) {
+      const scale = Math.min(1, edge / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(img.naturalWidth * scale)); c.height = Math.max(1, Math.round(img.naturalHeight * scale));
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      const out = c.toDataURL('image/jpeg', q);
+      if (out.length <= 24000) return out;
+    }
+  } catch {}
+  return '';
+}
+const pairOf = v => ({kr: String(v?.kr || '').slice(0, 200), en: String(v?.en || '').slice(0, 200)});
+async function saveMyPage(formEl) {
+  const data = new FormData(formEl);
+  const slug = String(data.get('slug') || '').trim().toLowerCase();
+  const codes = new Set(data.getAll('work').map(String));
+  if (codes.size > 36) { report(t('공개 작품은 최대 36점입니다.', 'Up to 36 works can be shown.')); return; }
+  const works = [];
+  for (const item of state.works || []) {
+    if (item.trashedAt || !codes.has(item.code)) continue;
+    const entry = {code: item.code, title: pairOf(item.title), artist: pairOf(item.artist), material: pairOf(item.material),
+      size: String(item.size || '').slice(0, 120), year: String(item.year || '').slice(0, 40)};
+    const thumb = item.referenceKey ? '' : await thumbOf(item.image);
+    if (thumb) entry.thumb = thumb;
+    works.push(entry);
+  }
+  const page = {published: data.get('published') === 'on',
+    profile: {name: {kr: String(data.get('namekr') || '').slice(0, 80), en: String(data.get('nameen') || '').slice(0, 80)},
+      title: '', bio: {kr: String(data.get('biokr') || '').slice(0, 600), en: String(data.get('bioen') || '').slice(0, 600)}, country: ''},
+    works};
+  try {
+    await window.archiveProAdmin.savePublicPage(slug, page, myPage?.slug || '');
+    await loadMyPage(true);
+    report(page.published ? t('공개 페이지를 저장했습니다. QR 코드는 이 주소로 평생 유지됩니다.', 'Saved. The QR code keeps this address for life.')
+      : t('비공개로 저장했습니다.', 'Saved as not published.'));
+  } catch (error) {
+    report(error?.code === 'slug-taken' ? t('이미 사용 중인 주소입니다. 다른 주소를 입력해 주세요.', 'That address is taken. Please choose another.')
+      : error?.code === 'invalid-slug' ? t('주소 형식을 확인해 주세요(영문 소문자·숫자·하이픈 2~30자).', 'Check the address format.')
+        : t('저장하지 못했습니다. 잠시 후 다시 시도해 주세요.', 'Could not save. Please try again.'));
+  }
+}
+async function unpublishMyPage() {
+  if (!myPage?.slug) return;
+  try {
+    await window.archiveProAdmin.savePublicPage(myPage.slug, {...myPage, published: false, works: myPage.works || []}, '');
+    await loadMyPage(true); report(t('공개를 중지했습니다. 주소와 QR은 그대로 보관됩니다.', 'Unpublished. The address and QR are kept.'));
+  } catch { report(t('변경하지 못했습니다.', 'Could not update.')); }
+}
+async function loadPublicView() {
+  if (publicView !== undefined || !requestedCollectorSlug) return;
+  try { publicView = window.archiveProAdmin ? await window.archiveProAdmin.readPublicPage(requestedCollectorSlug) : null; }
+  catch { publicView = null; }
+  if (publicView && !publicView.published) publicView = null;
+  if (active === 'publicpage') render();
+}
+function publicPageScreen() {
+  if (publicView === undefined) { loadPublicView(); return '<section class="panel">' + notice(t('불러오는 중…', 'Loading…')) + '</section>'; }
+  if (!publicView) {
+    return '<section class="panel">' + heading('publicpage') + notice(t('공개되지 않았거나 존재하지 않는 페이지입니다.', 'This page is not published or does not exist.')) +
+      actions(go('cosmos'), go('home')) + '</section>';
+  }
+  const p = publicView.profile || {};
+  const works = (publicView.works || []).map(w => '<article class="art-card pub-card">' +
+    (w.thumb ? imageMarkup(w.thumb, 'pub-thumb') : '') +
+    '<h3>' + (bilingual(w.title) || untitled()) + ' <span class="art-code">· ' + h(w.code || '') + '</span></h3>' +
+    '<p>' + bilingual(w.artist) + '</p><p class="form-hint">' + [bilingual(w.material), h(w.size || ''), h(w.year || '')].filter(Boolean).join(' · ') + '</p></article>').join('');
+  return '<section class="manage-page pub-view"><h2>' + (bilingual(p.name) || label('publicpage')) + '</h2>' +
+    (bilingual(p.bio) ? '<p class="reader-bio">' + bilingual(p.bio) + '</p>' : '') +
+    '<div class="pub-grid">' + (works || empty()) + '</div>' + qrBlock(publicView.slug) + '</section>';
+}
+function afterPublicRender() {
+  const slug = active === 'mypage' ? myPage?.slug : publicView?.slug;
+  const box = byId('pubqr-canvas');
+  if (!slug || !box || box.children.length) return;
+  try {
+    const canvas = window.renderCollectorQR(box, publicAddress(slug), {publicationConfirmed: true, mode, compact: true});
+    const link = byId('pubqr-download');
+    if (canvas && link) link.href = canvas.toDataURL('image/png');
+  } catch { box.textContent = t('QR을 표시할 수 없습니다.', 'The QR code is unavailable.'); }
+}
+function currentPublicAddress() {
+  const slug = active === 'mypage' ? myPage?.slug : publicView?.slug;
+  return slug ? publicAddress(slug) : '';
+}
+function openQrZoom() {
+  const canvas = byId('pubqr-canvas')?.querySelector('canvas');
+  if (!canvas) return;
+  const overlay = document.createElement('div');
+  overlay.className = 'pubqr-zoom'; overlay.setAttribute('role', 'dialog'); overlay.setAttribute('aria-modal', 'true');
+  overlay.setAttribute('aria-label', t('QR 코드 크게 보기', 'Enlarged QR code'));
+  const img = document.createElement('img'); img.src = canvas.toDataURL('image/png'); img.alt = currentPublicAddress();
+  const close = document.createElement('button'); close.type = 'button'; close.textContent = t('닫기', 'Close');
+  const caption = document.createElement('p'); caption.textContent = currentPublicAddress();
+  const done = () => { overlay.remove(); document.removeEventListener('keydown', onKey); byId('pubqr-canvas')?.focus?.(); };
+  const onKey = e => { if (e.key === 'Escape') done(); };
+  close.addEventListener('click', done); overlay.addEventListener('click', e => { if (e.target === overlay) done(); });
+  document.addEventListener('keydown', onKey);
+  overlay.append(img, caption, close); document.body.append(overlay); close.focus();
+}
+async function copyPublicAddress() {
+  const url = currentPublicAddress(); if (!url) return;
+  try { await navigator.clipboard.writeText(url); report(t('주소를 복사했습니다.', 'Address copied.')); }
+  catch { report(url); }
+}
+async function sharePublicAddress() {
+  const url = currentPublicAddress(); if (!url) return;
+  if (navigator.share) { try { await navigator.share({title: 'ARCHIVE PRO Collector', url}); return; } catch (e) { if (e?.name === 'AbortError') return; } }
+  await copyPublicAddress();
+}
+
 async function requestCollectorAccess() {
   if (!window.archiveProAdmin || ownAccess) return;
   try { await window.archiveProAdmin.requestAccess(); ownAccess = await window.archiveProAdmin.readOwnAccess();
@@ -6322,6 +6607,8 @@ function profile() {
     '</label><div class="actions"><button type="submit">' + t('저장', 'Save') + '</button></div></form>' +
     (p.public ? actions('<a class="button" href="' + h(serverWorkspace ? publicURL(p.id) : localPreviewURL(p.id)) + '">' +
        t('컬렉터 이야기 미리보기', 'Preview Collector Story') + '</a>') + '<div id="qr"></div>' : '') +
+    (commonAccount() && authState === 'authenticated' ? actions('<button type="button" class="story-qr" data-action="navigate" data-id="mypage">' +
+      t('내 QR 코드', 'My QR code') + '</button>') : '') +
     actions(go('collection'), go('add'), go('cosmos'), go('pdf'), ...(serverWorkspace ? [go('settings')] : [])) + '</section>';
 }
 function profileIdentity(p) {
@@ -7267,6 +7554,10 @@ document.addEventListener('click', async event => {
     if (action === 'admin-open' && isAdminRole()) { adminView = {tab: 'collectors', uid: id}; render(true); }
     if (action === 'admin-refresh' && isAdminRole()) await loadAdminData(true);
     if (action === 'request-access') await requestCollectorAccess();
+    if (action === 'qr-zoom') openQrZoom();
+    if (action === 'qr-copy') await copyPublicAddress();
+    if (action === 'qr-share') await sharePublicAddress();
+    if (action === 'mypage-unpublish') await unpublishMyPage();
     if (action === 'apple') await authRequest('appleSignIn');
     if (action === 'google') await authRequest('socialSignIn', {remember: main.querySelector('[name=remember]')?.checked === true});
     if (action === 'verify-email') await authRequest('verifyEmail', {email:verificationAddress});
@@ -7887,6 +8178,7 @@ function updateUploadOrder(action, index) {
 document.addEventListener('submit', async event => {
   event.preventDefault();
   if (event.target.id === 'admin-access-form') { await saveAdminAccess(event.target); return; }
+  if (event.target.id === 'mypage-form') { await saveMyPage(event.target); return; }
   if (event.target.id === 'admin-search-form') { adminSearch = String(new FormData(event.target).get('q') || ''); render(); return; }
   if (event.target.id === 'collector-deletion-form' && serverWorkspace && window.collectorServer?.commonFirebase) {
     const data = new FormData(event.target);
@@ -8004,6 +8296,7 @@ document.addEventListener('submit', async event => {
   }
 });
 if (requestedPreview || requestedPublic) active = 'preview';
+else if (requestedCollectorSlug) active = 'publicpage';
 else if (['finish-reset', 'confirm-email'].includes(authView)) active = 'auth';
 render();
 

@@ -429,7 +429,7 @@
     text-decoration: underline;
   }
 
-  :root:not([data-contrast="true"]) :is(.languages, #nav) > button:is([aria-pressed="true"], [aria-current="page"]) {
+  :root:not([data-contrast="true"]) .languages > button[aria-pressed="true"] {
     background-image: linear-gradient(125deg, #DECF9E, #E9D8A7 48%, #F9EBCD);
   }
 
@@ -733,7 +733,6 @@
     margin-block: .75rem;
   }
 
-  #nav > button,
   #home-cosmos > .actions > button {
     border-radius: 999px;
   }
@@ -1073,23 +1072,39 @@
   .header-controls .aa-settings > summary:not(#elsol-specificity) { font-size: min(1.2em, 7.5vw); font-weight: 750; border-width: 1.5px; border-color: #7A5C1E; }
   .header-controls .aa-settings > summary .aa-mark { font-size: 1.0417em; font-weight: 800; letter-spacing: .01em; }
 
-  /* Collector navigation and card actions share the existing flex-wrap layout. */
-  #nav > .lab-home {
+  /* Unified Collector navigation; card actions keep their own palette. */
+  #nav {
+    justify-content: flex-start;
+    align-items: stretch;
+    flex-wrap: wrap;
+    gap: min(.65rem, 3vw);
+  }
+  #nav > :is(button, .lab-home) {
     flex-wrap: wrap;
     column-gap: .32em;
     min-height: 3rem;
+    border: 1px solid;
     border-radius: 1.62rem .62rem;
-    padding-inline: min(1.15em, 4vw);
+    padding: .52em min(1.15em, 4vw);
     font-family: Georgia, "Collector Korean Serif", "Noto Serif CJK KR", Batang, serif;
     font-weight: 700;
     letter-spacing: .035em;
     overflow-wrap: anywhere;
   }
-  html:root:not([data-contrast="true"]) #nav > .lab-home {
-    background: #D8EDF7; color: #182C49; border-color: #58738A;
+  html:root:not([data-contrast="true"]) #nav > :is(button, .lab-home) {
+    background: #D8EDF7;
+    color: #182C49;
+    border-color: #58738A;
   }
-  html:root:not([data-contrast="true"]) #nav > .lab-home:hover {
-    background: #C7E6F5; border-color: #182C49;
+  html:root:not([data-contrast="true"]) #nav > :is(button, .lab-home):hover {
+    background: #C7E6F5;
+  }
+  html:root:not([data-contrast="true"]) #nav > button[aria-current="page"] {
+    background: #F2DDA9;
+    text-decoration: none;
+  }
+  html:root:not([data-contrast="true"]) #nav > button[aria-current="page"]:hover {
+    background: #ECD198;
   }
   #home-cosmos > .actions {
     align-items: stretch;

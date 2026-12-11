@@ -5460,14 +5460,9 @@ const titleOf = item => bilingual(item.title) ||
   (item.code ? untitled() + ' <span class="art-code">· ' + h(item.code) + '</span>' : untitled());
 const plainText = markup => markup.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
 // ELSOL 2026-12-11: the artwork image itself opens the viewer (no separate "View work" button when an image exists).
-// Artist Edition caption-reader magnifier (+), warm gold on a navy disc so it reads on light and dark artworks.
-const ARTWORK_LENS = '<span class="art-lens" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false">' +
-  '<circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" vector-effect="non-scaling-stroke"/>' +
-  '<path d="M10 6.4v7.2M6.4 10h7.2" fill="none" stroke="currentColor" stroke-linecap="round" vector-effect="non-scaling-stroke"/>' +
-  '<path d="M15.1 15.1l5.6 5.6" fill="none" stroke="currentColor" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg></span>';
 const openableImage = (imageHtml, action, id, title) => imageHtml
   ? '<button type="button" class="art-open" data-action="' + action + '" data-id="' + h(id) + '" aria-label="' +
-    h(t('작품 크게 보기', 'Open artwork') + ' · ' + plainText(title)) + '">' + imageHtml + ARTWORK_LENS + '</button>'
+    h(t('작품 크게 보기', 'Open artwork') + ' · ' + plainText(title)) + '">' + imageHtml + '</button>' /* ELSOL 2026-12-12: no magnifier badge on artwork boxes */
   : '';
 
 // ELSOL 2026-12-11: ARCHIVE PRO common account (same Firebase UID as Artist Edition).

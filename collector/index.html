@@ -1144,6 +1144,72 @@
   html:root:not([data-contrast="true"]) .header-controls .aa-settings > summary:not(#elsol-specificity) {
     color: #533A14; background: #F0F6F5; border-color: #7A5C1E;
   }
+
+  /* ===== ELSOL 2026-12-11 · Universal artwork viewer (Artist-style) ===== */
+  .art-open {
+    display: block; inline-size: 100%; padding: 0; margin: 0; border: 0; background: none;
+    cursor: zoom-in; border-radius: .55rem; min-height: 0;
+  }
+  .art-open:focus-visible { outline: 3px solid var(--active-ink, #76571F); outline-offset: 3px; }
+  .art-code { font-size: .8em; font-variant-numeric: tabular-nums; letter-spacing: .04em; opacity: .9; }
+  /* viewer chrome is sized in px/vw so Aa 400% enlarges text, not the frame around the artwork */
+  dialog#viewer {
+    width: min(1024px, calc(100vw - min(16px, 3vw)));
+    max-width: none; max-height: 96dvh;
+    padding: clamp(8px, 2.4vw, 20px) clamp(8px, 2.4vw, 24px) 0;
+    border: 1px solid var(--gold-line, #C9A54E);
+    border-radius: 22px 9px;
+  }
+  #viewer > * + * { margin-block-start: clamp(6px, 1.6vw, 12px); }
+  #viewer .viewer-controls { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+  #viewer .viewer-controls .viewer-zoom {
+    margin-inline-end: auto; display: flex; flex-wrap: nowrap; align-items: center; gap: 6px;
+    font-size: min(16px, 4.1vw); min-inline-size: 0;
+  }
+  #viewer .viewer-zoom button:not(#elsol-specificity) {
+    min-inline-size: 44px; min-height: 44px; block-size: 44px; padding: 0 .6em; font-size: inherit; line-height: 1;
+    border-radius: 22px 9px; border: 1px solid var(--gold-line, #C9A54E); background: transparent; color: var(--accent, #76571F);
+  }
+  #viewer .viewer-zoom output { min-inline-size: 3.2em; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--accent, #76571F); }
+  #viewer .viewer-controls { gap: 8px; }
+  #viewer .viewer-navigation { font-size: min(17px, 4.4vw); margin-block: 10px; }
+  #viewer .viewer-close:not(#elsol-specificity) {
+    inline-size: 44px; block-size: 44px; min-inline-size: 44px; min-height: 44px; padding: 0; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: transparent; color: var(--accent, #76571F); border: 1px solid var(--gold-line, #C9A54E);
+  }
+  /* golden ratio: the artwork takes 0.618 of the viewport height, never cropped */
+  #viewer .image-viewport { block-size: min(61.8dvh, 736px); border-radius: 9px; cursor: zoom-in; }
+  [data-viewer-zoomed="true"] #viewer .image-viewport, #viewer[data-viewer-zoomed="true"] .image-viewport { cursor: grab; }
+  #viewer .image-viewport.dragging { cursor: grabbing; user-select: none; }
+  #viewer .viewer-navigation { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: .5rem; }
+  #viewer .viewer-navigation .viewer-step:not(#elsol-specificity) {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 6px 14px; font-size: inherit;
+    background: var(--navy, #14213D); color: var(--gold-bright, #F3D58A); border: 1px solid var(--gold-line, #C9A54E);
+    border-radius: 22px 9px; font-weight: 700;
+  }
+  #viewer .viewer-navigation [data-action="viewer-previous"] { justify-self: start; }
+  #viewer .viewer-navigation [data-action="viewer-next"] { justify-self: end; flex-direction: row-reverse; }
+  #viewer .viewer-navigation .viewer-step:disabled { opacity: .35; }
+  #viewer .viewer-arrow { font-size: 1.9em; line-height: .8; font-weight: 700; }
+  #viewer .viewer-count { font-weight: 750; font-variant-numeric: tabular-nums; color: var(--accent, #76571F); text-align: center; }
+  #viewer #viewer-title { font-weight: 700; color: var(--ink); }
+  #viewer .reader-caption { color: var(--ink); line-height: 1.6; }
+  /* caption arrow: its own strip at the bottom of the box, never over the artwork */
+  #viewer .viewer-jump-bar {
+    position: sticky; bottom: 0; display: flex; justify-content: center;
+    padding-block: 6px max(6px, env(safe-area-inset-bottom)); margin-inline: calc(-1 * clamp(8px, 2.4vw, 24px)); background: var(--surface, #F0F6F5);
+    border-top: 1px solid var(--line);
+  }
+  #viewer .viewer-jump-bar[hidden] { display: none; }
+  #viewer .viewer-jump:not(#elsol-specificity) {
+    inline-size: 60px; min-inline-size: 60px; max-inline-size: 60px; block-size: 46px; min-height: 44px; padding: 0; border-radius: 22px 9px; flex: 0 0 auto;
+    background: var(--navy, #14213D); color: var(--gold-bright, #F3D58A); border: 1px solid var(--gold-line, #C9A54E);
+    font-size: 32px; line-height: 1; display: inline-flex; align-items: center; justify-content: center;
+  }
+  #viewer .viewer-jump span { transform: translateY(-.12em); }
+  #viewer .viewer-jump[data-viewer-jump="up"] span { transform: translateY(.22em); }
+  @media (max-width: 30rem) { #viewer .viewer-step-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
 </style>
 
 <meta name="collector-pwa" content="https://dungzaklab.art/collector/">
@@ -3264,7 +3330,8 @@ module.exports = QRCode;
       country: string(item.country, 120), creatorUrl: publicURL(item.creatorUrl, origins),
       year: string(typeof item.year === 'number' ? String(item.year) : item.year, 30),
       size: string(item.size, 120), image: publicURL(item.image, origins),
-      zoom: publicURL(item.zoom, origins), sourceUrl: publicURL(item.sourceUrl, origins)
+      zoom: publicURL(item.zoom, origins), sourceUrl: publicURL(item.sourceUrl, origins),
+      code: string(item.code, 60) // ELSOL 2026-12-11: real artwork code (shown only when there is no title)
     };
   }
 
@@ -4130,7 +4197,8 @@ module.exports = QRCode;
       title: pair(d.title_kr, d.title_en), artist: pair(d.artistNameKr, d.artistNameEn),
       material: pair(d.material_kr, d.material_en), description: pair('', ''),
       size: text(d.size_kr || d.size_en, 120), year: d.year == null ? '' : String(d.year).slice(0, 30),
-      country: '', image, zoom: d.image || image, sourceUrl: SOURCE, creatorUrl: SOURCE
+      country: '', image, zoom: d.image || image, sourceUrl: SOURCE, creatorUrl: SOURCE,
+      code: text(d.artworkCode, 60)
     };
   }
   function creator(doc) {
@@ -4160,7 +4228,22 @@ module.exports = QRCode;
     return text(query, 200).toLowerCase().split(/\s+/).filter(Boolean)[0] || '';
   }
 
+  // Works whose projection has no artist name take it from the public artist profile (same public projection).
+  function artistName(d) {
+    const kr = text(d.artistNameKr, 300), en = text(d.artistNameEn, 300), shown = text(d.displayName, 300);
+    return kr || en ? { kr: kr || shown, en } : { kr: shown, en: '' };
+  }
   function create(db) {
+    const artists = new Map();
+    async function withArtistNames(items) {
+      const missing = [...new Set(items.filter(i => !i.artist.kr && !i.artist.en && i.creatorId).map(i => i.creatorId))]
+        .filter(id => !artists.has(id));
+      await Promise.all(missing.map(async id => {
+        try { const doc = await db.collection('public_artists').doc(id).get(); artists.set(id, doc.exists ? artistName(doc.data()) : null); }
+        catch (_) { artists.set(id, null); }
+      }));
+      return items.map(i => (!i.artist.kr && !i.artist.en && artists.get(i.creatorId)) ? { ...i, artist: artists.get(i.creatorId) } : i);
+    }
     async function page(name, project, {query, cursor, limit = 24, creatorId, edition} = {}) {
       if (edition && edition !== 'artist') return {items: [], nextCursor: null};
       let q = db.collection(name);
@@ -4174,8 +4257,9 @@ module.exports = QRCode;
       }
       const snap = await q.limit(limit + 1).get();
       const docs = snap.docs.slice(0, limit);
+      const items = docs.map(project).filter(Boolean);
       return {
-        items: docs.map(project).filter(Boolean),
+        items: name === 'public_works' ? await withArtistNames(items) : items,
         nextCursor: snap.docs.length > limit ? docs[docs.length - 1].id : null
       };
     }
@@ -4187,12 +4271,13 @@ module.exports = QRCode;
       async getWork({edition, id: workId}) {
         if (edition !== 'artist' || !id(workId)) return null;
         const doc = await db.collection('public_works').doc(workId).get();
-        return doc.exists ? work(doc) : null;
+        const item = doc.exists ? work(doc) : null;
+        return item ? (await withArtistNames([item]))[0] : null;
       }
     });
   }
 
-  const api = Object.freeze({create, _test: {work, creator, collection, token}});
+  const api = Object.freeze({create, _test: {work, creator, collection, token, artistName}});
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.ArchiveProCosmosDriver = api;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -5257,7 +5342,14 @@ const heading = page => '<h2>' + label(page) + '</h2>';
 const notice = txt => '<p class="notice">' + txt + '</p>';
 const empty = () => notice(t('표시할 작품이 없습니다.', 'No works to display.'));
 const untitled = () => t('제목 미상', 'Untitled');
-const titleOf = item => bilingual(item.title) || untitled();
+const titleOf = item => bilingual(item.title) ||
+  (item.code ? untitled() + ' <span class="art-code">· ' + h(item.code) + '</span>' : untitled());
+const plainText = markup => markup.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+// ELSOL 2026-12-11: the artwork image itself opens the viewer (no separate "View work" button when an image exists).
+const openableImage = (imageHtml, action, id, title) => imageHtml
+  ? '<button type="button" class="art-open" data-action="' + action + '" data-id="' + h(id) + '" aria-label="' +
+    h(t('작품 크게 보기', 'Open artwork') + ' · ' + plainText(title)) + '">' + imageHtml + '</button>'
+  : '';
 
 // ELSOL 2026-12-11: ARCHIVE PRO common account (same Firebase UID as Artist Edition).
 const commonAccount = () => Boolean(window.archiveProAuthUi?.active);
@@ -5796,8 +5888,9 @@ function remoteImage(url, css = '') {
   return url ? '<img class="' + css + '" src="' + h(url) + '" alt="" referrerpolicy="no-referrer">' : '';
 }
 function remoteCard(item) {
-  return '<article class="art-card">' + remoteImage(item.image) + '<h3>' + titleOf(item) + '</h3><p>' +
-    bilingual(item.artist) + '</p>' + actions(button('view-remote', t('작품 보기', 'View work'), remoteKey(item)),
+  const image = openableImage(remoteImage(item.image), 'view-remote', remoteKey(item), titleOf(item));
+  return '<article class="art-card">' + image + '<h3>' + titleOf(item) + '</h3><p>' +
+    bilingual(item.artist) + '</p>' + actions(...(image ? [] : [button('view-remote', t('작품 보기', 'View work'), remoteKey(item))]),
       ...(localMode ? [button('add-remote', t('내 컬렉션에 추가', 'Add to My Collection'), remoteKey(item))] : [])) + '</article>';
 }
 function directoryCard(item) {
@@ -5988,8 +6081,9 @@ function isPublished(item) {
 function card(item, privateView) {
   const recordType = privateView && item.referenceKey && Object.hasOwn(referenceKinds, item.kind)
     ? '<p class="form-hint">COSMOS · ' + t(...referenceKinds[item.kind]) + '</p>' : '';
-  return '<article class="art-card">' + imageMarkup(item.image) + '<h3>' + titleOf(item) + '</h3><p>' +
-    bilingual(item.artist) + '</p>' + recordType + actions(button('view', t('작품 보기', 'View work'), item.id),
+  const image = openableImage(imageMarkup(item.image), 'view', item.id, titleOf(item));
+  return '<article class="art-card">' + image + '<h3>' + titleOf(item) + '</h3><p>' +
+    bilingual(item.artist) + '</p>' + recordType + actions(...(image ? [] : [button('view', t('작품 보기', 'View work'), item.id)]),
       ...(privateView ? [button('edit', t('수정', 'Edit'), item.id)] :
         localMode && active === 'cosmos' ? [button('interest', t('관심 기록', 'Save interest'), item.id)] : [])) + '</article>';
 }
@@ -6140,13 +6234,18 @@ function drawViewer(item) {
     '<output data-viewer-zoom-value aria-live="polite">' + aa.imageZoom + '%</output>' +
     zoomStep(1, '+', t('작품 확대', 'Zoom in')) +
     zoomStep(0, '100%', t('작품 확대 초기화', 'Reset artwork zoom')) + '</div>' : '';
-  const step = (direction, caption, disabled) => '<button type="button" class="viewer-step" data-action="viewer-' +
-    direction + '"' + (disabled ? ' disabled' : '') + '>' + caption + '</button>';
-  const navigation = index >= 0 && entries.length > 1 ? '<div class="actions viewer-navigation">' +
-    step('previous', t('← 이전 작품', '← Previous work'), index === 0) +
-    '<span>' + (index + 1) + ' / ' + entries.length + '</span>' +
-    step('next', t('다음 작품 →', 'Next work →'), index === entries.length - 1) + '</div>' : '';
-  viewer.innerHTML = '<div class="actions viewer-controls">' + button('close-view', t('닫기', 'Close')) + zoom + '</div>' +
+  const step = (direction, arrow, caption, disabled) => '<button type="button" class="viewer-step" data-action="viewer-' +
+    direction + '"' + (disabled ? ' disabled' : '') + ' aria-label="' + h(caption) + '"><span class="viewer-arrow" aria-hidden="true">' +
+    arrow + '</span><span class="viewer-step-label">' + h(caption) + '</span></button>';
+  const navigation = index >= 0 && entries.length > 1 ? '<div class="viewer-navigation">' +
+    step('previous', '‹', t('이전 작품', 'Previous work'), index === 0) +
+    '<span class="viewer-count" aria-live="polite">' + (index + 1) + ' / ' + entries.length + '</span>' +
+    step('next', '›', t('다음 작품', 'Next work'), index === entries.length - 1) + '</div>' : '';
+  const closeX = '<button type="button" class="viewer-close" data-action="close-view" aria-label="' + h(t('닫기', 'Close')) +
+    '"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>';
+  const jump = '<div class="viewer-jump-bar"><button type="button" class="viewer-jump" data-viewer-jump="down" aria-label="' +
+    h(t('캡션으로 이동', 'Go to caption')) + '"><span aria-hidden="true">⌄</span></button></div>';
+  viewer.innerHTML = '<div class="viewer-controls">' + zoom + closeX + '</div>' +
     (image ? '<div class="image-viewport" tabindex="0" aria-label="' +
       h(t('확대 작품', 'Zoomable artwork')) + '">' + image + '</div>' : '') +
     referenceStatus +
@@ -6158,8 +6257,9 @@ function drawViewer(item) {
     (remote?.creatorUrl ? '<a href="' + h(remote.creatorUrl) + '" rel="noreferrer">' +
       t('공개 작가 페이지', 'Public artist page') + '</a>' : '') + '<div class="reader-caption"><p>' +
     bilingual(item.artist) + '</p><p>' + bilingual(item.material) + '</p><p>' +
-    h([item.size, item.year].filter(Boolean).join(' · ')) + '</p><p>' + bilingual(item.description) + '</p></div>';
+    h([item.size, item.year].filter(Boolean).join(' · ')) + '</p><p>' + bilingual(item.description) + '</p></div>' + jump;
   syncViewerZoom();
+  syncViewerJump();
 }
 function syncViewerZoom() {
   const value = viewer.querySelector('[data-viewer-zoom-value]');
@@ -6597,7 +6697,9 @@ function showViewer(entry, trigger) {
   viewerTrigger = trigger;
   drawViewer(item);
   viewer.showModal();
-  viewer.querySelector('button').focus({preventScroll: true});
+  viewer.scrollTop = 0;
+  syncViewerJump();
+  (viewer.querySelector('.image-viewport') || viewer.querySelector('button')).focus({preventScroll: true});
   void refreshViewerReference(item, entry);
 }
 viewer.addEventListener('close', () => {
@@ -6633,6 +6735,8 @@ function toggleViewerZoom(viewport, pointer) {
 }
 
 viewer.addEventListener('click', event => {
+  const jump = event.target.closest('[data-viewer-jump]');
+  if (jump?.dataset?.viewerJump) return jumpViewer(jump);
   const control = event.target.closest('[data-viewer-zoom]');
   const aa = window.collectorAa;
   if (!control || !aa || control.getAttribute('aria-disabled') === 'true') return;
@@ -6712,6 +6816,70 @@ viewer.addEventListener('touchcancel', () => {
   artworkTap = undefined;
 });
 document.addEventListener('collector-aa-image-zoom', syncViewerZoom);
+// ELSOL 2026-12-11 · Artist-style viewer additions: wheel zoom around the cursor, drag to move, caption arrow.
+let wheelAt = -Infinity;
+viewer.addEventListener('wheel', event => {
+  const viewport = event.target.closest('.image-viewport');
+  const aa = window.collectorAa;
+  if (!viewport || !aa || event.ctrlKey && event.deltaY === 0) return;
+  event.preventDefault();                        // no page or dialog scroll while zooming the artwork
+  const now = event.timeStamp;
+  if (now - wheelAt < 140 || !event.deltaY) return; // one step per wheel notch, no jitter
+  wheelAt = now;
+  const index = aa.imageSteps.indexOf(aa.imageZoom) + (event.deltaY < 0 ? 1 : -1);
+  if (index >= 0 && index < aa.imageSteps.length) zoomViewerAt(viewport, aa.imageSteps[index], event);
+}, {passive: false});
+let artworkDrag;
+viewer.addEventListener('pointerdown', event => {
+  const viewport = event.target.closest('.image-viewport');
+  if (!viewport || event.pointerType !== 'mouse' || event.button !== 0 || window.collectorAa?.imageZoom === 100) return;
+  artworkDrag = {viewport, x: event.clientX, y: event.clientY, left: viewport.scrollLeft, top: viewport.scrollTop, id: event.pointerId};
+  viewport.setPointerCapture?.(event.pointerId);
+  viewport.classList.add('dragging');
+  event.preventDefault();
+});
+viewer.addEventListener('pointermove', event => {
+  const drag = artworkDrag;
+  if (!drag || event.pointerId !== drag.id) return;
+  drag.viewport.scrollLeft = drag.left - (event.clientX - drag.x);
+  drag.viewport.scrollTop = drag.top - (event.clientY - drag.y);
+});
+const endArtworkDrag = event => {
+  if (!artworkDrag || (event && event.pointerId !== artworkDrag.id)) return;
+  artworkDrag.viewport.classList.remove('dragging');
+  artworkDrag = undefined;
+};
+viewer.addEventListener('pointerup', endArtworkDrag);
+viewer.addEventListener('pointercancel', endArtworkDrag);
+function syncViewerJump() {
+  const jump = viewer.querySelector('.viewer-jump');
+  const caption = viewer.querySelector('#viewer-title');
+  if (!jump || !caption) return;
+  const box = viewer.getBoundingClientRect();
+  const atCaption = caption.getBoundingClientRect().top < box.bottom - box.height * .35 ||
+    viewer.scrollTop + viewer.clientHeight >= viewer.scrollHeight - 4;
+  // Keep the whole artwork above the caption arrow at the top of the box (golden ratio cap stays in CSS).
+  const viewport = viewer.querySelector('.image-viewport');
+  const bar = jump.closest('.viewer-jump-bar');
+  if (viewport && viewer.scrollTop < 2) {
+    viewport.style.maxBlockSize = '';
+    const room = viewer.clientHeight - (viewport.getBoundingClientRect().top - box.top + viewer.scrollTop) -
+      (bar.hidden ? 0 : bar.offsetHeight) - 8;
+    if (room > 0 && room < viewport.clientHeight) viewport.style.maxBlockSize = Math.max(room, 140) + 'px';
+  }
+  const fits = viewer.scrollHeight <= viewer.clientHeight + 4;
+  jump.closest('.viewer-jump-bar').hidden = fits;
+  jump.dataset.viewerJump = atCaption ? 'up' : 'down';
+  jump.firstElementChild.textContent = atCaption ? '⌃' : '⌄';
+  jump.setAttribute('aria-label', atCaption ? t('작품 이미지로 이동', 'Back to artwork') : t('캡션으로 이동', 'Go to caption'));
+}
+viewer.addEventListener('scroll', syncViewerJump, {passive: true});
+window.addEventListener('resize', () => { if (viewer.open) syncViewerJump(); });
+function jumpViewer(jump) {
+  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  if (jump.dataset.viewerJump === 'up') viewer.scrollTo?.({top: 0, behavior: reduce ? 'auto' : 'smooth'});
+  else byId('viewer-title')?.scrollIntoView?.({block: 'start', behavior: reduce ? 'auto' : 'smooth'});
+}
 document.addEventListener('input', event => {
   if (event.target.id !== 'query') return;
   query = event.target.value;

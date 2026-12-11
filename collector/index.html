@@ -1058,6 +1058,31 @@
       justify-items: start;
     }
   }
+
+  /* ===== ELSOL 2026-12-11 · Navy & gold signature controls ===== */
+  :root { --navy: #14213D; --navy-hover: #1E2F55; --gold-bright: #F3D58A; --gold-line: #C9A54E; }
+  :root:not([data-contrast="true"]) .header-controls #account .actions > button[data-action="auth"] {
+    background: var(--navy); color: var(--gold-bright); border: 1px solid var(--gold-line);
+    border-radius: 1.35rem .55rem; font-size: min(1.12em, 7.5vw); font-weight: 750; letter-spacing: .07em;
+    padding: .7rem min(1.4rem, 4vw); white-space: normal; overflow-wrap: anywhere; max-width: 100%;
+  }
+  :root:not([data-contrast="true"]) .header-controls #account .actions > button[data-action="auth"]:hover {
+    background: var(--navy-hover); border-color: var(--gold-bright);
+  }
+  /* Aa 보기 설정: "Aa" +25 %, label +20 %, "＋" +40 %, bolder and crisper */
+  .header-controls .aa-settings > summary:not(#elsol-specificity) { font-size: min(1.2em, 7.5vw); font-weight: 750; border-width: 1.5px; border-color: #7A5C1E; }
+  .header-controls .aa-settings > summary .aa-mark { font-size: 1.0417em; font-weight: 800; letter-spacing: .01em; }
+  .header-controls .aa-settings > summary::after { font-size: 1.1667em; font-weight: 800; line-height: 1; }
+  /* Footer: DUNGZAK LAB home only, centered brand button */
+  footer .service-links { justify-content: center; }
+  :root:not([data-contrast="true"]) footer .service-links a.lab-home:not(#elsol-specificity) {
+    background: var(--navy); color: var(--gold-bright); border: 1px solid var(--gold-line);
+    border-radius: 1.35rem .55rem; padding: .75rem min(1.9rem, 5vw); min-height: 3.25rem; max-width: 100%; overflow-wrap: anywhere;
+    font-family: "Collector Bodoni", Georgia, "Noto Serif CJK KR", serif; font-weight: 700;
+    font-size: min(1.08em, 7vw); letter-spacing: .14em; text-transform: uppercase;
+  }
+  :root:not([data-contrast="true"]) footer .service-links a.lab-home:not(#elsol-specificity):hover { background: var(--navy-hover); border-color: var(--gold-bright); }
+  footer .service-links a.lab-home :lang(ko) { letter-spacing: .06em; }
 </style>
 
 <meta name="collector-pwa" content="https://dungzaklab.art/collector/">
@@ -1192,6 +1217,20 @@
     element.removeAttribute('lang');
     element.replaceChildren(ko, ' · ', english);
   }
+  // ELSOL 2026-12-11: larger "Aa" mark in the summary label (styled by .aa-mark)
+  function markAa(element) {
+    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const index = node.data.indexOf('Aa ');
+      if (index !== 0) continue;
+      const mark = document.createElement('span');
+      mark.className = 'aa-mark';
+      mark.textContent = 'Aa';
+      node.data = node.data.slice(2);
+      node.parentNode.insertBefore(mark, node);
+      return;
+    }
+  }
 
   function announce(key) {
     statusKey = key;
@@ -1298,6 +1337,8 @@
   window.setAaLanguage = function setAaLanguage(mode) {
     language = ['KR', 'EN', 'KREN'].includes(mode) ? mode : 'KR';
     for (const element of settings.querySelectorAll('[data-aa-label]')) setLabel(element, element.dataset.aaLabel);
+    const summaryTitle = settings.querySelector('summary [data-aa-label="title"]');
+    if (summaryTitle) markAa(summaryTitle);
     for (const button of settings.querySelectorAll('[data-aa-name]')) {
       const [kr, en] = labels[button.dataset.aaName];
       button.setAttribute('aria-label', language === 'KREN' ? kr + ' · ' + en : language === 'EN' ? en : kr);
@@ -1398,7 +1439,7 @@
 
 <footer class="shell">
 <nav class="service-links actions" aria-label="DUNGZAK LAB">
-<a class="button" href="https://dungzaklab.art/" data-baseline-kr="DUNGZAK LAB 홈" data-baseline-en="DUNGZAK LAB Home">DUNGZAK LAB 홈</a>
+<a class="button lab-home" href="https://dungzaklab.art/" data-baseline-kr="DUNGZAK LAB 홈" data-baseline-en="DUNGZAK LAB HOME">DUNGZAK LAB 홈</a>
 </nav>
 </footer>
 <dialog id="viewer" aria-labelledby="viewer-title"></dialog>
@@ -4429,18 +4470,19 @@ module.exports = QRCode;
  * Skin: Collector light blue-green surface with gold type; data-contrast="true" = black/white/yellow.
  */
 html.ap-sheet-open { overflow: hidden; }
-.ap-sheet-shade { position: fixed; inset: 0; z-index: 59; background: rgba(10, 36, 38, .42); }
+.ap-sheet-shade { position: fixed; inset: 0; z-index: 59; background: rgba(8, 14, 30, .55); }
 .ap-sheet-shade[hidden], .ap-sheet[hidden] { display: none !important; }
 .ap-sheet {
-  --sheet-surface: #F0F6F5; --sheet-raised: #E3EEEE; --sheet-gold: #806024; --sheet-gold-strong: #6A4D17;
-  --sheet-line: rgba(128, 96, 36, .38); --sheet-ink: #182B30; --sheet-field: #fff; --sheet-field-line: #527B76;
-  --sheet-cta: #14545B; --sheet-cta-ink: #FFE8A3; --sheet-error: #9B1C1C;
+  /* Navy & gold (2026-12-11 directive): deep navy surface, bright solid gold type */
+  --sheet-surface: #14213D; --sheet-raised: #1B2B4D; --sheet-gold: #F0CF7A; --sheet-gold-strong: #F6DC94;
+  --sheet-line: rgba(240, 207, 122, .5); --sheet-ink: #F7F1E3; --sheet-field: #0F1A31; --sheet-field-line: #C9A54E;
+  --sheet-cta: #E9C46A; --sheet-cta-ink: #14213D; --sheet-error: #FFB4A8; --sheet-note: #DCD5C4;
   position: fixed; z-index: 60;
   inset: calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 10px);
   display: flex; flex-direction: column; overflow: hidden; box-sizing: border-box;
   background: var(--sheet-surface); color: var(--sheet-gold);
-  border: 1px solid var(--sheet-line); border-radius: 26px;
-  box-shadow: 0 18px 50px rgba(9, 40, 42, .28);
+  border: 1px solid var(--sheet-line); border-radius: 1.618rem .618rem;
+  box-shadow: 0 18px 50px rgba(8, 14, 30, .35);
   font-family: inherit; text-align: start;
 }
 @media (min-width: 768px) {
@@ -4464,7 +4506,7 @@ html.ap-sheet-open { overflow: hidden; }
 .ap-sheet-close {
   flex: none; width: 48px; height: 48px; min-width: 48px; padding: 0; margin: 0;
   display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
-  border-radius: 50%; border: 1px solid var(--sheet-line); background: rgba(128, 96, 36, .1); color: var(--sheet-gold-strong);
+  border-radius: 50%; border: 1px solid var(--sheet-line); background: rgba(240, 207, 122, .12); color: var(--sheet-gold-strong);
 }
 .ap-sheet-panel {
   position: relative; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
@@ -4479,27 +4521,27 @@ html.ap-sheet-open { overflow: hidden; }
 .ap-sheet-form { display: flex; flex-direction: column; gap: 12px; margin: 0; }
 .ap-sheet-btn {
   display: block; width: 100%; box-sizing: border-box; min-height: 56px; margin: 0;
-  padding: 15px 18px; border-radius: 10px; cursor: pointer;
+  padding: 15px 18px; border-radius: 1.35rem .55rem; cursor: pointer; letter-spacing: .03em;
   font: inherit; font-size: 1.3125rem; font-weight: 700; line-height: 1.3; text-align: center; overflow-wrap: anywhere;
   background: var(--sheet-cta); color: var(--sheet-cta-ink); border: 1px solid var(--sheet-cta);
 }
-.ap-sheet-google, .ap-sheet-apple { background: #fff; color: var(--sheet-gold-strong); border-color: var(--sheet-gold); }
+.ap-sheet-google, .ap-sheet-apple { background: var(--sheet-raised); color: var(--sheet-gold-strong); border-color: var(--sheet-gold); }
 .ap-sheet-btn:disabled { cursor: not-allowed; opacity: .55; }
 .ap-sheet-check {
   display: flex; align-items: center; gap: 12px; min-height: 54px; box-sizing: border-box; cursor: pointer;
   font-size: .9375rem; font-weight: 600; line-height: 1.4; color: var(--sheet-gold-strong); overflow-wrap: anywhere;
 }
-.ap-sheet-check input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--sheet-cta); }
+.ap-sheet-check input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--sheet-gold); }
 .ap-sheet-form input[type=email], .ap-sheet-form input[type=password], .ap-sheet-form input[type=text] {
   display: block; width: 100%; box-sizing: border-box; min-height: 52px; margin: 0; padding: 13px 14px;
-  border-radius: 10px; border: 1px solid var(--sheet-field-line); background: var(--sheet-field); color: var(--sheet-ink);
+  border-radius: .618rem; border: 1px solid var(--sheet-field-line); background: var(--sheet-field); color: var(--sheet-ink);
   font: inherit; font-size: 1rem; font-weight: 500;
 }
-.ap-sheet-form input::placeholder { color: #5B6F74; opacity: 1; }
+.ap-sheet-form input::placeholder { color: #BDB5A3; opacity: 1; }
 .ap-sheet-intro { margin: 0; font-size: 1.0625rem; line-height: 1.6; color: var(--sheet-ink); overflow-wrap: anywhere; }
 .ap-sheet-heading { margin: 0; font-size: 1.5rem; color: var(--sheet-gold-strong); }
 .ap-sheet-email { margin: 0; font-weight: 700; color: var(--sheet-ink); overflow-wrap: anywhere; }
-.ap-sheet-note { margin: 0; font-size: 1rem; line-height: 1.5; color: #465C63; overflow-wrap: anywhere; }
+.ap-sheet-note { margin: 0; font-size: 1rem; line-height: 1.5; color: var(--sheet-note); overflow-wrap: anywhere; }
 .ap-sheet-sep { width: 100%; border: 0; border-top: 1px solid var(--sheet-line); margin: 4px 0; }
 .ap-sheet-link-btn {
   display: block; width: 100%; min-height: 50px; margin: 0; padding: 8px 4px; cursor: pointer; text-align: center;
@@ -4511,7 +4553,7 @@ html.ap-sheet-open { overflow: hidden; }
 .ap-sheet-link { color: var(--sheet-gold-strong); text-underline-offset: 3px; display: inline-block; min-height: 44px; line-height: 44px; padding: 0 4px; }
 .ap-sheet-msg { margin: 0; min-height: 1.5em; font-size: 1rem; line-height: 1.5; color: var(--sheet-ink); overflow-wrap: anywhere; }
 .ap-sheet-msg-error { color: var(--sheet-error); font-weight: 700; }
-.ap-sheet :focus-visible { outline: 3px solid #70521E; outline-offset: 3px; }
+.ap-sheet :focus-visible { outline: 3px solid #F6DC94; outline-offset: 3px; }
 
 /* High contrast (Aa 보기 설정 · 고대비) */
 html[data-contrast="true"] .ap-sheet {
@@ -4528,9 +4570,9 @@ html[data-contrast="true"] .ap-sheet-shade { background: rgba(0, 0, 0, .7); }
 /* ── Collector integration (overrides the Collector page-wide button/label rules, which use an id selector) ── */
 .ap-sheet-panel > *, .ap-sheet-form > * { flex: none; }            /* never shrink rows inside the scrolling panel */
 html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-btn { color: var(--sheet-cta-ink); background: var(--sheet-cta); }
-html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-btn:hover:not(:disabled) { background: #0F454B; }
-html:root #archivepro-auth-sheet.ap-sheet :is(.ap-sheet-google, .ap-sheet-apple) { color: var(--sheet-gold-strong); background: #fff; }
-html:root #archivepro-auth-sheet.ap-sheet :is(.ap-sheet-google, .ap-sheet-apple):hover:not(:disabled) { background: #F7F1E2; }
+html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-btn:hover:not(:disabled) { background: #F3D58A; }
+html:root #archivepro-auth-sheet.ap-sheet :is(.ap-sheet-google, .ap-sheet-apple) { color: var(--sheet-gold-strong); background: var(--sheet-raised); }
+html:root #archivepro-auth-sheet.ap-sheet :is(.ap-sheet-google, .ap-sheet-apple):hover:not(:disabled) { background: #24365C; }
 html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-link-btn { color: var(--sheet-gold-strong); background: none; border: 0; min-height: 50px; }
 html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-signup-link { color: var(--sheet-gold); }
 html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-close { color: var(--sheet-gold-strong); width: 48px; height: 48px; min-height: 48px; padding: 0; border-radius: 50%; }

@@ -1296,6 +1296,104 @@
   @keyframes viewer-bob-up { 0%, 100% { transform: translateY(2px); } 50% { transform: translateY(-3px); } }
   @media (prefers-reduced-motion: reduce) { #viewer .viewer-chevron { animation: none; } }
   :root[data-contrast="true"] dialog#viewer { --fsv-navy: #000; --fsv-black: #000; --fsv-text: #fff; --fsv-dim: #fff; --fsv-gold-bright: #FFD27A; }
+
+  /* ===== ELSOL 2026-12-12 · Collection forms — golden readability =====
+     Light pages: warm-gold headings, deep-navy labels and input text, ivory boxes with a thin warm-gold line.
+     The "Add to My Collection" card (dialog and edit page): deep-navy card, warm-gold titles, ivory labels.
+     Text is in rem (follows Aa 100–400%); frames are in px / vw so they never grow off-screen. */
+  :root {
+    --cf-gold: #F0C96E; --cf-gold-bright: #F5D77E; --cf-gold-ink: #7E520A; --cf-line: #C9A44E;
+    --cf-navy: #081B30; --cf-card: #0C1E36; --cf-ivory: #F4EEDF; --cf-dim: #D5DAE2; --cf-box: #FFFDF6; --cf-hint-ink: #2E3F55;
+  }
+  :is(#art-form, #profile-form, #cosmos-reference-form) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea):not(#elsol-specificity):not(#elsol-form) {
+    min-height: 54px; padding: 12px 16px; box-sizing: border-box; inline-size: 100%;
+    background: var(--cf-box); color: var(--cf-navy); font-size: 1.125rem; line-height: 1.5;
+    border: 1px solid var(--cf-line); border-radius: 12px; box-shadow: none;
+  }
+  :is(#art-form, #profile-form, #cosmos-reference-form) textarea:not(#elsol-specificity):not(#elsol-form) { min-height: 132px !important; resize: vertical; field-sizing: content; max-height: 60vh; }
+  :is(#art-form, #profile-form, #cosmos-reference-form) :is(input, select, textarea):focus-visible:not(#elsol-specificity):not(#elsol-form) {
+    outline: 3px solid rgba(201, 164, 78, .55); outline-offset: 1px; border-color: var(--cf-gold-ink);
+  }
+  :is(#art-form, #profile-form) :is(.artwork-fields > label, .form-grid > label):not(#elsol-specificity):not(#elsol-form) {
+    color: var(--cf-navy); font-size: 1.0625rem; font-weight: 650; letter-spacing: .005em; line-height: 1.45;
+  }
+  :is(#art-form, #profile-form) .artwork-section legend:not(#elsol-specificity):not(#elsol-form),
+  .artwork-registration > h2:not(#elsol-specificity):not(#elsol-form) { color: var(--cf-gold-ink); }
+  .artwork-registration > h2:not(#elsol-specificity):not(#elsol-form) { font-size: clamp(1.625rem, 1.3rem + 1vw, 1.875rem); letter-spacing: .01em; }
+  :is(#art-form, #profile-form) .artwork-section legend:not(#elsol-specificity):not(#elsol-form) { font-size: clamp(1.25rem, 1.15rem + .4vw, 1.375rem); }
+  :is(#art-form, #profile-form, .artwork-registration) .form-hint:not(#elsol-specificity):not(#elsol-form) { color: var(--cf-hint-ink); font-size: 1rem; line-height: 1.55; }
+  #art-form .cf-hint-inline:not(#elsol-specificity):not(#elsol-form) { grid-column: 1 / -1; margin: -6px 0 0; font-size: .96875rem; }
+  #art-form [data-owned-only][hidden] { display: none; }
+  #art-form .artwork-save-row > .artwork-submit:not(#elsol-specificity):not(#elsol-form) {
+    background: var(--cf-navy); color: var(--cf-gold-bright); border: 1px solid var(--cf-line); border-radius: 14px;
+  }
+  #art-form .artwork-save-row > .artwork-submit:not(#elsol-specificity):not(#elsol-form):hover { color: #FFE9A6; background: #0B2440; }
+  #art-form .artwork-save-row > button:not(.artwork-submit):not(#elsol-specificity):not(#elsol-form) {
+    background: transparent; color: var(--cf-navy); border: 1px solid var(--cf-line); border-radius: 14px;
+  }
+  #art-form .artwork-file-button:not(#elsol-specificity):not(#elsol-form) { background: var(--cf-navy); color: var(--cf-gold-bright); border: 1px solid var(--cf-line); border-radius: 14px; }
+
+  /* the card */
+  .cform {
+    box-sizing: border-box; inline-size: min(880px, 100%); margin-inline: auto;
+    background: var(--cf-card); color: var(--cf-ivory);
+    border: 1px solid rgba(240, 201, 110, .32); border-radius: 18px;
+    padding: clamp(18px, 3.8vw, 40px) clamp(16px, 4.2vw, 44px) 0;
+  }
+  .cf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-block-end: 22px; }
+  .cform #viewer-title:not(#elsol-specificity):not(#elsol-form), .cform .cf-head h2:not(#elsol-specificity):not(#elsol-form) {
+    margin: 4px 0 0; color: var(--cf-gold); font-size: clamp(1.625rem, 1.35rem + .9vw, 1.875rem); font-weight: 700; line-height: 1.3; letter-spacing: .01em; overflow-wrap: anywhere;
+  }
+  .cform .cf-close:not(#elsol-specificity):not(#elsol-form) {
+    flex: 0 0 auto; inline-size: 48px; block-size: 48px; min-inline-size: 48px; min-height: 48px; padding: 0; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: transparent; color: var(--cf-gold); border: 1px solid rgba(240, 201, 110, .5); box-shadow: none;
+  }
+  .cform .cf-close:not(#elsol-specificity):not(#elsol-form):hover { color: #FFE9A6; border-color: var(--cf-gold); }
+  .cform-body { display: grid; gap: 26px; }
+  .cform .cf-artwork { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: center;
+    padding: 16px; border-radius: 14px; background: rgba(255, 255, 255, .04); border: 1px solid rgba(240, 201, 110, .18); }
+  @media (min-width: 560px) { .cform .cf-artwork { grid-template-columns: minmax(96px, 38.2%) minmax(0, 1fr); } }
+  .cform .cf-thumb-wrap { display: grid; place-items: center; background: #050B15; max-block-size: min(260px, 32dvh); }
+  .cform .cf-thumb { display: block; max-inline-size: 100%; max-block-size: min(260px, 32dvh); inline-size: auto; block-size: auto; object-fit: contain; }
+  @media (max-width: 559px) { .cform .cf-thumb-wrap, .cform .cf-thumb { max-block-size: min(200px, 24dvh); } }
+  .cform .cf-eyebrow { margin: 0 0 6px; color: var(--cf-gold); font-size: .9375rem; letter-spacing: .08em; }
+  .cform .cf-work-title { margin: 0; color: var(--cf-ivory); font-size: 1.3125rem; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
+  .cform .cf-work-title .art-code { color: var(--cf-dim); font-weight: 600; }
+  .cform .cf-work-artist { margin: 4px 0 0; color: var(--cf-ivory); font-size: 1.0625rem; font-weight: 600; }
+  .cform .cf-code { margin: 6px 0 0; color: var(--cf-dim); font-size: .9375rem; letter-spacing: .04em; }
+  .cform .cf-section { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
+  .cform .cf-section[hidden] { display: none; }
+  .cform .cf-section legend { padding: 0 0 14px; color: var(--cf-gold); font-size: clamp(1.25rem, 1.15rem + .4vw, 1.375rem); font-weight: 700; line-height: 1.3; }
+  .cform .cf-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px 24px; }
+  @media (min-width: 720px) { .cform .cf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .cform .cf-field { display: grid; align-content: start; gap: 8px; min-inline-size: 0; }
+  .cform .cf-wide { grid-column: 1 / -1; }
+  .cform .cf-field > label:not(#elsol-specificity):not(#elsol-form) { color: var(--cf-ivory); font-size: 1.0625rem; font-weight: 650; letter-spacing: .005em; line-height: 1.45; }
+  .cform .cf-hint, .cform .cf-text { margin: 0; color: var(--cf-dim); font-size: .96875rem; line-height: 1.6; }
+  .cform .cf-section > .cf-hint { margin-block-start: 12px; }
+  .cform .cf-link { color: var(--cf-gold-bright); text-decoration: underline; text-underline-offset: 3px; }
+  .cform .cf-footer {
+    position: sticky; bottom: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px 16px;
+    margin-inline: calc(-1 * clamp(16px, 4.2vw, 44px)); padding: 16px clamp(16px, 4.2vw, 44px) max(18px, env(safe-area-inset-bottom));
+    background: var(--cf-card); border-top: 1px solid rgba(240, 201, 110, .2); border-radius: 0 0 18px 18px;
+  }
+  .cform .cf-status { flex: 1 1 12em; margin: 0; color: #FFD9A0; font-size: 1rem; }
+  .cform .cf-status:empty { display: none; }
+  .cform :is(.cf-save, .cf-footer button):not(#elsol-specificity):not(#elsol-form) {
+    min-height: 52px; min-inline-size: 160px; padding: 0 28px; border-radius: 14px;
+    background: var(--cf-navy); color: var(--cf-gold-bright); border: 1px solid var(--cf-gold); font-size: 1.0625rem; font-weight: 700; letter-spacing: .02em;
+  }
+  .cform .cf-save:not(#elsol-specificity):not(#elsol-form):hover { color: #FFE9A6; background: #0B2440; }
+  @media (max-width: 559px) { .cform .cf-save:not(#elsol-specificity):not(#elsol-form) { flex: 1 1 100%; } }
+  .cform-page { padding-block: 8px 24px; }
+  .cform-page .cf-after { inline-size: min(880px, 100%); margin: 16px auto 0; display: flex; justify-content: flex-end; }
+  /* the card inside the full-screen dialog */
+  dialog#viewer[data-mode="form"] {
+    overflow-y: auto; background: #040A14; padding: clamp(10px, 4vw, 48px) clamp(8px, 3vw, 32px) 0;
+    box-sizing: border-box;
+  }
+  :root[data-contrast="true"] .cform { background: #000; border-color: #FFE9A6; }
 </style>
 
 <meta name="collector-pwa" content="https://dungzaklab.art/collector/">
@@ -6003,13 +6101,17 @@ function directoryDetail(item, trigger) {
   viewerTrigger = trigger;
   viewerEntry = undefined;
   previewItem = undefined;
-  viewer.innerHTML = '<h2 id="viewer-title">' + (bilingual(item.name || item.title) || untitled()) + '</h2>' +
-    actions(button('close-view', t('닫기', 'Close')), hideCreatorButton(item, feedType)) + remoteImage(item.image, 'avatar') +
-    '<p class="reader-bio">' + bilingual(item.bio || item.description) + '</p>' +
-    (item.sourceUrl ? '<a href="' + h(item.sourceUrl) + '" rel="noreferrer">' +
+  viewer.dataset.mode = 'form';
+  delete viewer.dataset.captionLarge;
+  viewer.innerHTML = collectionFormCard(bilingual(item.name || item.title) || untitled(),
+    '<div class="cform-body">' + (item.image ? '<div class="cf-artwork"><div class="cf-thumb-wrap">' + remoteImage(item.image, 'cf-thumb') + '</div></div>' : '') +
+    '<p class="reader-bio cf-text">' + bilingual(item.bio || item.description) + '</p>' +
+    (item.sourceUrl ? '<p class="cf-text"><a class="cf-link" href="' + h(item.sourceUrl) + '" rel="noreferrer">' +
       (item.edition === 'collector' && feedType === 'collectors'
-        ? t('공개 컬렉터 이야기', 'Public Collector Story') : t('공개 원본 페이지', 'Public source page')) + '</a>' : '');
+        ? t('공개 컬렉터 이야기', 'Public Collector Story') : t('공개 원본 페이지', 'Public source page')) + '</a></p>' : '') +
+    (hideCreatorButton(item, feedType) ? '<div class="cf-footer">' + hideCreatorButton(item, feedType) + '</div>' : '') + '</div>');
   viewer.showModal();
+  viewer.scrollTop = 0;
   viewer.querySelector('button').focus();
 }
 
@@ -6033,39 +6135,96 @@ function referenceDetails(data) {
   };
 }
 
-function referenceRecordForm(record, isEdit) {
-  return '<form id="cosmos-reference-form" class="form-grid">' +
+// ELSOL 2026-12-12 · Collection form (golden readability): one centred card, artwork summary on top,
+// collection details, then owned-only private details (hidden — never cleared — for interest / wishlist).
+function formField(name, text, value, {area = false, limit = 180, type = 'text', wide = false, hint = ''} = {}) {
+  const id = 'cf-' + name;
+  const control = area
+    ? '<textarea id="' + id + '" name="' + name + '" rows="4" maxlength="' + limit + '">' + h(value) + '</textarea>'
+    : '<input id="' + id + '" name="' + name + '" type="' + type + '"' + (type === 'date' ? ' min="0001-01-01" max="9999-12-31"' : ' maxlength="' + limit + '"') +
+      ' value="' + h(value) + '">';
+  return '<div class="cf-field' + (wide || area ? ' cf-wide' : '') + '"><label for="' + id + '">' + text + '</label>' + control +
+    (hint ? '<p class="cf-hint">' + hint + '</p>' : '') + '</div>';
+}
+function artworkSummary(item) {
+  const image = item?.image ? (item.edition ? remoteImage(item.image, 'cf-thumb') : imageMarkup(item.image, 'cf-thumb')) : '';
+  const code = item?.code ? '<p class="cf-code">' + t('작품 고유번호', 'Artwork ID') + ' · ' + h(item.code) + '</p>' : '';
+  return '<div class="cf-artwork">' + (image ? '<div class="cf-thumb-wrap">' + image + '</div>' : '') +
+    '<div class="cf-artwork-text"><p class="cf-eyebrow">' + t('기본 작품 정보', 'Artwork') + '</p>' +
+    '<p class="cf-work-title">' + (bilingual(item?.title) || untitled()) + '</p>' +
+    '<p class="cf-work-artist">' + (bilingual(item?.artist) || '') + '</p>' + code + '</div></div>';
+}
+function referenceRecordForm(record, isEdit, item = record) {
+  const kind = Object.hasOwn(referenceKinds, record.kind) ? record.kind : 'interest';
+  return '<form id="cosmos-reference-form" class="cform-body" novalidate>' +
     (isEdit ? '<input type="hidden" name="recordId" value="' + h(record.id) + '">' : '') +
-    '<label>' + t('기록 유형', 'Record type') + '<select name="kind">' +
+    artworkSummary(item) +
+    '<fieldset class="cf-section"><legend>' + t('컬렉션 정보', 'Collection details') + '</legend><div class="cf-grid">' +
+    '<div class="cf-field"><label for="cf-kind">' + t('기록 유형', 'Record type') + '</label><select id="cf-kind" name="kind" data-kind-switch>' +
     Object.entries(referenceKinds).map(([value, labels]) => '<option value="' + value + '"' +
-      ((record.kind || 'interest') === value ? ' selected' : '') + '>' + t(...labels) + '</option>').join('') +
-    '</select></label>' +
-    field('collection', t('컬렉션 이름', 'Collection name'), record.collection) +
-    field('note', t('개인 메모 · 비공개', 'Private note'), record.note, true, 4000) +
-    field('history', t('소장 이력 · 비공개', 'Ownership history · private'), record.history, true, 4000) +
-    '<fieldset class="artwork-section"><legend>' + t('소장 작품의 개인 기록', 'Private details for owned artwork') +
-    '</legend><div class="artwork-fields"><label>' + t('소장 시작일', 'Acquired date') +
-    '<input type="date" name="acquiredDate" min="0001-01-01" max="9999-12-31" value="' + h(record.acquiredDate) +
-    '"></label>' + field('purchasePlace', t('구입처', 'Purchase place'), record.purchasePlace) +
-    field('purchasePrice', t('구입가 및 통화', 'Purchase price and currency'), record.purchasePrice, false, 80) +
-    '</div></fieldset><p class="notice">' +
+      (kind === value ? ' selected' : '') + '>' + t(...labels) + '</option>').join('') + '</select></div>' +
+    formField('collection', t('컬렉션 이름', 'Collection name'), record.collection) +
+    formField('note', t('개인 메모 · 비공개', 'Private note'), record.note, {area: true, limit: 4000,
+      hint: t('나에게만 보이는 기록입니다.', 'Visible only to you.')}) +
+    '</div></fieldset>' +
+    '<fieldset class="cf-section" data-owned-only' + (kind === 'owned' ? '' : ' hidden') + '><legend>' +
+    t('소장 작품의 개인 기록', 'Private details for owned artwork') + '</legend><div class="cf-grid">' +
+    formField('acquiredDate', t('소장 시작일', 'Acquired date'), record.acquiredDate, {type: 'date'}) +
+    formField('purchasePlace', t('구입처', 'Purchase place'), record.purchasePlace) +
+    formField('purchasePrice', t('구입가 및 통화', 'Purchase price and currency'), record.purchasePrice, {limit: 80}) +
+    formField('history', t('소장 이력 · 비공개', 'Ownership history · private'), record.history, {area: true, limit: 4000}) +
+    '</div><p class="cf-hint">' +
     t('비공개 개인 기록이며 구매, 소유권·저작권 이전 또는 진품 인증을 의미하지 않습니다.',
       'This private record does not create a purchase, transfer ownership or copyright, or verify authenticity.') +
-    '</p><div class="actions"><button type="submit" class="primary">' + t('저장', 'Save') +
-    '</button></div><p role="status" data-reference-status></p></form>';
+    '</p></fieldset>' +
+    '<div class="cf-footer"><p role="status" class="cf-status" data-reference-status></p>' +
+    '<button type="submit" class="cf-save">' + t('저장', 'Save') + '</button></div></form>';
+}
+// Unsaved changes are never lost by accident (X, ESC, leaving the edit page, closing the tab).
+function dirtyForm(scope) {
+  return scope?.querySelector?.('form[data-dirty="true"]') || null;
+}
+function confirmDiscard(scope) {
+  if (!dirtyForm(scope)) return true;
+  const ok = window.confirm?.(t('저장하지 않은 내용이 있습니다. 닫으면 입력한 내용이 사라집니다. 닫을까요?',
+    'You have unsaved changes. Close and discard them?')) ?? true;
+  if (ok) dirtyForm(scope).dataset.dirty = 'false';
+  return ok;
+}
+document.addEventListener('input', event => {
+  const form = event.target.closest?.('#cosmos-reference-form, #art-form, #profile-form');
+  if (form) form.dataset.dirty = 'true';
+}, true);
+document.addEventListener('change', event => {
+  const form = event.target.closest?.('#cosmos-reference-form, #art-form, #profile-form');
+  if (form && event.target.type !== 'file') form.dataset.dirty = 'true';
+  if (event.target.matches?.('[data-kind-switch]')) {
+    const owned = event.target.value === 'owned';
+    for (const part of event.target.form?.querySelectorAll('[data-owned-only]') || []) part.hidden = !owned;
+  }
+}, true);
+viewer.addEventListener('cancel', event => { if (!confirmDiscard(viewer)) event.preventDefault(); });
+window.addEventListener?.('beforeunload', event => {
+  if (dirtyForm(document)) { event.preventDefault(); event.returnValue = ''; }
+});
+function collectionFormCard(title, body, closeAction = 'close-view') {
+  return '<div class="cform" role="group" aria-labelledby="viewer-title"><div class="cf-head"><h2 id="viewer-title">' + title + '</h2>' +
+    '<button type="button" class="cf-close" data-action="' + closeAction + '" aria-label="' + h(t('닫기', 'Close')) + '">' +
+    '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>' +
+    body + '</div>';
 }
 
 function showReferenceForm(item, trigger) {
   if (!viewer.open) viewerTrigger = trigger;
   viewerEntry = undefined;
   previewItem = undefined;
-  viewer.innerHTML = '<h2 id="viewer-title">' + t('내 컬렉션에 추가', 'Add to My Collection') +
-    '</h2>' + actions(button('close-view', t('닫기', 'Close'))) +
-    '<p>' + titleOf(item) + '</p><p>' + bilingual(item.artist) + '</p>' +
-    referenceRecordForm({}, false);
+  viewer.dataset.mode = 'form';
+  delete viewer.dataset.captionLarge;
+  viewer.innerHTML = collectionFormCard(t('내 컬렉션에 추가', 'Add to My Collection'), referenceRecordForm({}, false, item));
   viewer.querySelector('form').dataset.reference = remoteKey(item);
   if (!viewer.open) viewer.showModal();
-  viewer.querySelector('select')?.focus();
+  viewer.scrollTop = 0;
+  viewer.querySelector('select')?.focus({preventScroll: true});
 }
 
 async function saveRemoteRecord(item, data) {
@@ -6106,11 +6265,12 @@ function collection() {
 function add() {
   if (!localMode) return locked('add');
   const work = state.works.find(item => item.id === editId) || {};
-  if (work.referenceKey) return '<section class="panel"><h2>' + t('컬렉션 기록 수정', 'Edit collection record') +
-    '</h2><p>' + titleOf(work) + '</p><p>' + bilingual(work.artist) + '</p>' + referenceRecordForm(work, true) +
-    actions(button('trash-work', t('휴지통으로 이동', 'Move to trash'), work.id)) + '</section>';
-  const section = (title, fields) => '<fieldset class="artwork-section"><legend>' + title +
+  if (work.referenceKey) return '<section class="cform-page">' +
+    collectionFormCard(t('컬렉션 기록 수정', 'Edit collection record'), referenceRecordForm(work, true, work), 'leave-form') +
+    '<div class="cf-after">' + button('trash-work', t('휴지통으로 이동', 'Move to trash'), work.id) + '</div></section>';
+  const section = (title, fields, extra = '') => '<fieldset class="artwork-section"' + extra + '><legend>' + title +
     '</legend><div class="artwork-fields">' + fields + '</div></fieldset>';
+  const ownedWork = work.kind !== 'interest';
   return '<section class="panel artwork-registration"><h2>' + (editId ? t('작품 수정', 'Edit Artwork') :
     t('작품 등록', 'Register Artwork')) + '</h2><p class="form-hint">' +
     t('소중한 작품과 소장의 이야기를 기록하세요.', 'Record your treasured artworks and the stories behind your collection.') +
@@ -6133,14 +6293,15 @@ function add() {
     pairFields('material', '재료 및 기법', 'Medium', work.material) +
       field('size', t('크기', 'Dimensions'), work.size) + field('year', t('제작 연도', 'Year'), work.year)) +
     section(t('작품 설명', 'Artwork description'), pairFields('description', '작품 설명', 'Artwork description', work.description, true)) +
-    section(t('컬렉션 정보', 'Collection details'), field('collection', t('컬렉션 이름', 'Collection name'), work.collection) +
-    field('country', t('국가', 'Country'), work.country) + field('source', t('출처', 'Source'), work.source) +
-      '<label>' + t('기록 종류', 'Record type') + '<select name="kind"><option value="owned">' +
+    section(t('컬렉션 정보', 'Collection details'),
+      '<label>' + t('기록 유형', 'Record type') + '<select name="kind" data-kind-switch><option value="owned">' +
     t('소장 작품', 'Owned work') + '</option><option value="interest"' +
     (work.kind === 'interest' ? ' selected' : '') + '>' + t('관심 작품', 'Work of interest') +
-    '</option></select></label>') +
-    section('<span aria-hidden="true">🔒</span> ' + t('나만의 소장 기록 · 비공개', 'Private ownership record'),
-      field('note', t('개인 메모', 'Private note'), work.note, true, 4000) +
+    '</option></select></label>' + field('collection', t('컬렉션 이름', 'Collection name'), work.collection) +
+    field('country', t('국가', 'Country'), work.country) + field('source', t('출처', 'Source'), work.source) +
+      field('note', t('개인 메모 · 비공개', 'Private note'), work.note, true, 4000) +
+      '<p class="form-hint cf-hint-inline">' + t('개인 메모는 나에게만 보입니다.', 'Your private note is visible only to you.') + '</p>') +
+    section('<span aria-hidden="true">🔒</span> ' + t('소장 작품의 개인 기록 · 비공개', 'Private details for owned artwork'),
     '<label>' + t('소장 시작일 · 비공개', 'Acquired date · private') +
     '<input type="date" name="acquiredDate" min="0001-01-01" max="9999-12-31" value="' + h(work.acquiredDate) + '"></label>' +
     field('purchasePlace', t('구입처 · 비공개', 'Purchase place · private'), work.purchasePlace) +
@@ -6151,7 +6312,10 @@ function add() {
     (work.documents || []).map((file, index) => '<div class="actions"><span>' + h(file.name) + '</span>' +
       button('download-document', t('다운로드', 'Download'), index) + '</div>').join('') +
     (work.documents?.length ? '<label><input type="checkbox" name="replaceDocuments"> ' +
-      t('기존 문서를 선택한 파일로 교체', 'Replace saved documents with selected files') + '</label>' : '')) +
+      t('기존 문서를 선택한 파일로 교체', 'Replace saved documents with selected files') + '</label>' : '') +
+    '<p class="form-hint cf-hint-inline">' + t('비공개 개인 기록이며 구매, 소유권·저작권 이전 또는 진품 인증을 의미하지 않습니다.',
+      'This private record does not create a purchase, transfer ownership or copyright, or verify authenticity.') + '</p>',
+    ' data-owned-only' + (ownedWork ? '' : ' hidden')) +
     section(t('공개 및 이미지 사용 권한', 'Publication and image permissions'),
       '<label><input type="checkbox" name="public"' +
       (work.public ? ' checked' : '') + '> ' + (serverWorkspace
@@ -6313,6 +6477,7 @@ async function refreshViewerReference(item, entry) {
   }
 }
 function drawViewer(item) {
+  delete viewer.dataset.mode;
   const entries = visibleViewerEntries();
   const index = currentViewerIndex(entries);
   const aa = window.collectorAa;
@@ -6436,6 +6601,7 @@ async function enterLocal(page) {
   if (active === 'cosmos') void loadFeed();
 }
 function navigate(page, focus = true) {
+  if (page !== active && !confirmDiscard(main)) return;
   resetFeed();
   active = page;
   query = '';
@@ -6732,7 +6898,8 @@ document.addEventListener('click', async event => {
     if (action === 'view' && localMode) showViewer({action, id}, target);
     if (action === 'viewer-previous') stepViewer(-1, action);
     if (action === 'viewer-next') stepViewer(1, action);
-    if (action === 'close-view') viewer.close();
+    if (action === 'close-view') { if (confirmDiscard(viewer)) viewer.close(); }
+    if (action === 'leave-form') { if (confirmDiscard(main)) { editId = null; navigate('collection'); } }
     if (action === 'interest' && localMode) {
       const item = state.works.find(work => work.id === id && isPublished(work));
       if (item) await saveInterest(item);
@@ -6851,6 +7018,7 @@ function showViewer(entry, trigger) {
   void refreshViewerReference(item, entry);
 }
 viewer.addEventListener('close', () => {
+  delete viewer.dataset.mode;
   viewerReferenceRequest?.abort();
   viewerReferenceRequest = undefined;
   delete viewer.dataset.captionLarge;
@@ -7310,6 +7478,8 @@ document.addEventListener('submit', async event => {
     const form = event.target;
     const data = new FormData(form);
     const recordId = data.get('recordId');
+    const wasDirty = form.dataset.dirty;
+    form.dataset.dirty = 'false';
     const status = form.querySelector('[data-reference-status]');
     busy = true;
     if (event.submitter) event.submitter.disabled = true;
@@ -7326,6 +7496,7 @@ document.addEventListener('submit', async event => {
       report(t('컬렉션에 기록했습니다.', 'Saved to My Collection.'));
     } catch (error) {
       status.textContent = error.message || t('저장하지 못했습니다.', 'Could not save.');
+      form.dataset.dirty = wasDirty || 'false';
     } finally {
       busy = false;
       if (event.submitter) event.submitter.disabled = false;
@@ -7344,6 +7515,7 @@ document.addEventListener('submit', async event => {
   try {
     if (form.id === 'profile-form') await saveProfile(data);
     else await saveWorks(data);
+    form.dataset.dirty = 'false';
     if (draftKey) {
       try { await artworkDraftTransaction(draftKey, 'clear', draft); }
       catch { /* The artwork is already committed. Keep the draft if clearing fails. */ }

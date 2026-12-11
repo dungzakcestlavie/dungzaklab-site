@@ -1202,13 +1202,24 @@
     border-top: 1px solid var(--line);
   }
   #viewer .viewer-jump-bar[hidden] { display: none; }
+  /* borderless bright deep-gold chevron that gently bobs toward the caption (up when returning) */
   #viewer .viewer-jump:not(#elsol-specificity) {
-    inline-size: 60px; min-inline-size: 60px; max-inline-size: 60px; block-size: 46px; min-height: 44px; padding: 0; border-radius: 22px 9px; flex: 0 0 auto;
-    background: var(--navy, #14213D); color: var(--gold-bright, #F3D58A); border: 1px solid var(--gold-line, #C9A54E);
-    font-size: 32px; line-height: 1; display: inline-flex; align-items: center; justify-content: center;
+    inline-size: 88px; min-inline-size: 88px; max-inline-size: 88px; block-size: 52px; min-height: 48px; padding: 0; flex: 0 0 auto;
+    background: transparent; border: 0; box-shadow: none; border-radius: 12px; color: #E3A21A;
+    display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
   }
-  #viewer .viewer-jump span { transform: translateY(-.12em); }
-  #viewer .viewer-jump[data-viewer-jump="up"] span { transform: translateY(.22em); }
+  #viewer .viewer-jump:hover { color: #F2B526; }
+  #viewer .viewer-jump:focus-visible { outline: 3px solid #14213D; outline-offset: 2px; }
+  #viewer .viewer-chevron {
+    inline-size: 60px; block-size: 35px; overflow: visible;
+    filter: drop-shadow(0 1px 0 rgba(122, 74, 0, .55)) drop-shadow(0 2px 4px rgba(20, 33, 61, .28));
+    animation: viewer-jump-down 1.5s ease-in-out infinite;
+  }
+  #viewer .viewer-jump[data-viewer-jump="up"] .viewer-chevron { transform: rotate(180deg); animation-name: viewer-jump-up; }
+  @keyframes viewer-jump-down { 0%, 100% { transform: translateY(-5px); } 50% { transform: translateY(6px); } }
+  @keyframes viewer-jump-up { 0%, 100% { transform: rotate(180deg) translateY(-5px); } 50% { transform: rotate(180deg) translateY(6px); } }
+  @media (prefers-reduced-motion: reduce) { #viewer .viewer-chevron { animation: none; } }
+  :root[data-contrast="true"] #viewer .viewer-jump:not(#elsol-specificity) { color: #FFC83D; }
   @media (max-width: 30rem) { #viewer .viewer-step-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
 
   /* ===== ELSOL 2026-12-11 · Warm-gold magnifier (+), Artist caption-reader icon, about 25% larger ===== */
@@ -6265,7 +6276,8 @@ function drawViewer(item) {
   const closeX = '<button type="button" class="viewer-close" data-action="close-view" aria-label="' + h(t('닫기', 'Close')) +
     '"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>';
   const jump = '<div class="viewer-jump-bar"><button type="button" class="viewer-jump" data-viewer-jump="down" aria-label="' +
-    h(t('캡션으로 이동', 'Go to caption')) + '"><span aria-hidden="true">⌄</span></button></div>';
+    h(t('캡션으로 이동', 'Go to caption')) + '"><svg class="viewer-chevron" viewBox="0 0 48 28" aria-hidden="true" focusable="false">' +
+    '<path d="M5 5l19 18L43 5" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>';
   viewer.innerHTML = '<div class="viewer-controls">' + zoom + closeX + '</div>' +
     (image ? '<div class="image-viewport" tabindex="0" aria-label="' +
       h(t('확대 작품', 'Zoomable artwork')) + '">' + image + '</div>' : '') +
@@ -6931,7 +6943,6 @@ function syncViewerJump() {
   const fits = viewer.scrollHeight <= viewer.clientHeight + 4;
   jump.closest('.viewer-jump-bar').hidden = fits;
   jump.dataset.viewerJump = atCaption ? 'up' : 'down';
-  jump.firstElementChild.textContent = atCaption ? '⌃' : '⌄';
   jump.setAttribute('aria-label', atCaption ? t('작품 이미지로 이동', 'Back to artwork') : t('캡션으로 이동', 'Go to caption'));
 }
 viewer.addEventListener('scroll', syncViewerJump, {passive: true});

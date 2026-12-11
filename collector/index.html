@@ -1072,7 +1072,6 @@
   /* Aa 보기 설정: "Aa" +25 %, label +20 %, "＋" +40 %, bolder and crisper */
   .header-controls .aa-settings > summary:not(#elsol-specificity) { font-size: min(1.2em, 7.5vw); font-weight: 750; border-width: 1.5px; border-color: #7A5C1E; }
   .header-controls .aa-settings > summary .aa-mark { font-size: 1.0417em; font-weight: 800; letter-spacing: .01em; }
-  .header-controls .aa-settings > summary::after { font-size: 1.1667em; font-weight: 800; line-height: 1; }
 
   /* Collector navigation and card actions share the existing flex-wrap layout. */
   #nav > .lab-home {
@@ -1153,8 +1152,8 @@
     background: var(--surface, #F0F6F5); color: var(--accent, #76571F); font-weight: 650; overflow-wrap: anywhere;
   }
   .aa-settings summary::-webkit-details-marker { display: none; }
-  .aa-settings summary::after { content: "●"; flex: none; }
-  .aa-settings[open] summary::after { content: "◉"; }
+  .aa-settings summary::after { content: "+"; flex: none; font-size: 1.4em; font-weight: 800; line-height: 1; }
+  .aa-settings[open] summary::after { content: "−"; }
   .aa-panel {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
     align-items: end; gap: min(.85em, 16px); margin-top: min(.5rem, 12px); padding: clamp(8px, 2vw, 16px);

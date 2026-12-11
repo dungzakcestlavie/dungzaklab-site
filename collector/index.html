@@ -1222,21 +1222,96 @@
   :root[data-contrast="true"] #viewer .viewer-jump:not(#elsol-specificity) { color: #FFC83D; }
   @media (max-width: 30rem) { #viewer .viewer-step-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
 
-  /* ===== ELSOL 2026-12-11 · Warm-gold magnifier (+), Artist caption-reader icon, about 25% larger ===== */
-  .art-open { position: relative; cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cg stroke='%2314213D' stroke-width='4.6'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='M10 6.4v7.2M6.4 10h7.2M15.1 15.1l5.6 5.6'/%3E%3C/g%3E%3Cg stroke='%23D9A030' stroke-width='2.4'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='M10 6.4v7.2M6.4 10h7.2M15.1 15.1l5.6 5.6'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") 17 17, zoom-in; }
-  #viewer .image-viewport { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cg stroke='%2314213D' stroke-width='4.6'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='M10 6.4v7.2M6.4 10h7.2M15.1 15.1l5.6 5.6'/%3E%3C/g%3E%3Cg stroke='%23D9A030' stroke-width='2.4'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='M10 6.4v7.2M6.4 10h7.2M15.1 15.1l5.6 5.6'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") 17 17, zoom-in; }
+  /* ===== ELSOL 2026-12-12 · Premium champagne-gold magnifier (+): deep navy disc, fine strokes, ~30% smaller ===== */
+  .art-open { position: relative; cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'%3E%3Ccircle cx='15' cy='15' r='14' fill='%23081B30'/%3E%3Cg fill='none' stroke='%23F5D77E' stroke-width='1.7' stroke-linecap='round'%3E%3Ccircle cx='13.2' cy='13.2' r='6.2'/%3E%3Cpath d='M13.2 10.2v6M10.2 13.2h6M17.8 17.8l4.4 4.4'/%3E%3C/g%3E%3C/svg%3E") 15 15, zoom-in; }
+  #viewer .image-viewport { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'%3E%3Ccircle cx='15' cy='15' r='14' fill='%23081B30'/%3E%3Cg fill='none' stroke='%23F5D77E' stroke-width='1.7' stroke-linecap='round'%3E%3Ccircle cx='13.2' cy='13.2' r='6.2'/%3E%3Cpath d='M13.2 10.2v6M10.2 13.2h6M17.8 17.8l4.4 4.4'/%3E%3C/g%3E%3C/svg%3E") 15 15, zoom-in; }
   .art-lens {
     position: absolute; inset-inline-end: 8px; inset-block-end: 8px; pointer-events: none;
-    inline-size: 40px; block-size: 40px; display: grid; place-items: center; border-radius: 50%;
-    background: rgba(20, 33, 61, .86); color: #E0A63A; border: 1.5px solid #D9A030;
-    box-shadow: 0 0 0 2px rgba(255, 255, 255, .78), 0 2px 8px rgba(0, 0, 0, .35);
+    inline-size: 28px; block-size: 28px; display: grid; place-items: center; border-radius: 50%;
+    background: rgba(8, 27, 48, .9); color: #F5D77E; border: 0;
+    box-shadow: 0 0 0 1px rgba(245, 215, 126, .42), 0 1px 3px rgba(8, 27, 48, .28);
+    transition: color .18s ease, background-color .18s ease;
   }
-  .art-lens svg { inline-size: 29px; block-size: 29px; overflow: visible; }
-  .art-lens svg * { stroke-width: 3px; }
-  @media (min-width: 600px) { .art-lens { inline-size: 45px; block-size: 45px; } .art-lens svg { inline-size: 33px; block-size: 33px; } }
-  .art-open:is(:hover, :focus-visible) .art-lens { background: #14213D; color: #F0BC4E; }
-  :root[data-contrast="true"] .art-lens { background: #000; color: #FFD27A; border-color: #FFD27A; box-shadow: 0 0 0 2px #fff; }
-  @media (forced-colors: active) { .art-lens { forced-color-adjust: none; background: Canvas; color: CanvasText; border-color: CanvasText; } }
+  .art-lens svg { inline-size: 19px; block-size: 19px; overflow: visible; }
+  .art-lens svg * { stroke-width: 1.7px; }
+  @media (min-width: 600px) { .art-lens { inline-size: 32px; block-size: 32px; } .art-lens svg { inline-size: 22px; block-size: 22px; } }
+  .art-open:is(:hover, :focus-visible) .art-lens { background: #081B30; color: #FFE9A6; }
+  @media (prefers-reduced-motion: reduce) { .art-lens { transition: none; } }
+  :root[data-contrast="true"] .art-lens { background: #000; color: #FFE9A6; box-shadow: 0 0 0 1.5px #FFE9A6; }
+  @media (forced-colors: active) { .art-lens { forced-color-adjust: none; background: Canvas; color: CanvasText; box-shadow: 0 0 0 1px CanvasText; } }
+  /* artwork first: a quiet focus line around the artwork instead of a heavy frame */
+  #viewer .image-viewport:focus { outline: 1px solid rgba(8, 27, 48, .22); outline-offset: 0; }
+  #viewer .image-viewport:focus-visible { outline: 2px solid #081B30; outline-offset: 2px; }
+  #viewer .image-viewport:focus:not(:focus-visible) { outline: 1px solid rgba(8, 27, 48, .16); }
+  /* the same champagne gold across the viewer: caption chevron and previous/next */
+  #viewer .viewer-jump:not(#elsol-specificity) { color: #F5D77E; }
+  #viewer .viewer-jump:hover { color: #FFE9A6; }
+  #viewer .viewer-chevron { filter: drop-shadow(0 0 1px #081B30) drop-shadow(0 0 1px #081B30) drop-shadow(0 1px 2px rgba(8, 27, 48, .35)); }
+  #viewer .viewer-navigation .viewer-step:not(#elsol-specificity) { background: #081B30; color: #F5D77E; border-color: rgba(245, 215, 126, .55); }
+  #viewer .viewer-navigation .viewer-step:not(#elsol-specificity):hover { color: #FFE9A6; }
+
+  /* ===== ELSOL 2026-12-12 · Premium minimal viewer: artwork first, one champagne-gold language ===== */
+  /* controls stay reachable while the caption is scrolled */
+  #viewer .viewer-controls {
+    position: sticky; top: calc(-1 * clamp(8px, 2.4vw, 20px)); z-index: 2;
+    margin-block-start: calc(-1 * clamp(8px, 2.4vw, 20px)); padding-block: clamp(8px, 2.4vw, 20px) 8px;
+    background: var(--surface, #F0F6F5);
+  }
+  #viewer .viewer-zoom button:not(#elsol-specificity),
+  #viewer .viewer-close:not(#elsol-specificity) {
+    inline-size: 44px; min-inline-size: 44px; block-size: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 50%;
+    background: #081B30; color: #F5D77E; box-shadow: none; font-weight: 600;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  #viewer .viewer-zoom [data-viewer-zoom="0"]:not(#elsol-specificity) { inline-size: auto; padding-inline: 14px; border-radius: 22px; font-size: min(14px, 3.6vw); }
+  #viewer .viewer-zoom button:not(#elsol-specificity):hover, #viewer .viewer-close:not(#elsol-specificity):hover { color: #FFE9A6; }
+  #viewer .viewer-zoom button[aria-disabled="true"]:not(#elsol-specificity) { opacity: .38; }
+  #viewer .viewer-zoom output { color: #081B30; }
+  #viewer .viewer-close svg path { stroke-width: 1.8px; }
+  /* caption arrow: small navy disc, fine champagne chevron, same shape up and down, 48px target */
+  #viewer .viewer-jump-bar { padding-block: 4px max(4px, env(safe-area-inset-bottom)); border-top-color: rgba(8, 27, 48, .08); }
+  #viewer .viewer-jump:not(#elsol-specificity) {
+    inline-size: 48px; min-inline-size: 48px; max-inline-size: 48px; block-size: 48px; min-height: 48px; border-radius: 50%;
+    background: transparent; border: 0; box-shadow: none; color: #F5D77E;
+  }
+  #viewer .viewer-jump:hover { color: #FFE9A6; }
+  #viewer .viewer-chevron {
+    inline-size: 30px; block-size: 30px; border-radius: 50%; display: grid; place-items: center;
+    background: #081B30; filter: none; animation: viewer-bob 1.8s ease-in-out infinite;
+  }
+  #viewer .viewer-chevron svg { inline-size: 22px; block-size: 22px; }
+  #viewer .viewer-jump[data-viewer-jump="up"] .viewer-chevron { transform: none; animation-name: viewer-bob-up; }
+  #viewer .viewer-jump[data-viewer-jump="up"] .viewer-chevron svg { transform: rotate(180deg); }
+  @keyframes viewer-bob { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(3px); } }
+  @keyframes viewer-bob-up { 0%, 100% { transform: translateY(2px); } 50% { transform: translateY(-3px); } }
+  @media (prefers-reduced-motion: reduce) { #viewer .viewer-chevron { animation: none; } }
+  /* caption typography: deep, clear, quiet */
+  #viewer #viewer-title { color: #081B30; font-weight: 700; font-size: clamp(1.15rem, 1rem + .6vw, 1.45rem); line-height: 1.35; letter-spacing: -.005em; margin-block: 14px 4px; }
+  #viewer #viewer-title .art-code { color: #4A5A6E; font-weight: 600; }
+  #viewer .reader-caption { color: #1E2D40; line-height: 1.62; }
+  #viewer .reader-caption p { margin-block: 0 4px; }
+  #viewer .reader-caption p:empty { display: none; }
+  #viewer .viewer-artist { color: #081B30; font-weight: 650; font-size: 1.05em; }
+  #viewer .viewer-artist-link a { color: #081B30; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; display: inline-block; padding-block: 10px; font-size: .95em; }
+  /* secondary actions after the caption */
+  #viewer .viewer-secondary { margin-block: 16px 8px; padding-block-start: 12px; border-top: 1px solid rgba(8, 27, 48, .1); gap: 8px; }
+  #viewer .viewer-secondary button:not(#elsol-specificity) {
+    min-height: 44px; padding: 0 14px; font-size: .875em; font-weight: 500; border-radius: 22px;
+    background: transparent; color: #3A4A5E; border: 1px solid rgba(8, 27, 48, .22); box-shadow: none;
+  }
+  :root[data-contrast="true"] #viewer :is(#viewer-title, .viewer-artist, .reader-caption) { color: inherit; }
+  /* artwork first: no box around the artwork; focus ring only for keyboard users */
+  #viewer .image-viewport { background: transparent; border: 0; box-shadow: none; border-radius: 0; } /* no rounded corners: zero crop */
+  #viewer .image-viewport:focus, #viewer .image-viewport:focus-visible { outline: none; }
+  :root[data-input="keyboard"] #viewer .image-viewport:focus-visible { outline: 2px solid #081B30; outline-offset: 2px; }
+  dialog#viewer { border-color: rgba(245, 215, 126, .75); }
+  #viewer #viewer-title { scroll-margin-top: 76px; }
+  #viewer .viewer-count { color: #081B30; font-weight: 600; letter-spacing: .04em; }
+  #viewer .viewer-navigation .viewer-step:not(#elsol-specificity) { border: 0; border-radius: 22px; min-height: 44px; padding: 0 16px 0 12px; font-weight: 600; }
+  #viewer .viewer-navigation [data-action="viewer-next"]:not(#elsol-specificity) { padding: 0 12px 0 16px; }
+  #viewer .viewer-navigation .viewer-step:disabled { opacity: .28; }
+  #viewer .viewer-arrow { font-size: 1.5em; font-weight: 400; }
+  @media (max-width: 30rem) { #viewer .viewer-navigation .viewer-step:not(#elsol-specificity) { inline-size: 44px; min-inline-size: 44px; padding: 0; justify-content: center; border-radius: 50%; } }
 </style>
 
 <meta name="collector-pwa" content="https://dungzaklab.art/collector/">
@@ -3328,6 +3403,10 @@ module.exports = QRCode;
       const url = new URL(value);
       if (allowedProtocol(url) && origins.has(url.origin) && !url.username &&
         !url.password && !url.search && !url.hash) return url.href;
+      // ELSOL 2026-12-12: Artist Edition public artist page, https://dungzaklab.art/cosmos?artist=<id> only.
+      if (url.origin === 'https://dungzaklab.art' && origins.has(url.origin) && url.pathname === '/cosmos' && !url.hash &&
+        !url.username && !url.password && [...url.searchParams.keys()].join() === 'artist' &&
+        /^[A-Za-z0-9_-]{1,128}$/.test(url.searchParams.get('artist'))) return url.href;
       // ELSOL 2026-12-11: Artist public projection images are Firebase Storage download URLs
       // (?alt=media[&token=…][&v=cache-version]). Accept them only for the ARCHIVE PRO bucket and only with those parameters.
       if (url.origin === 'https://firebasestorage.googleapis.com' && origins.has(url.origin) &&
@@ -4208,6 +4287,7 @@ module.exports = QRCode;
  */
 (function (root) {
   'use strict';
+  const ARTIST_PAGE = 'https://dungzaklab.art/cosmos?artist=';
   const SOURCE = 'https://dungzaklab.art/discover';
   const id = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(value) ? value : '';
   const text = (value, max) => typeof value === 'string' ? value.trim().slice(0, max) : '';
@@ -4224,7 +4304,9 @@ module.exports = QRCode;
       title: pair(d.title_kr, d.title_en), artist: pair(d.artistNameKr, d.artistNameEn),
       material: pair(d.material_kr, d.material_en), description: pair('', ''),
       size: text(d.size_kr || d.size_en, 120), year: d.year == null ? '' : String(d.year).slice(0, 30),
-      country: '', image, zoom: d.image || image, sourceUrl: SOURCE, creatorUrl: SOURCE,
+      country: '', image, zoom: d.image || image, sourceUrl: SOURCE,
+      // Artist Edition COSMOS artist page (discover.js COSMOS_PATH + ?artist=)
+      creatorUrl: id(d.artistId) ? ARTIST_PAGE + encodeURIComponent(id(d.artistId)) : '',
       code: text(d.artworkCode, 60)
     };
   }
@@ -6276,23 +6358,26 @@ function drawViewer(item) {
   const closeX = '<button type="button" class="viewer-close" data-action="close-view" aria-label="' + h(t('닫기', 'Close')) +
     '"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>';
   const jump = '<div class="viewer-jump-bar"><button type="button" class="viewer-jump" data-viewer-jump="down" aria-label="' +
-    h(t('캡션으로 이동', 'Go to caption')) + '"><svg class="viewer-chevron" viewBox="0 0 48 28" aria-hidden="true" focusable="false">' +
-    '<path d="M5 5l19 18L43 5" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>';
+    h(t('캡션으로 이동', 'Go to caption')) + '"><span class="viewer-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false">' +
+    '<path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button></div>';
   viewer.innerHTML = '<div class="viewer-controls">' + zoom + closeX + '</div>' +
     (image ? '<div class="image-viewport" tabindex="0" aria-label="' +
       h(t('확대 작품', 'Zoomable artwork')) + '">' + image + '</div>' : '') +
     referenceStatus +
     navigation + '<h2 id="viewer-title" tabindex="-1">' + titleOf(item) + '</h2>' +
-    (item.edition && localMode ? actions(button('add-remote', t('내 컬렉션에 추가', 'Add to My Collection'), remoteKey(item))) : '') +
-    (active === 'cosmos' && item.edition ? actions(hideCreatorButton(item, 'works')) : '') +
-    (remote?.sourceUrl ? '<a href="' + h(remote.sourceUrl) + '" rel="noreferrer">' +
-      t('공개 원본 페이지', 'Public source page') + '</a>' : '') + ' ' +
-    (remote?.creatorUrl ? '<a href="' + h(remote.creatorUrl) + '" rel="noreferrer">' +
-      t('공개 작가 페이지', 'Public artist page') + '</a>' : '') + '<div class="reader-caption"><p>' +
-    bilingual(item.artist) + '</p><p>' + bilingual(item.material) + '</p><p>' +
-    h([item.size, item.year].filter(Boolean).join(' · ')) + '</p><p>' + bilingual(item.description) + '</p></div>' + jump;
+    // ELSOL 2026-12-12: caption first — artist, then details; one public link (artist page); secondary actions last.
+    '<div class="reader-caption"><p class="viewer-artist">' + bilingual(item.artist) + '</p>' +
+    (remote?.creatorUrl ? '<p class="viewer-artist-link"><a href="' + h(remote.creatorUrl) + '" rel="noreferrer">' +
+      t('공개 작가 페이지', 'Public artist page') + '</a></p>' : '') +
+    '<p>' + bilingual(item.material) + '</p><p>' +
+    h([item.size, item.year].filter(Boolean).join(' · ')) + '</p><p>' + bilingual(item.description) + '</p></div>' +
+    ((item.edition && localMode) || (active === 'cosmos' && item.edition) ? '<div class="actions viewer-secondary">' +
+      (item.edition && localMode ? button('add-remote', t('내 컬렉션에 추가', 'Add to My Collection'), remoteKey(item)) : '') +
+      (active === 'cosmos' && item.edition ? hideCreatorButton(item, 'works') : '') + '</div>' : '') + jump;
   syncViewerZoom();
   syncViewerJump();
+  const art = viewer.querySelector('.image-viewport img');
+  if (art && !art.complete) art.addEventListener('load', () => { if (viewer.contains(art) && viewer.scrollTop < 2) syncViewerJump(); }, {once: true});
 }
 function syncViewerZoom() {
   const value = viewer.querySelector('[data-viewer-zoom-value]');
@@ -6724,6 +6809,11 @@ function triggerDocumentDownload(file) {
 }
 // ELSOL 2026-12-11 · Return to the last artwork seen in the viewer (not the top of the page).
 let viewerReturn;
+// Input modality: keyboard users get a visible focus ring on the artwork, pointer users see the artwork alone.
+document.addEventListener('keydown', event => {
+  if (event.key === 'Tab' || event.key.startsWith('Arrow') || event.key === 'Enter' || event.key === ' ') document.documentElement.dataset.input = 'keyboard';
+}, true);
+document.addEventListener('pointerdown', () => { document.documentElement.dataset.input = 'pointer'; }, true);
 let viewerHistory = false;
 let viewerClosedByHistory = false;
 function viewerCard(entry) {
@@ -6929,8 +7019,8 @@ function syncViewerJump() {
   const caption = viewer.querySelector('#viewer-title');
   if (!jump || !caption) return;
   const box = viewer.getBoundingClientRect();
-  const atCaption = caption.getBoundingClientRect().top < box.bottom - box.height * .35 ||
-    viewer.scrollTop + viewer.clientHeight >= viewer.scrollHeight - 4;
+  const atCaption = viewer.scrollTop > 8 && (caption.getBoundingClientRect().top < box.top + box.height * .5 ||
+    viewer.scrollTop + viewer.clientHeight >= viewer.scrollHeight - 4);
   // Keep the whole artwork above the caption arrow at the top of the box (golden ratio cap stays in CSS).
   const viewport = viewer.querySelector('.image-viewport');
   const bar = jump.closest('.viewer-jump-bar');
@@ -6938,7 +7028,11 @@ function syncViewerJump() {
     viewport.style.maxBlockSize = '';
     const room = viewer.clientHeight - (viewport.getBoundingClientRect().top - box.top + viewer.scrollTop) -
       (bar.hidden ? 0 : bar.offsetHeight) - 8;
-    if (room > 0 && room < viewport.clientHeight) viewport.style.maxBlockSize = Math.max(room, 140) + 'px';
+    let limit = room > 0 && room < viewport.clientHeight ? Math.max(room, 140) : Infinity;
+    // No empty bands: the box is never taller than the artwork at 100% (original ratio, no crop).
+    const art = viewport.querySelector('img');
+    if (art?.naturalWidth && art.naturalHeight) limit = Math.min(limit, Math.max(140, viewport.clientWidth * art.naturalHeight / art.naturalWidth));
+    if (Number.isFinite(limit) && limit < viewport.clientHeight) viewport.style.maxBlockSize = Math.ceil(limit) + 'px';
   }
   const fits = viewer.scrollHeight <= viewer.clientHeight + 4;
   jump.closest('.viewer-jump-bar').hidden = fits;

@@ -739,8 +739,8 @@
   }
 
   main {
-    min-height: 60vh;
-    padding-block: 1rem 2rem;
+    /* ELSOL 2026-12-11: no forced empty area above the footer */
+    padding-block: 1rem 1.25rem;
   }
 
   .hero, .panel, .art-card, dialog {
@@ -1029,8 +1029,8 @@
 
   footer {
     border-top: 1px solid var(--line);
-    padding-top: 1rem;
-    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+    padding-top: .75rem;
+    padding-bottom: max(.75rem, env(safe-area-inset-bottom));
     color: var(--muted);
   }
 
@@ -1327,9 +1327,7 @@
 </aside>
 <nav aria-label="Collector Edition"><div class="shell actions" id="nav"></div></nav>
 <main class="shell" id="main" tabindex="-1"></main>
-<div class="shell pwa-install" id="collector-install" hidden>
-<button type="button" data-baseline-kr="Collector 앱 설치" data-baseline-en="Install Collector app">Collector 앱 설치</button>
-</div>
+<!-- ELSOL 2026-12-11: no install button on the web (subscriptions and app install happen in the iOS/Android apps); manifest, icons and service worker stay. -->
 <script data-collector-pwa>
 (() => {
   'use strict';
@@ -1400,7 +1398,6 @@
 
 <footer class="shell">
 <nav class="service-links actions" aria-label="DUNGZAK LAB">
-<button type="button" data-action="navigate" data-id="cosmos">COSMOS</button>
 <a class="button" href="https://dungzaklab.art/" data-baseline-kr="DUNGZAK LAB 홈" data-baseline-en="DUNGZAK LAB Home">DUNGZAK LAB 홈</a>
 </nav>
 </footer>

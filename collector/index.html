@@ -444,6 +444,11 @@
     font-weight: 500;
   }
 
+  /* Native control internals can exceed their declared width at 400% in WebKit. */
+  select, input[type="file"] {
+    contain: paint;
+  }
+
   input::placeholder, textarea::placeholder {
     color: var(--support-ink);
     opacity: 1;
@@ -828,7 +833,7 @@
 
   #home-collection > .actions > button[data-id="profile"] {
     border-radius: 1.35rem .55rem;
-    padding-inline: 1.05em;
+    padding-inline: min(1.05em, 8vi);
     corner-shape: squircle;
   }
 
@@ -1024,6 +1029,21 @@
 
     .hero, .panel, .art-card {
       border-radius: .4rem;
+    }
+  }
+
+  @media (max-width: 300px) {
+    .panel, .art-card {
+      padding-inline: min(1rem, 5vi);
+    }
+
+    button, .button, #art-form :is(input:not([type="checkbox"]), select, textarea) {
+      padding-inline: min(.85em, 5vi);
+    }
+
+    .artwork-fields > label:has(input[type="checkbox"]) {
+      display: grid;
+      justify-items: start;
     }
   }
 </style>
@@ -2911,14 +2931,23 @@ module.exports = QRCode;
     if (description) qrElement(doc, doc.body, "p", description);
     const picture = qrElement(doc, doc.body, "img");
     picture.alt = title;
-    picture.src = png;
     qrElement(doc, doc.body, "p", url);
     const print = qrElement(doc, doc.body, "button", qrText("print", mode));
     print.type = "button";
-    print.addEventListener("click", () => preview.print());
-    picture.decode().then(() => preview.print()).catch(() => {
+    print.disabled = true;
+    const reportPrintError = () => {
       qrElement(doc, doc.body, "p", qrText("printError", mode));
-    });
+    };
+    const printPage = () => {
+      try { preview.print(); } catch { reportPrintError(); }
+    };
+    print.addEventListener("click", printPage);
+    picture.addEventListener("load", () => {
+      print.disabled = false;
+      printPage();
+    }, {once: true});
+    picture.addEventListener("error", reportPrintError, {once: true});
+    picture.src = png;
   }
 
   function qrAction(doc, actions, text, callback) {
@@ -3104,6 +3133,12 @@ module.exports = QRCode;
       const url = new URL(value);
       if (allowedProtocol(url) && origins.has(url.origin) && !url.username &&
         !url.password && !url.search && !url.hash) return url.href;
+      // ELSOL 2026-12-11: Artist public projection images are Firebase Storage download URLs
+      // (?alt=media&token=…). Accept them only for the ARCHIVE PRO bucket and only with those two parameters.
+      if (url.origin === 'https://firebasestorage.googleapis.com' && origins.has(url.origin) &&
+        url.pathname.startsWith('/v0/b/dungzak-archivepro.firebasestorage.app/o/') && !url.hash &&
+        [...url.searchParams.keys()].every(key => key === 'alt' || key === 'token') &&
+        url.searchParams.get('alt') === 'media') return url.href;
     } catch {}
     return '';
   }
@@ -3781,6 +3816,7 @@ module.exports = QRCode;
 
 <script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-app-compat.js" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-auth-compat.js" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-firestore-compat.js" crossorigin="anonymous"></script>
 <script>
 /* ARCHIVE PRO — common-platform/auth/archivepro-auth.js (2026-12-11, ELSOL)
  * ONE ACCOUNT · ONE AUTHENTICATION ENGINE · THREE EDITIONS
@@ -3967,6 +4003,99 @@ module.exports = QRCode;
 
 </script>
 <script>
+/* Collector Edition — COSMOS directory on the official public projection (ELSOL 2026-12-11, B안).
+ * Reads ONLY the public projection that Artist Edition already publishes and that the production rules
+ * already expose to everyone (public_works / public_artists / public_collections: `allow read: if true`,
+ * writes server-only). No rules change, no server, no private data: nothing outside those collections is read.
+ * Shape: the driver contract of services.html (createCosmosAdapter) — list / listCreators / listCollections / getWork.
+ */
+(function (root) {
+  'use strict';
+  const SOURCE = 'https://dungzaklab.art/discover';
+  const id = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(value) ? value : '';
+  const text = (value, max) => typeof value === 'string' ? value.trim().slice(0, max) : '';
+  const pair = (kr, en, max = 300) => ({kr: text(kr, max), en: text(en, max)});
+
+  function work(doc) {
+    const d = doc.data ? doc.data() : doc;
+    const workId = id(d.workId || doc.id);
+    const image = d.list || d.image || d.thumbnail || '';
+    if (!workId || !image) return null;
+    return {
+      id: workId, edition: 'artist', visibility: 'public', cosmosConsent: true, imageRights: true,
+      creatorId: id(d.artistId),
+      title: pair(d.title_kr, d.title_en), artist: pair(d.artistNameKr, d.artistNameEn),
+      material: pair(d.material_kr, d.material_en), description: pair('', ''),
+      size: text(d.size_kr || d.size_en, 120), year: d.year == null ? '' : String(d.year).slice(0, 30),
+      country: '', image, zoom: d.image || image, sourceUrl: SOURCE, creatorUrl: SOURCE
+    };
+  }
+  function creator(doc) {
+    const d = doc.data ? doc.data() : doc;
+    const artistId = id(d.artistId || doc.id);
+    if (!artistId) return null;
+    return {
+      id: artistId, edition: 'artist', visibility: 'public', cosmosConsent: true,
+      imageRights: Boolean(d.profileImage),
+      name: pair(d.artistNameKr || d.displayName, d.artistNameEn || d.displayName),
+      bio: pair(d.bioKR, d.bioEN, 4000), country: '', image: d.profileImage || '', sourceUrl: SOURCE
+    };
+  }
+  function collection(doc) {
+    const d = doc.data ? doc.data() : doc;
+    const collectionId = id(d.collectionId || doc.id);
+    if (!collectionId) return null;
+    return {
+      id: collectionId, edition: 'artist', visibility: 'public', cosmosConsent: true,
+      imageRights: Boolean(d.coverImage || d.image), creatorId: id(d.artistId),
+      title: pair(d.title_kr || d.titleKr || d.title, d.title_en || d.titleEn),
+      description: pair(d.description_kr || d.descriptionKr, d.description_en || d.descriptionEn, 4000),
+      image: d.coverImage || d.image || '', sourceUrl: SOURCE
+    };
+  }
+  function token(query) {
+    return text(query, 200).toLowerCase().split(/\s+/).filter(Boolean)[0] || '';
+  }
+
+  function create(db) {
+    async function page(name, project, {query, cursor, limit = 24, creatorId, edition} = {}) {
+      if (edition && edition !== 'artist') return {items: [], nextCursor: null};
+      let q = db.collection(name);
+      const search = token(query);
+      if (creatorId && name !== 'public_artists') q = q.where('artistId', '==', creatorId);
+      if (search) q = q.where('searchTokens', 'array-contains', search);   // single-field index only
+      else if (!creatorId) q = q.orderBy('publishedAt', 'desc');
+      if (cursor) {
+        const after = await db.collection(name).doc(cursor).get();
+        if (after.exists) q = q.startAfter(after);
+      }
+      const snap = await q.limit(limit + 1).get();
+      const docs = snap.docs.slice(0, limit);
+      return {
+        items: docs.map(project).filter(Boolean),
+        nextCursor: snap.docs.length > limit ? docs[docs.length - 1].id : null
+      };
+    }
+    return Object.freeze({
+      list: options => page('public_works', work, options),
+      listCreators: options => page('public_artists', creator, {...options, creatorId: undefined}),
+      listCollections: options => page('public_collections', collection, options),
+      // Saved COSMOS references are re-checked against the live projection: withdrawn → null.
+      async getWork({edition, id: workId}) {
+        if (edition !== 'artist' || !id(workId)) return null;
+        const doc = await db.collection('public_works').doc(workId).get();
+        return doc.exists ? work(doc) : null;
+      }
+    });
+  }
+
+  const api = Object.freeze({create, _test: {work, creator, collection, token}});
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.ArchiveProCosmosDriver = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
 /* Collector Edition — ARCHIVE PRO common sign-in driver (2026-12-11, ELSOL)
  * Plugs the shared engine (common-platform/auth/archivepro-auth.js) into
  * window.collectorIntegration so the existing Collector sign-in screens use the same
@@ -4018,8 +4147,19 @@ module.exports = QRCode;
     engine: engine // used by archivepro-auth-sheet.js (same page, same engine)
   });
 
+  // COSMOS: official public projection (public_works/public_artists/public_collections, read-only, public by rules).
+  var cosmos = {};
+  try {
+    if (!local && window.ArchiveProCosmosDriver && typeof window.firebase.firestore === 'function') {
+      cosmos = {
+        cosmosDriver: window.ArchiveProCosmosDriver.create(window.firebase.app('archivepro-collector').firestore()),
+        publicOrigins: [window.location.origin, 'https://firebasestorage.googleapis.com']
+      };
+    }
+  } catch (_) { cosmos = {}; }
+
   var last = '';
-  integration.configure({ authDriver: engine });
+  integration.configure(Object.assign({ authDriver: engine }, cosmos));
   engine.onChange(function (state) {
     var key = state.status + ':' + ((state.user && state.user.uid) || '');
     if (key === last) return;
@@ -4456,6 +4596,54 @@ html[data-contrast="true"]:root #archivepro-auth-sheet.ap-sheet :is(.ap-sheet-li
   engine.onChange(function (s) { if (!frame.hidden && s.status === 'authenticated' && view !== 'verify') close(); });
 
   window.archiveProAuthSheet = Object.freeze({ open: open, close: close, isOpen: function () { return !frame.hidden; } });
+})();
+
+</script>
+<script>
+/*
+ * Artist / COSMOS Discover artwork zoom primitives (Collector viewer).
+ * Production source: https://dungzak-archivepro.web.app/js/discover-image-zoom.js?v=20261009-prerelease1
+ * SHA-256: 52bc2048f202993d65a13b61b949189f99cc0a9074402bd2ca71829204c8247f
+ * clampNum and touchDistance are copied from the source. The source's pinch
+ * ratio and anchored image point are adapted to Collector's discrete Aa zoom
+ * steps and native scroll viewport. Artist's global listeners stay in Artist.
+ */
+(function () {
+  'use strict';
+
+  function clampNum(v, min, max) {
+    return Math.min(Math.max(v, min), max);
+  }
+  function touchDistance(a, b) {
+    return Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY);
+  }
+
+  function pinchZoomStep(steps, initialZoom, initialDistance, first, second) {
+    if (initialDistance <= 0) return initialZoom;
+    const nextZoom = clampNum(initialZoom * (touchDistance(first, second) / initialDistance), steps[0], steps.at(-1));
+    return steps.reduce((nearest, candidate) =>
+      Math.abs(nextZoom - candidate) < Math.abs(nextZoom - nearest) ? candidate : nearest);
+  }
+
+  function captureScrollAnchor(viewport, pointer) {
+    const rect = pointer && viewport.getBoundingClientRect();
+    const x = rect ? pointer.clientX - rect.left : viewport.clientWidth / 2;
+    const y = rect ? pointer.clientY - rect.top : viewport.clientHeight / 2;
+    return {
+      x, y,
+      imageX: (viewport.scrollLeft + x) / Math.max(viewport.scrollWidth, 1),
+      imageY: (viewport.scrollTop + y) / Math.max(viewport.scrollHeight, 1)
+    };
+  }
+
+  function restoreScrollAnchor(viewport, anchor, percent) {
+    viewport.scrollLeft = percent === 100 ? 0 : anchor.imageX * viewport.scrollWidth - anchor.x;
+    viewport.scrollTop = percent === 100 ? 0 : anchor.imageY * viewport.scrollHeight - anchor.y;
+  }
+
+  window.collectorViewerGeometry = Object.freeze({
+    touchDistance, pinchZoomStep, captureScrollAnchor, restoreScrollAnchor
+  });
 })();
 
 </script>
@@ -5984,15 +6172,11 @@ viewer.addEventListener('keydown', event => {
 function zoomViewerAt(viewport, percent, pointer) {
   const aa = window.collectorAa;
   if (!aa || !aa.imageSteps.includes(percent) || aa.imageZoom === percent) return;
-  const rect = pointer && viewport.getBoundingClientRect();
-  const anchorX = rect ? pointer.clientX - rect.left : viewport.clientWidth / 2;
-  const anchorY = rect ? pointer.clientY - rect.top : viewport.clientHeight / 2;
-  const x = (viewport.scrollLeft + anchorX) / Math.max(viewport.scrollWidth, 1);
-  const y = (viewport.scrollTop + anchorY) / Math.max(viewport.scrollHeight, 1);
+  const geometry = window.collectorViewerGeometry;
+  const anchor = geometry.captureScrollAnchor(viewport, pointer);
   aa.setImageZoom(percent);
   syncViewerZoom();
-  viewport.scrollLeft = percent === 100 ? 0 : x * viewport.scrollWidth - anchorX;
-  viewport.scrollTop = percent === 100 ? 0 : y * viewport.scrollHeight - anchorY;
+  geometry.restoreScrollAnchor(viewport, anchor, percent);
 }
 
 function toggleViewerZoom(viewport, pointer) {
@@ -6016,7 +6200,7 @@ viewer.addEventListener('dblclick', event => {
 
 let artworkGesture;
 let artworkTap;
-const touchDistance = (first, second) => Math.hypot(second.clientX - first.clientX, second.clientY - first.clientY);
+const {touchDistance, pinchZoomStep} = window.collectorViewerGeometry;
 
 viewer.addEventListener('touchstart', event => {
   const viewport = event.target.closest('.image-viewport');
@@ -6038,9 +6222,7 @@ viewer.addEventListener('touchmove', event => {
   const [first, second] = Array.from(event.touches);
   if (gesture.mode === 'pinch' && first && second && gesture.distance > 0) {
     if (event.cancelable) event.preventDefault();
-    const targetZoom = gesture.zoom * touchDistance(first, second) / gesture.distance;
-    const next = aa.imageSteps.reduce((nearest, candidate) =>
-      Math.abs(targetZoom - candidate) < Math.abs(targetZoom - nearest) ? candidate : nearest);
+    const next = pinchZoomStep(aa.imageSteps, gesture.zoom, gesture.distance, first, second);
     zoomViewerAt(gesture.viewport, next, {
       clientX: (first.clientX + second.clientX) / 2,
       clientY: (first.clientY + second.clientY) / 2
@@ -6174,9 +6356,10 @@ async function useArtworkDraft(action) {
     validateArtworkFiles(draft.images);
     replaceFiles(images, draft.images);
     replaceFiles(documents, draft.documents);
-    uploadFields.clear();
-    drawUploadPreviews(images);
     const values = new Map(draft.fields);
+    uploadFields.clear();
+    storeUploadFields(draft.images, values);
+    drawUploadPreviews(images);
     for (const control of form.elements) {
       if (control.type === 'checkbox') control.checked = values.has(control.name);
       else if (values.has(control.name)) control.value = values.get(control.name);
@@ -6214,7 +6397,9 @@ function fileKey(file) {
   return JSON.stringify([file.name, file.size, file.lastModified, file.type]);
 }
 function rememberUploadFields(control, files) {
-  const data = new FormData(control.form);
+  storeUploadFields(files, new FormData(control.form));
+}
+function storeUploadFields(files, data) {
   files.forEach((file, index) => uploadFields.set(fileKey(file), {
     title: readPair(data, 'item' + index + 'title'),
     artist: readPair(data, 'item' + index + 'artist'),
@@ -6239,7 +6424,9 @@ function drawUploadPreviews(control) {
     }
     const entry = uploadFields.get(fileKey(file)) || {};
     const prefix = 'item' + index;
-    const caption = files.length > 1 ? '<details><summary>' +
+    const hasCaption = [entry.title, entry.artist, entry.material].some(pair => pair?.kr || pair?.en) ||
+      entry.year || entry.size;
+    const caption = !editId && (files.length > 1 || hasCaption) ? '<details><summary>' +
       t('이 작품의 캡션', 'Caption for this work') + '</summary>' +
       pairFields(prefix + 'title', '작품명', 'Title', entry.title) +
       pairFields(prefix + 'artist', '작가명', 'Artist', entry.artist) +

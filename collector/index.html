@@ -1396,6 +1396,74 @@
   :root[data-contrast="true"] .cform { background: #000; border-color: #FFE9A6; }
   #art-form .work-code-line { grid-column: 1 / -1; margin: 0; color: var(--cf-navy, #081B30); font-size: 1rem; letter-spacing: .02em; }
   #art-form .work-code-line strong { color: var(--cf-gold-ink, #7E520A); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  /* ===== ELSOL 2026-12-12 · Manage menu and admin dashboard (deep navy, warm gold, large type) ===== */
+  #account .manage-entry:not(#elsol-specificity):not(#elsol-form) { background: #081B30; color: #F5D77E; border: 1px solid #C9A44E; }
+  :is(.manage-page, .admin-page) {
+    box-sizing: border-box; inline-size: min(1160px, 100%); margin: 8px auto 28px;
+    background: #0C1E36; color: #F4EEDF; border: 1px solid rgba(240, 201, 110, .32); border-radius: 18px;
+    padding: clamp(18px, 3.8vw, 40px) clamp(14px, 4vw, 44px);
+  }
+  :is(.manage-page, .admin-page) h2 { margin: 0 0 6px; color: #F0C96E; font-size: clamp(1.625rem, 1.35rem + .9vw, 1.875rem); font-weight: 700; }
+  :is(.manage-page, .admin-page) :is(h3, h4) { color: #F0C96E; font-size: clamp(1.25rem, 1.15rem + .4vw, 1.375rem); margin: 26px 0 12px; }
+  :is(.manage-page, .admin-page) :is(p, dd, dt, td, th, li, label) { color: #F4EEDF; }
+  :is(.manage-page, .admin-page) .notice, :is(.manage-page, .admin-page) .form-hint { color: #D5DAE2; font-size: 1rem; line-height: 1.6; }
+  .manage-account, .admin-role { margin: 0 0 18px; color: #D5DAE2 !important; font-size: 1rem; overflow-wrap: anywhere; }
+  .manage-account strong { color: #F5D77E; }
+  .manage-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 14px; }
+  :is(.manage-page, .admin-page) button:not(#elsol-specificity):not(#elsol-form) {
+    min-height: 48px; padding: 0 18px; border-radius: 12px; background: #081B30; color: #F5D77E; border: 1px solid rgba(240, 201, 110, .55);
+    font-size: 1.0625rem; font-weight: 650;
+  }
+  :is(.manage-page, .admin-page) button:not(#elsol-specificity):not(#elsol-form):hover { color: #FFE9A6; border-color: #F0C96E; }
+  .manage-page .manage-tile:not(#elsol-specificity):not(#elsol-form) {
+    display: grid; align-content: center; gap: 6px; min-height: 92px; padding: 16px 18px; text-align: start; border-radius: 14px;
+    background: rgba(255, 255, 255, .04); color: #F4EEDF; border: 1px solid rgba(240, 201, 110, .28);
+  }
+  .manage-tile-title { color: #F5D77E; font-size: 1.125rem; font-weight: 700; }
+  .manage-tile-hint { color: #D5DAE2; font-size: .9375rem; font-weight: 500; }
+  .manage-account-panel { margin-top: 26px; padding-top: 6px; border-top: 1px solid rgba(240, 201, 110, .2); }
+  .manage-kv { display: grid; gap: 10px; margin: 0; }
+  .manage-kv > div { display: grid; grid-template-columns: minmax(8rem, 38.2%) minmax(0, 1fr); gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(255, 255, 255, .08); }
+  .manage-kv dt { font-weight: 650; color: #D5DAE2 !important; } .manage-kv dd { margin: 0; overflow-wrap: anywhere; }
+  @media (max-width: 520px) { .manage-kv > div { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+  .manage-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; margin-top: 26px; }
+  .admin-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 16px; }
+  .admin-head .admin-role { flex: 1 1 100%; }
+  .admin-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 22px; }
+  .admin-page .admin-tabs button[aria-selected="true"]:not(#elsol-specificity):not(#elsol-form) { background: #F5D77E; color: #081B30; border-color: #F5D77E; }
+  .admin-error { padding: 12px 14px; border-radius: 12px; background: rgba(255, 196, 120, .12); color: #FFD9A0 !important; border: 1px solid rgba(255, 196, 120, .35); }
+  .admin-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); gap: 14px; margin-bottom: 18px; }
+  .admin-stat { padding: 18px; border-radius: 14px; background: rgba(255, 255, 255, .04); border: 1px solid rgba(240, 201, 110, .25); }
+  .admin-stat-value { margin: 0; color: #F5D77E !important; font-size: 2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .admin-stat-label { margin: 4px 0 0; color: #D5DAE2 !important; font-size: 1rem; }
+  .admin-search { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .admin-search label { font-weight: 650; }
+  .admin-page :is(input, select):not(#elsol-specificity):not(#elsol-form) {
+    min-height: 52px; padding: 10px 14px; box-sizing: border-box; background: #FFFDF6; color: #081B30; border: 1px solid #C9A44E; border-radius: 12px; font-size: 1.0625rem;
+  }
+  .admin-search input { flex: 1 1 16rem; min-inline-size: 0; }
+  .admin-table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid rgba(240, 201, 110, .22); }
+  .admin-table { inline-size: 100%; border-collapse: collapse; font-size: 1rem; }
+  .admin-table th { text-align: start; color: #F0C96E !important; font-weight: 700; padding: 12px; border-bottom: 1px solid rgba(240, 201, 110, .3); white-space: nowrap; }
+  .admin-table td { padding: 12px; border-bottom: 1px solid rgba(255, 255, 255, .08); vertical-align: middle; overflow-wrap: anywhere; }
+  @media (max-width: 760px) {
+    .admin-table-wrap { overflow: visible; border: 0; }
+    .admin-table thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .admin-table, .admin-table tbody, .admin-table tr, .admin-table td { display: block; inline-size: 100%; box-sizing: border-box; }
+    .admin-table tr { margin-bottom: 14px; padding: 8px 14px; border-radius: 14px; background: rgba(255, 255, 255, .04); border: 1px solid rgba(240, 201, 110, .22); }
+    .admin-table td { display: grid; grid-template-columns: minmax(6.5rem, 38.2%) minmax(0, 1fr); gap: 10px; padding: 8px 0; }
+    .admin-table td::before { content: attr(data-label); color: #D5DAE2; font-weight: 650; }
+  }
+  .admin-access { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 8px; padding: 18px; border-radius: 14px; border: 1px solid rgba(240, 201, 110, .28); }
+  @media (min-width: 720px) { .admin-access { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .admin-access h4 { grid-column: 1 / -1; margin: 0 !important; }
+  .admin-access label { display: grid; gap: 8px; font-weight: 650; font-size: 1.0625rem; }
+  .admin-wide { grid-column: 1 / -1; }
+  .admin-save-row { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 12px; }
+  .admin-save-row p { flex: 1 1 12em; margin: 0; color: #FFD9A0 !important; }
+  .admin-history { padding-inline-start: 1.2em; line-height: 1.7; } .admin-history span { color: #D5DAE2; }
+  .admin-back { margin-bottom: 8px; }
 </style>
 
 <meta name="collector-pwa" content="https://dungzaklab.art/collector/">
@@ -4177,6 +4245,7 @@ module.exports = QRCode;
 <script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-auth-compat.js" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-firestore-compat.js" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-storage-compat.js" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-functions-compat.js" crossorigin="anonymous"></script>
 <script>
 /* ARCHIVE PRO — common-platform/auth/archivepro-auth.js (2026-12-11, ELSOL)
  * ONE ACCOUNT · ONE AUTHENTICATION ENGINE · THREE EDITIONS
@@ -4350,6 +4419,13 @@ module.exports = QRCode;
       },
       signOut: function () { return auth.signOut().then(function () { return { status: STATES.OK }; }); },
       readKeepSignedIn: keepPref,
+      // Server-signed custom claims of the signed-in account (e.g. role: 'super_admin'). UI hint only —
+      // every admin read/write is enforced again by Firestore rules / Functions on the server.
+      claims: function (forceRefresh) {
+        return auth.currentUser ? auth.currentUser.getIdTokenResult(!!forceRefresh).then(function (r) { return r.claims || {}; }, function () { return {}; })
+          : Promise.resolve({});
+      },
+      app: function () { return app; },
       // Short-lived Firebase ID token for an edition backend; the backend must verify it (aud/iss/revocation).
       idToken: function (forceRefresh) { return auth.currentUser ? auth.currentUser.getIdToken(!!forceRefresh) : Promise.resolve(''); }
     };
@@ -4630,6 +4706,14 @@ module.exports = QRCode;
       return {version: raw.version, profile: raw.profile, works};
     }
 
+    // Counts only (no titles, notes or prices) so an admin can see how much a Collector stores without reading it.
+    // Sent only while the deployed rules accept 'stats' (older rules: one retry without it, then skipped).
+    let statsAllowed = true;
+    function statsOf(records) {
+      const live = records.filter(r => r && !r.trashedAt);
+      const collections = new Set(live.map(r => String(r.collection || '').trim()).filter(Boolean));
+      return {works: Math.min(live.length, 100000), collections: Math.min(collections.size, 100000)};
+    }
     async function write(id, expectedVersion, profile, works, {signal, append = false} = {}) {
       const raw = await readRaw(id);
       if (raw.version !== expectedVersion) throw new CloudError('version-conflict');
@@ -4651,21 +4735,26 @@ module.exports = QRCode;
       if (writes.length + 1 > MAX_BATCH) throw new CloudError('too-many-changes');
       checkSignal(signal);
       if (uid() !== id) throw new CloudError('account-changed');
-      const batch = db.batch();
       const version = expectedVersion + 1;
-      const meta = {schema: SCHEMA, version, profile: profile ?? null, updatedAt: FieldValue.serverTimestamp()};
-      batch.set(metaRef(id), meta);
-      for (const [op, value] of writes) {
-        if (op === 'set') batch.set(worksRef(id).doc(value.id), {...value, updatedAt: FieldValue.serverTimestamp()});
-        else batch.delete(worksRef(id).doc(value));
-      }
-      try {
+      const stats = statsOf(append ? [...raw.docs.map(d => d.record), ...works] : works);
+      const commitWith = async withStats => {
+        const batch = db.batch();
+        const meta = {schema: SCHEMA, version, profile: profile ?? null, ...(withStats ? {stats} : {}), updatedAt: FieldValue.serverTimestamp()};
+        batch.set(metaRef(id), meta);
+        for (const [op, value] of writes) {
+          if (op === 'set') batch.set(worksRef(id).doc(value.id), {...value, updatedAt: FieldValue.serverTimestamp()});
+          else batch.delete(worksRef(id).doc(value));
+        }
         await batch.commit();
+      };
+      try {
+        await commitWith(statsAllowed);
       } catch (error) {
         // Rules reject a batch whose version is not exactly +1 → another device saved first.
         if (error?.code === 'permission-denied') {
           const now = await metaRef(id).get();
           if ((now.exists ? now.data().version : 0) !== expectedVersion) throw new CloudError('version-conflict');
+          if (statsAllowed) { statsAllowed = false; await commitWith(false); return read({signal}); }
         }
         throw error;
       }
@@ -4692,6 +4781,123 @@ module.exports = QRCode;
   const api = Object.freeze({create, CloudError, _test: {parseDataUrl, sha256}});
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.ArchiveProCollectorCloud = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* ARCHIVE PRO — Collector Edition admin data (ELSOL 2026-12-12)
+ * One ARCHIVE PRO account, three editions: the admin role is the server-signed custom claim
+ * (role: 'super_admin' | 'admin'), exactly as Artist Edition. This module only reads/writes what the Firestore
+ * rules allow for that claim:
+ *   collector_workspaces/{uid}          meta only (version, updatedAt, stats, profile) — never the private works
+ *   collector_access/{uid}              Collector access granted by an admin (separate from store subscriptions)
+ *   collector_admin_logs/{id}           append-only audit log of admin actions
+ * Firebase Authentication metadata (email, joined, last sign-in) comes from the existing Artist callable
+ * adminListUsers (requireAdmin in Functions). Nothing here can change Artist roles or Artist data.
+ */
+(function (global) {
+  'use strict';
+  var ADMIN_ROLES = ['admin', 'super_admin'];
+
+  function iso(value) {
+    try { if (value && typeof value.toDate === 'function') return value.toDate().toISOString(); } catch (_) {}
+    return typeof value === 'string' ? value : null;
+  }
+  function plainAccess(id, d) {
+    d = d || {};
+    return { uid: id, status: d.status || 'none', grant: d.grant || 'none', unlimited: d.unlimited === true,
+      expiresAt: iso(d.expiresAt), approved: d.approved === true, note: d.note || '', updatedAt: iso(d.updatedAt),
+      updatedBy: d.updatedBy || '' };
+  }
+
+  function create(options) {
+    var db = options.db, FieldValue = options.FieldValue, Timestamp = options.Timestamp;
+    function role(force) {
+      return options.claims(force).then(function (c) { return (c && typeof c.role === 'string') ? c.role : null; });
+    }
+    function isAdmin(force) { return role(force).then(function (r) { return ADMIN_ROLES.indexOf(r) !== -1; }); }
+
+    function listAuthUsers() {
+      if (!options.functions) return Promise.resolve({ available: false, users: [] });
+      return options.functions().httpsCallable('adminListUsers')({}).then(function (r) {
+        return { available: true, users: (r && r.data && r.data.users) || [] };
+      }, function (error) { return { available: false, users: [], error: (error && (error.code || error.message)) || 'unavailable' }; });
+    }
+    function listWorkspaces() {
+      return db.collection('collector_workspaces').get().then(function (snap) {
+        return snap.docs.map(function (doc) {
+          var d = doc.data() || {};
+          var p = d.profile || {};
+          return { uid: doc.id, version: d.version || 0, updatedAt: iso(d.updatedAt),
+            works: d.stats && Number.isInteger(d.stats.works) ? d.stats.works : null,
+            collections: d.stats && Number.isInteger(d.stats.collections) ? d.stats.collections : null,
+            collectorId: p.id || '', name: (p.name && (p.name.kr || p.name.en)) || '', public: p.public === true };
+        });
+      });
+    }
+    function listAccess() {
+      return db.collection('collector_access').get().then(function (snap) {
+        return snap.docs.map(function (doc) { return plainAccess(doc.id, doc.data()); });
+      });
+    }
+    function readOwnAccess() {
+      var uid = options.uid();
+      if (!uid) return Promise.resolve(null);
+      return db.collection('collector_access').doc(uid).get().then(function (doc) {
+        return doc.exists ? plainAccess(doc.id, doc.data()) : null;
+      });
+    }
+    function requestAccess() {
+      var uid = options.uid();
+      return db.collection('collector_access').doc(uid).set({
+        uid: uid, status: 'pending', grant: 'none', unlimited: false, expiresAt: null, approved: false, note: '',
+        updatedAt: FieldValue.serverTimestamp(), updatedBy: uid
+      });
+    }
+    // One atomic batch: the access change and its audit-log entry are saved together or not at all.
+    function setAccess(targetUid, change, summary) {
+      var actor = options.uid();
+      var ref = db.collection('collector_access').doc(targetUid);
+      return db.runTransaction(function (tx) {
+        return tx.get(ref).then(function (doc) {
+          var before = plainAccess(targetUid, doc.exists ? doc.data() : null);
+          var unlimited = change.unlimited === true;
+          var expires = unlimited || !change.expiresAt ? null : Timestamp.fromDate(new Date(change.expiresAt));
+          var next = { uid: targetUid, status: change.status, grant: change.grant, unlimited: unlimited, expiresAt: expires,
+            approved: change.approved === true, note: String(change.note || '').slice(0, 500),
+            updatedAt: FieldValue.serverTimestamp(), updatedBy: actor };
+          tx.set(ref, next);
+          tx.set(db.collection('collector_admin_logs').doc(), {
+            action: String(change.action || 'access_changed').slice(0, 60), targetUid: targetUid, actorUid: actor,
+            actorEmail: String(options.email() || '').slice(0, 320), summary: String(summary || '').slice(0, 500),
+            before: { status: before.status, grant: before.grant, unlimited: before.unlimited, expiresAt: before.expiresAt, approved: before.approved },
+            after: { status: next.status, grant: next.grant, unlimited: unlimited, expiresAt: expires ? expires.toDate().toISOString() : null, approved: next.approved },
+            createdAt: FieldValue.serverTimestamp()
+          });
+        });
+      });
+    }
+    function listLogs(limit) {
+      return db.collection('collector_admin_logs').orderBy('createdAt', 'desc').limit(limit || 100).get().then(function (snap) {
+        return snap.docs.map(function (doc) { var d = doc.data() || {}; return Object.assign({ id: doc.id }, d, { createdAt: iso(d.createdAt) }); });
+      });
+    }
+    return Object.freeze({ role: role, isAdmin: isAdmin, listAuthUsers: listAuthUsers, listWorkspaces: listWorkspaces,
+      listAccess: listAccess, readOwnAccess: readOwnAccess, requestAccess: requestAccess, setAccess: setAccess, listLogs: listLogs });
+  }
+
+  // Effective Collector access from an admin grant (store subscriptions are separate and not part of this record).
+  function accessState(access, now) {
+    if (!access || access.status === 'none') return 'none';
+    if (access.status === 'pending') return 'pending';
+    if (access.status === 'revoked' || access.grant !== 'admin' || !access.approved) return 'revoked';
+    if (access.unlimited) return 'unlimited';
+    if (access.expiresAt && new Date(access.expiresAt).getTime() <= (now || Date.now())) return 'expired';
+    return 'active';
+  }
+
+  global.ArchiveProCollectorAdmin = Object.freeze({ create: create, accessState: accessState, ADMIN_ROLES: ADMIN_ROLES });
+  if (typeof module !== 'undefined' && module.exports) module.exports = global.ArchiveProCollectorAdmin;
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -4744,8 +4950,11 @@ module.exports = QRCode;
     email: function () { return engine.currentEmail(); },
     uid: function () { return engine.currentUid(); },
     idToken: function (force) { return engine.idToken(force); },
+    claims: function (force) { return engine.claims(force); },
     engine: engine // used by archivepro-auth-sheet.js (same page, same engine)
   });
+
+
 
   // COSMOS: official public projection (public_works/public_artists/public_collections, read-only, public by rules).
   var cosmos = {};
@@ -4777,6 +4986,29 @@ module.exports = QRCode;
         firebase: shim, uid: function () { return engine.currentUid(); } }));
     }
   } catch (_) { /* cloud stays off: Collector keeps the browser workspace */ }
+
+  // Super admin / admin (ELSOL 2026-12-12): one ARCHIVE PRO account for all editions. The role comes only from the
+  // server-signed custom claim (same as Artist Edition); Firestore rules re-check isAdminClaim() on every admin read
+  // and write, and Artist callables (adminListUsers) check it in Functions. Collector data is separate from Artist data.
+  try {
+    if (window.ArchiveProCollectorAdmin && typeof window.firebase.firestore === 'function') {
+      var adminApp = window.firebase.app('archivepro-collector');
+      var adminDb = adminApp.firestore();
+      var fsAdminPort = params.get('archivepro-firestore');
+      if (local && !window.archiveProCloud) {
+        if (/^[0-9]{2,5}$/.test(fsAdminPort || '')) adminDb.useEmulator('127.0.0.1', Number(fsAdminPort));
+        else adminDb = null;
+      }
+      if (adminDb) {
+        window.archiveProAdmin = Object.freeze(window.ArchiveProCollectorAdmin.create({
+          db: adminDb, FieldValue: window.firebase.firestore.FieldValue, Timestamp: window.firebase.firestore.Timestamp,
+          functions: !local && typeof adminApp.functions === 'function' ? function () { return adminApp.functions('us-east1'); } : null,
+          uid: function () { return engine.currentUid(); }, email: function () { return engine.currentEmail(); },
+          claims: function (force) { return engine.claims(force); }
+        }));
+      }
+    }
+  } catch (_) {}
 
   var last = '';
   integration.configure(Object.assign({ authDriver: engine }, cosmos));
@@ -5529,7 +5761,7 @@ const pages = {
   home: ['홈', 'Home'], cosmos: ['COSMOS', 'COSMOS'],
   collection: ['컬렉션', 'Collection'], add: ['작품 등록', 'Add work'],
   pdf: ['PDF 도록', 'PDF catalogue'], profile: ['내 컬렉터 이야기', 'My Collector Story'],
-  settings: ['설정', 'Settings']
+  settings: ['설정', 'Settings'], manage: ['관리 메뉴', 'Manage'], admin: ['관리자 대시보드', 'Admin dashboard']
 };
 const label = page => page === 'cosmos' ? 'COSMOS' : page === 'profile' && mode === 'KREN'
   ? pages.profile.join(' / ') : t(...pages[page]);
@@ -5576,7 +5808,7 @@ function accountBar() {
     byId('account').innerHTML = actions(
       '<span>' + (serverWorkspace ? t('Collector 계정 작업공간', 'Collector account workspace') :
         commonAccount() ? commonAccountLabel() : t('스테이징 인증 연결', 'Staging session connected')) + '</span>',
-      ...(!serverWorkspace && commonAccount() ? [localEntry()] : []),
+      ...(!serverWorkspace && commonAccount() ? [localEntry(), manageButton()] : []),
       ...(connectedAuth.capabilities.signOut ? [button('sign-out', t('로그아웃', 'Sign out'))] : []));
     return;
   }
@@ -5589,6 +5821,7 @@ function accountBar() {
       : ownerPreview ? t('브라우저 테스트 작업공간', 'Browser test workspace')
         : t('이 브라우저의 개발 작업공간', 'Local development workspace')) + '</span>',
       button('leave-local', t('작업공간 닫기', 'Close workspace')),
+      ...(commonAccount() && authState === 'authenticated' ? [manageButton()] : []),
       ...(commonAccount() && authState === 'authenticated' && connectedAuth.capabilities.signOut
         ? [button('sign-out', t('로그아웃', 'Sign out'))] : []));
     return;
@@ -5626,7 +5859,7 @@ function render(focus = false) {
     (active === page ? ' aria-current="page" class="active"' : '') + '>' + label(page) + '</button>').join('') +
     '<a class="button lab-home" href="https://dungzaklab.art/">' +
     bilingual({kr: 'DUNGZAK LAB 홈', en: 'DUNGZAK LAB HOME'}) + '</a>';
-  const screens = {home, cosmos, collection, add, pdf, profile, settings, auth, preview};
+  const screens = {home, cosmos, collection, add, pdf, profile, settings, auth, preview, manage, admin: adminScreen};
   clearUploadPreviews();
   main.innerHTML = screens[active]();
   if (active === 'cosmos' || active === 'collection' || active === 'pdf') updateResults();
@@ -5827,6 +6060,7 @@ async function refreshServices() {
     }
   }
   if (generation !== authGeneration) return;
+  void refreshAdminRole(generation);
   if (window.collectorServer?.enabled && requestedPublic) {
     try {
       const [, target, id] = requestedPublic;
@@ -5843,6 +6077,200 @@ async function refreshServices() {
   }
   accountBar();
   if (active === 'auth' || leftAuth || hadServerWorkspace || serverWorkspace) render();
+}
+
+// ===== ELSOL 2026-12-12 · Manage menu + Collector admin dashboard ==========================================
+// Role = server-signed custom claim (role: super_admin | admin) of the shared ARCHIVE PRO account — never the email.
+// The UI only hides or shows; Firestore rules (isAdminClaim) and the Artist callable adminListUsers enforce access.
+let adminRole = null;
+let adminData = null;
+let adminLoading = false;
+let adminError = '';
+let adminView = {tab: 'overview', uid: ''};
+let adminSearch = '';
+let ownAccess = undefined;
+const isAdminRole = () => ['admin', 'super_admin'].includes(adminRole);
+async function refreshAdminRole(generation) {
+  const before = adminRole;
+  adminRole = null; ownAccess = undefined;
+  if (commonAccount() && authState === 'authenticated' && window.archiveProAdmin) {
+    try { adminRole = await window.archiveProAdmin.role(true); } catch { adminRole = null; }
+    try { ownAccess = await window.archiveProAdmin.readOwnAccess(); } catch { ownAccess = null; }
+  }
+  if (generation !== authGeneration) return;
+  if (!isAdminRole()) { adminData = null; if (active === 'admin') { active = 'home'; } }
+  if (before !== adminRole || ['manage', 'admin', 'home', 'settings'].includes(active)) render();
+  else accountBar();
+}
+function manageButton() {
+  return '<button type="button" class="manage-entry" data-action="navigate" data-id="manage">' + t('관리 메뉴', 'Manage') + '</button>';
+}
+const fmtDate = value => {
+  if (!value) return '—';
+  const d = new Date(value); if (Number.isNaN(d.getTime())) return '—';
+  return d.toLocaleDateString(mode === 'EN' ? 'en-GB' : 'ko-KR', {year: 'numeric', month: '2-digit', day: '2-digit'});
+};
+function accessLabel(access) {
+  const state = window.ArchiveProCollectorAdmin?.accessState(access) || 'none';
+  return {none: t('없음', 'None'), pending: t('승인 대기', 'Pending'), revoked: t('회수됨', 'Revoked'),
+    unlimited: t('무기한 이용', 'Unlimited'), expired: t('만료', 'Expired'), active: t('이용 중', 'Active')}[state] +
+    (state === 'active' && access?.expiresAt ? ' · ' + t('만료일 ', 'until ') + fmtDate(access.expiresAt) : '');
+}
+function manage() {
+  if (!(commonAccount() && authState === 'authenticated')) {
+    return '<section class="panel">' + heading('manage') + notice(t('로그인하면 관리 메뉴를 사용할 수 있습니다.', 'Sign in to use the manage menu.')) +
+      (canSignIn() ? actions(button('auth', t('로그인', 'SIGN IN'), 'login')) : '') + '</section>';
+  }
+  const tile = (page, kr, en, hint) => '<button type="button" class="manage-tile" data-action="navigate" data-id="' + page + '"><span class="manage-tile-title">' +
+    t(kr, en) + '</span>' + (hint ? '<span class="manage-tile-hint">' + hint + '</span>' : '') + '</button>';
+  const access = ownAccess === undefined ? t('확인 중', 'Checking') : accessLabel(ownAccess);
+  return '<section class="manage-page"><h2>' + label('manage') + '</h2>' +
+    '<p class="manage-account">' + commonAccountLabel() + (isAdminRole() ? ' · <strong>' + h(adminRole) + '</strong>' : '') + '</p>' +
+    '<div class="manage-grid">' +
+    tile('profile', 'Collector Bio 수정', 'Edit Collector bio', t('내 컬렉터 이야기', 'My Collector Story')) +
+    tile('add', '작품 등록 및 업로드', 'Register and upload works', t('최대 7점 · 고유번호 자동', 'Up to 7 · ID made on save')) +
+    tile('collection', '소장 작품 관리', 'Manage owned works', '') +
+    tile('collection', '컬렉션 관리', 'Manage collections', '') +
+    tile('pdf', 'PDF 도록 생성', 'Create PDF catalogue', '') +
+    tile('cosmos', 'COSMOS', 'COSMOS', 'We Are the Cosmos') +
+    tile('profile', '내 QR 코드', 'My QR code', t('공개 컬렉터 이야기', 'Public Collector Story')) +
+    tile('profile', '공개 페이지 관리', 'Public page settings', '') +
+    '</div>' +
+    '<section class="manage-account-panel"><h3>' + t('계정 및 구독 관리', 'Account and subscription') + '</h3>' +
+    '<dl class="manage-kv"><div><dt>' + t('Collector 이용 권한', 'Collector access') + '</dt><dd>' + access + '</dd></div>' +
+    '<div><dt>' + t('스토어 구독', 'Store subscription') + '</dt><dd>' + t('없음 · 결제 연동 전', 'None · store billing not connected yet') + '</dd></div></dl>' +
+    (ownAccess === null ? actions(button('request-access', t('이용 승인 요청', 'Request access'))) : '') +
+    '<p class="form-hint">' + t('관리자가 부여한 이용 권한과 앱스토어 결제 구독은 따로 관리됩니다.', 'Access granted by an administrator and app-store subscriptions are managed separately.') + '</p></section>' +
+    '<div class="manage-foot">' + (isAdminRole() ? '<button type="button" class="manage-admin" data-action="navigate" data-id="admin">' +
+      t('관리자 대시보드', 'Admin dashboard') + '</button>' : '') +
+    (connectedAuth.capabilities.signOut ? button('sign-out', t('로그아웃', 'Sign out')) : '') + '</div></section>';
+}
+async function requestCollectorAccess() {
+  if (!window.archiveProAdmin || ownAccess) return;
+  try { await window.archiveProAdmin.requestAccess(); ownAccess = await window.archiveProAdmin.readOwnAccess();
+    report(t('이용 승인을 요청했습니다.', 'Access requested.')); }
+  catch (error) { renderFailure(new Error(t('요청하지 못했습니다. 잠시 후 다시 시도해 주세요.', 'Could not send the request. Please try again.'))); }
+  render();
+}
+async function loadAdminData(force = false) {
+  if (!isAdminRole() || !window.archiveProAdmin || adminLoading || (adminData && !force)) return;
+  adminLoading = true; adminError = ''; render();
+  const api = window.archiveProAdmin;
+  const settle = promise => promise.then(value => ({ok: true, value}), error => ({ok: false, error}));
+  const [users, workspaces, access, logs] = await Promise.all([settle(api.listAuthUsers()), settle(api.listWorkspaces()),
+    settle(api.listAccess()), settle(api.listLogs(200))]);
+  adminData = {
+    authAvailable: users.ok && users.value.available, users: users.ok ? users.value.users : [],
+    workspaces: workspaces.ok ? workspaces.value : [], access: access.ok ? access.value : [], logs: logs.ok ? logs.value : [],
+    denied: [workspaces, access, logs].some(r => !r.ok)
+  };
+  if (adminData.denied) adminError = t('일부 관리자 데이터를 읽을 수 없습니다. 서버 권한 규칙 배포 상태를 확인해 주세요.',
+    'Some admin data could not be read. Check that the server rules are deployed.');
+  adminLoading = false; render();
+}
+function adminRows() {
+  const d = adminData || {users: [], workspaces: [], access: []};
+  const byUid = new Map();
+  const row = uid => { if (!byUid.has(uid)) byUid.set(uid, {uid}); return byUid.get(uid); };
+  for (const u of d.users) Object.assign(row(u.uid), {email: u.email, joined: u.creationTime, lastSignIn: u.lastSignInTime, disabled: u.disabled, role: u.customClaims?.role || null});
+  for (const w of d.workspaces) Object.assign(row(w.uid), {workspace: w});
+  for (const a of d.access) Object.assign(row(a.uid), {access: a});
+  return [...byUid.values()].sort((a, b) => String(b.lastSignIn || b.workspace?.updatedAt || '').localeCompare(String(a.lastSignIn || a.workspace?.updatedAt || '')));
+}
+function adminScreen() {
+  if (!isAdminRole()) return '<section class="panel">' + heading('admin') + notice(t('관리자 권한이 있는 계정만 사용할 수 있습니다.', 'Only administrator accounts can use this page.')) + '</section>';
+  if (!adminData && !adminLoading) void loadAdminData();
+  const tabs = [['overview', '개요', 'Overview'], ['users', '사용자 관리', 'Users'], ['pending', '승인 대기', 'Pending'],
+    ['collectors', 'Collector 관리', 'Collectors'], ['logs', '운영 로그', 'Activity log']];
+  const tabBar = '<div class="admin-tabs" role="tablist">' + tabs.map(([id, kr, en]) => '<button type="button" role="tab" data-action="admin-tab" data-id="' + id +
+    '" aria-selected="' + (adminView.tab === id) + '">' + t(kr, en) + '</button>').join('') + '</div>';
+  const head = '<div class="admin-head"><h2>' + label('admin') + '</h2><p class="admin-role">' + h(adminRole) + ' · ' + commonAccountLabel() + '</p>' +
+    actions(button('admin-refresh', t('새로 고침', 'Refresh')), button('navigate', t('관리 메뉴', 'Manage'), 'manage')) + '</div>';
+  if (adminLoading && !adminData) return '<section class="admin-page">' + head + tabBar + notice(t('불러오는 중…', 'Loading…')) + '</section>';
+  const rows = adminRows();
+  const q = adminSearch.trim().toLowerCase();
+  const filtered = q ? rows.filter(r => [r.uid, r.email, r.workspace?.collectorId, r.workspace?.name].some(v => String(v || '').toLowerCase().includes(q))) : rows;
+  let body = '';
+  const table = (list, cols) => list.length ? '<div class="admin-table-wrap"><table class="admin-table"><thead><tr>' + cols.map(c => '<th scope="col">' + c[0] + '</th>').join('') +
+    '</tr></thead><tbody>' + list.map(r => '<tr>' + cols.map(c => '<td data-label="' + h(plainText(c[0])) + '">' + c[1](r) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>'
+    : notice(t('표시할 항목이 없습니다.', 'Nothing to show.'));
+  const openBtn = r => '<button type="button" class="admin-open" data-action="admin-open" data-id="' + h(r.uid) + '">' + t('관리', 'Manage') + '</button>';
+  const userCols = [[t('이메일', 'Email'), r => h(r.email || '—')], ['Collector ID', r => h(r.workspace?.collectorId || '—')],
+    [t('가입일', 'Joined'), r => fmtDate(r.joined)], [t('최근 로그인', 'Last sign-in'), r => fmtDate(r.lastSignIn)],
+    [t('계정 상태', 'Account'), r => r.disabled ? t('사용 중지', 'Disabled') : r.email || r.workspace ? t('정상', 'Active') : '—'],
+    [t('이용 권한', 'Access'), r => accessLabel(r.access)], [t('구독', 'Subscription'), () => t('없음', 'None')],
+    [t('작품', 'Works'), r => r.workspace?.works ?? '—'], [t('컬렉션', 'Collections'), r => r.workspace?.collections ?? '—'], ['', openBtn]];
+  if (adminView.uid) body = adminDetail(rows.find(r => r.uid === adminView.uid) || {uid: adminView.uid});
+  else if (adminView.tab === 'overview') {
+    const counts = {users: adminData?.authAvailable ? adminData.users.length : null, collectors: adminData?.workspaces.length || 0,
+      pending: (adminData?.access || []).filter(a => a.status === 'pending').length,
+      active: (adminData?.access || []).filter(a => ['active', 'unlimited'].includes(window.ArchiveProCollectorAdmin.accessState(a))).length,
+      works: (adminData?.workspaces || []).reduce((n, w) => n + (w.works || 0), 0)};
+    const stat = (kr, en, v) => '<div class="admin-stat"><p class="admin-stat-value">' + (v ?? '—') + '</p><p class="admin-stat-label">' + t(kr, en) + '</p></div>';
+    body = '<div class="admin-stats">' + stat('ARCHIVE PRO 계정', 'ARCHIVE PRO accounts', counts.users) + stat('Collector 작업공간', 'Collector workspaces', counts.collectors) +
+      stat('승인 대기', 'Pending', counts.pending) + stat('이용 중', 'With access', counts.active) + stat('등록 작품(합계)', 'Works (total)', counts.works) + '</div>' +
+      (adminData?.authAvailable ? '' : notice(t('계정 이메일·가입일·최근 로그인은 Artist Edition 관리자 서버 기능(adminListUsers)에서 가져옵니다. 지금은 응답이 없어 Collector 데이터만 표시합니다.',
+        'Email, join date and last sign-in come from the Artist Edition admin server function (adminListUsers). It did not answer, so only Collector data is shown.')));
+  } else if (adminView.tab === 'logs') {
+    body = table(adminData?.logs || [], [[t('일시', 'When'), r => h(r.createdAt ? new Date(r.createdAt).toLocaleString() : '—')], [t('작업', 'Action'), r => h(r.action || '')],
+      [t('대상', 'Target'), r => h(rows.find(x => x.uid === r.targetUid)?.email || r.targetUid || '')], [t('관리자', 'By'), r => h(r.actorEmail || r.actorUid || '')], [t('내용', 'Summary'), r => h(r.summary || '')]]);
+  } else {
+    const list = adminView.tab === 'pending' ? filtered.filter(r => r.access?.status === 'pending')
+      : adminView.tab === 'collectors' ? filtered.filter(r => r.workspace || r.access) : filtered;
+    body = '<form id="admin-search-form" class="admin-search" role="search"><label for="admin-q">' + t('검색', 'Search') + '</label>' +
+      '<input id="admin-q" name="q" type="search" value="' + h(adminSearch) + '" placeholder="' + h(t('이메일 · Collector ID · UID', 'Email · Collector ID · UID')) + '">' +
+      '<button type="submit">' + t('검색', 'Search') + '</button></form>' + table(list, userCols);
+  }
+  return '<section class="admin-page">' + head + tabBar + (adminError ? '<p class="admin-error" role="alert">' + h(adminError) + '</p>' : '') + body + '</section>';
+}
+function adminDetail(r) {
+  const a = r.access || {};
+  const state = window.ArchiveProCollectorAdmin.accessState(r.access);
+  const history = (adminData?.logs || []).filter(l => l.targetUid === r.uid);
+  const kv = (k, v) => '<div><dt>' + k + '</dt><dd>' + v + '</dd></div>';
+  const expires = a.expiresAt ? new Date(a.expiresAt).toISOString().slice(0, 10) : '';
+  return '<div class="admin-detail"><button type="button" class="admin-back" data-action="admin-tab" data-id="collectors">← ' + t('목록', 'Back to list') + '</button>' +
+    '<h3>' + h(r.email || r.workspace?.name || r.uid) + '</h3>' +
+    '<dl class="manage-kv">' + kv(t('이메일', 'Email'), h(r.email || '—')) + kv('UID', h(r.uid)) + kv('Collector ID', h(r.workspace?.collectorId || '—')) +
+    kv(t('가입일', 'Joined'), fmtDate(r.joined)) + kv(t('최근 로그인', 'Last sign-in'), fmtDate(r.lastSignIn)) +
+    kv(t('작품 · 컬렉션', 'Works · collections'), (r.workspace?.works ?? '—') + ' · ' + (r.workspace?.collections ?? '—')) +
+    kv(t('이용 권한', 'Access'), accessLabel(r.access)) + kv(t('스토어 구독', 'Store subscription'), t('없음 · 결제 연동 전', 'None · not connected')) + '</dl>' +
+    '<form id="admin-access-form" class="admin-access" data-uid="' + h(r.uid) + '"><h4>' + t('Collector 이용 권한 (관리자 부여)', 'Collector access (granted by admin)') + '</h4>' +
+    '<label>' + t('작업', 'Action') + '<select name="op">' +
+      [['approve', '승인 · 권한 부여', 'Approve and grant'], ['unlimited', '무기한 이용 권한', 'Unlimited access'], ['expiry', '만료일 설정·변경', 'Set or change expiry'],
+       ['revoke', '권한 회수 · 승인 취소', 'Revoke and cancel approval']].map(([v, kr, en]) => '<option value="' + v + '"' + ((state === 'unlimited' && v === 'unlimited') ? ' selected' : '') + '>' + t(kr, en) + '</option>').join('') + '</select></label>' +
+    '<label>' + t('만료일', 'Expiry date') + '<input type="date" name="expiresAt" value="' + h(expires) + '"></label>' +
+    '<label class="admin-wide">' + t('사유 · 메모', 'Reason · note') + '<input name="note" maxlength="500" value="' + h(a.note || '') + '"></label>' +
+    '<p class="form-hint admin-wide">' + t('권한 변경은 스토어 결제 구독과 별개이며, 모든 변경은 운영 로그에 기록됩니다.', 'Access changes are separate from store subscriptions and every change is logged.') + '</p>' +
+    '<div class="admin-wide admin-save-row"><p role="status" data-admin-status></p><button type="submit">' + t('적용', 'Apply') + '</button></div></form>' +
+    '<h4>' + t('권한 변경 이력', 'Access history') + '</h4>' + (history.length ? '<ul class="admin-history">' + history.map(l => '<li><span>' +
+      h(l.createdAt ? new Date(l.createdAt).toLocaleString() : '') + '</span> ' + h(l.summary || l.action || '') + ' · ' + h(l.actorEmail || '') + '</li>').join('') + '</ul>'
+      : notice(t('변경 이력이 없습니다.', 'No changes yet.'))) + '</div>';
+}
+async function saveAdminAccess(form) {
+  if (!isAdminRole() || !window.archiveProAdmin) return;
+  const data = new FormData(form);
+  const uid = form.dataset.uid, op = data.get('op'), note = String(data.get('note') || '');
+  const date = String(data.get('expiresAt') || '');
+  const status = form.querySelector('[data-admin-status]');
+  const change = {approve: {status: 'active', grant: 'admin', approved: true, unlimited: false, expiresAt: date || null, action: 'access_approved'},
+    unlimited: {status: 'active', grant: 'admin', approved: true, unlimited: true, expiresAt: null, action: 'access_unlimited'},
+    expiry: {status: 'active', grant: 'admin', approved: true, unlimited: false, expiresAt: date || null, action: 'access_expiry_set'},
+    revoke: {status: 'revoked', grant: 'none', approved: false, unlimited: false, expiresAt: null, action: 'access_revoked'}}[op];
+  if (!change) return;
+  if (op === 'expiry' && !date) { status.textContent = t('만료일을 선택해 주세요.', 'Choose an expiry date.'); return; }
+  const summary = {approve: t('승인 · 권한 부여', 'Approved') + (date ? ' (' + date + ')' : ''), unlimited: t('무기한 이용 권한', 'Unlimited access'),
+    expiry: t('만료일 ', 'Expiry ') + date, revoke: t('권한 회수 · 승인 취소', 'Revoked')}[op] + (note ? ' — ' + note : '');
+  status.textContent = t('저장 중…', 'Saving…');
+  try {
+    await window.archiveProAdmin.setAccess(uid, {...change, expiresAt: change.expiresAt ? date + 'T23:59:59' : null, note}, summary);
+    await loadAdminData(true);
+    adminView = {tab: 'collectors', uid};
+    render();
+    report(t('적용했습니다.', 'Applied.'));
+  } catch (error) {
+    status.textContent = t('적용하지 못했습니다: ', 'Could not apply: ') + (error?.code || error?.message || '');
+  }
 }
 
 function locked(page) {
@@ -6822,7 +7250,7 @@ document.addEventListener('click', async event => {
       window.scrollTo?.({top: 0, left: 0, behavior: 'instant'});
       return;
     }
-    if (action === 'navigate' && Object.hasOwn(pages, id) && (id !== 'settings' || serverWorkspace)) {
+    if (action === 'navigate' && Object.hasOwn(pages, id) && (id !== 'settings' || serverWorkspace) && (id !== 'admin' || isAdminRole())) {
       if (publicEntry && !localMode && ['profile', 'collection', 'add', 'pdf'].includes(id)) {
         await enterLocal(id);
       } else navigate(id);
@@ -6835,6 +7263,10 @@ document.addEventListener('click', async event => {
       target.textContent = show ? t('비밀번호 숨기기', 'Hide password') : t('비밀번호 표시', 'Show password');
     }
     if (action === 'sign-out') await authRequest('signOut');
+    if (action === 'admin-tab' && isAdminRole()) { adminView = {tab: id, uid: ''}; render(true); }
+    if (action === 'admin-open' && isAdminRole()) { adminView = {tab: 'collectors', uid: id}; render(true); }
+    if (action === 'admin-refresh' && isAdminRole()) await loadAdminData(true);
+    if (action === 'request-access') await requestCollectorAccess();
     if (action === 'apple') await authRequest('appleSignIn');
     if (action === 'google') await authRequest('socialSignIn', {remember: main.querySelector('[name=remember]')?.checked === true});
     if (action === 'verify-email') await authRequest('verifyEmail', {email:verificationAddress});
@@ -7454,6 +7886,8 @@ function updateUploadOrder(action, index) {
 }
 document.addEventListener('submit', async event => {
   event.preventDefault();
+  if (event.target.id === 'admin-access-form') { await saveAdminAccess(event.target); return; }
+  if (event.target.id === 'admin-search-form') { adminSearch = String(new FormData(event.target).get('q') || ''); render(); return; }
   if (event.target.id === 'collector-deletion-form' && serverWorkspace && window.collectorServer?.commonFirebase) {
     const data = new FormData(event.target);
     const provider = event.submitter?.value;

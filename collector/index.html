@@ -5335,6 +5335,7 @@ const h = value => String(value ?? '').replace(/[&<>"']/g, char =>
   ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[char]));
 const uid = () => {
   const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40; bytes[8] = (bytes[8] & 0x3f) | 0x80; // UUID v4 bits (stored as 32 hex)
   return Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
 };
 const bilingual = (pair = {}) => {
@@ -6150,7 +6151,9 @@ function formField(name, text, value, {area = false, limit = 180, type = 'text',
 }
 function artworkSummary(item) {
   const image = item?.image ? (item.edition ? remoteImage(item.image, 'cf-thumb') : imageMarkup(item.image, 'cf-thumb')) : '';
-  const code = item?.code ? '<p class="cf-code">' + t('작품 고유번호', 'Artwork ID') + ' · ' + h(item.code) + '</p>' : '';
+  const code = (item?.code ? '<p class="cf-code">' + (item.edition ? t('원본 작품번호', 'Original artwork ID') : t('작품 고유번호', 'Artwork ID')) +
+    ' · ' + h(item.code) + '</p>' : '') +
+    (item?.sourceCode && item.sourceCode !== item.code ? '<p class="cf-code">' + t('원본 작품번호', 'Original artwork ID') + ' · ' + h(item.sourceCode) + '</p>' : '');
   return '<div class="cf-artwork">' + (image ? '<div class="cf-thumb-wrap">' + image + '</div>' : '') +
     '<div class="cf-artwork-text"><p class="cf-eyebrow">' + t('기본 작품 정보', 'Artwork') + '</p>' +
     '<p class="cf-work-title">' + (bilingual(item?.title) || untitled()) + '</p>' +
@@ -6240,9 +6243,11 @@ async function saveRemoteRecord(item, data) {
       : t('이미 컬렉션에 추가한 작품입니다. 컬렉션에서 기록을 수정할 수 있습니다.',
         'This work is already in your collection. Edit its record in Collection.'));
     const {title, artist, material, description, year, size, country} = item;
-    return {...current, works: [...current.works, {id: uid(), referenceKey: key, ...details,
+    const record = {id: uid(), referenceKey: key, ...details,
       title, artist, material, description, year, size, country, source: item.sourceUrl || '',
-      public: false, rights: false, pdfRights: false}]};
+      ...(item.code ? {sourceCode: String(item.code).slice(0, 60)} : {}),
+      public: false, rights: false, pdfRights: false};
+    return {...current, works: [...current.works, ...withWorkCodes(current.works, [record])]};
   });
 }
 
@@ -6252,7 +6257,7 @@ async function saveReferenceEdit(id, data) {
     if (!current.works.some(work => work.id === id && work.referenceKey && !work.trashedAt)) {
       throw new Error(t('작품을 찾을 수 없습니다.', 'Work not found.'));
     }
-    return {...current, works: current.works.map(work => work.id === id ? {...work, ...details} : work)};
+    return {...current, works: current.works.map(work => work.id === id ? withWorkCodes(current.works, [{...work, ...details}])[0] : work)};
   });
 }
 function collection() {
@@ -6291,7 +6296,7 @@ function add() {
     '<div id="upload-preview" class="card-grid"></div>' +
     section(t('기본 작품 정보', 'Artwork details'),
       '<p class="work-code-line">' + t('작품 고유번호', 'Artwork ID') + ' · <strong>' +
-        (work.code ? h(work.code) : t('저장할 때 자동 생성 (예: C-001)', 'Created on save (e.g. C-001)')) + '</strong></p>' +
+        (work.code ? h(work.code) : t('저장할 때 자동 생성 (예: DES-0001)', 'Created on save (e.g. DES-0001)')) + '</strong></p>' +
       pairFields('title', '작품명', 'Work title', work.title) +
     pairFields('artist', '작가명', 'Artist name', work.artist) +
     pairFields('material', '재료 및 기법', 'Medium', work.material) +
@@ -6517,7 +6522,7 @@ function drawViewer(item) {
     '<path d="M10 6.4v7.2M6.4 10h7.2M15.1 15.1l5.6 5.6" fill="none" stroke="currentColor" stroke-linecap="round"/></svg><span>' +
     (large ? t('캡션 작게 보기', 'Smaller caption') : t('캡션 크게 보기', 'Enlarge caption')) + '</span></button>';
   const row = (key, value) => value ? '<div class="fsv-row"><dt>' + key + '</dt><dd>' + value + '</dd></div>' : '';
-  const code = remote?.code || item.code || '';
+  const code = item.code || remote?.code || '';
   const jump = '<div class="viewer-jump-bar"><button type="button" class="viewer-jump" data-viewer-jump="down" aria-label="' +
     h(t('캡션으로 이동', 'Go to caption')) + '"><span class="viewer-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false">' +
     '<path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button></div>';
@@ -6531,7 +6536,8 @@ function drawViewer(item) {
       '<dl class="fsv-meta reader-caption">' +
         row(t('작가', 'Artist'), bilingual(item.artist)) + row(t('재료', 'Material'), bilingual(item.material)) +
         row(t('크기', 'Size'), h(item.size || '')) + row(t('연도', 'Year'), h(item.year || '')) +
-        row(t('국가', 'Country'), h(item.country || '')) + '</dl>' +
+        row(t('국가', 'Country'), h(item.country || '')) +
+        (item.sourceCode && item.sourceCode !== code ? row(t('원본 작품번호', 'Original artwork ID'), h(item.sourceCode)) : '') + '</dl>' +
       (remote?.creatorUrl ? '<p class="viewer-artist-link"><a href="' + h(remote.creatorUrl) + '" rel="noreferrer">' +
         t('공개 작가 페이지', 'Public artist page') + '</a></p>' : '') +
       (bilingual(item.description) ? '<p class="fsv-description">' + bilingual(item.description) + '</p>' : '') + count +
@@ -6654,17 +6660,34 @@ async function saveProfile(data) {
   }}));
   navigate('profile');
 }
-// ELSOL 2026-12-12 · Short unique artwork ID made on save: C-001, C-002 … (per collection, never reused,
-// trashed works included). Existing works without an ID get one the next time they are saved.
-const WORK_CODE = /^C-(\d{3,6})$/;
-function nextWorkCodes(works, count) {
+// ELSOL 2026-12-12 · Permanent artwork ID (Collector): first three letters of the English title + 4-digit serial.
+//   Destiny → DES-0001, DES-0002 · Relation → REL-0001 · no usable English title → COL-0001
+// Made on first save inside the same commit transaction (fresh state, version-checked), so devices and parallel
+// saves in one account never get the same number. Never changes afterwards (title edits included); numbers are
+// never reused (trashed works count). Earlier IDs (C-001 …) are kept as they are. The internal id stays the
+// 128-bit random uid(); Artist Edition originals keep their own code/identifier in sourceCode / referenceKey.
+const WORK_CODE = /^(?:[A-Z]{3}-\d{4,}|C-\d{3,6})$/;
+function workCodePrefix(work) {
+  const letters = String(work?.title?.en || '').normalize('NFKD').replace(/[^A-Za-z]/g, '');
+  return letters.length >= 3 ? letters.slice(0, 3).toUpperCase() : 'COL';
+}
+function issueWorkCode(works, work, issued = []) {
+  const prefix = workCodePrefix(work);
+  const pattern = new RegExp('^' + prefix + '-(\\d{4,})$');
   let top = 0;
-  for (const work of works || []) { const m = WORK_CODE.exec(work?.code || ''); if (m) top = Math.max(top, Number(m[1])); }
-  return Array.from({length: count}, (_, i) => 'C-' + String(top + i + 1).padStart(3, '0'));
+  for (const code of [...(works || []).map(item => item?.code), ...issued]) {
+    const m = pattern.exec(code || ''); if (m) top = Math.max(top, Number(m[1]));
+  }
+  return prefix + '-' + String(top + 1).padStart(4, '0');
 }
 function withWorkCodes(works, fresh) {
-  const codes = nextWorkCodes(works, fresh.filter(work => !WORK_CODE.test(work.code || '')).length);
-  return fresh.map(work => WORK_CODE.test(work.code || '') ? work : {...work, code: codes.shift()});
+  const issued = [];
+  return fresh.map(work => {
+    if (WORK_CODE.test(work.code || '')) return work;
+    const code = issueWorkCode(works, work, issued);
+    issued.push(code);
+    return {...work, code};
+  });
 }
 async function saveWorks(data) {
   const generation = serverWorkspace ? authGeneration : null;
@@ -6739,7 +6762,7 @@ async function saveWorks(data) {
       if (!original) throw new Error(t('작품을 찾을 수 없습니다.', 'Work not found.'));
       const attached = data.has('replaceDocuments') ? documents : [...(original.documents || []), ...documents];
       if (attached.length > 5) throw new Error(t('작품당 문서는 최대 5개입니다.', 'Keep up to five documents per work.'));
-      const code = WORK_CODE.test(original.code || '') ? original.code : nextWorkCodes(current.works, 1)[0];
+      const code = WORK_CODE.test(original.code || '') ? original.code : issueWorkCode(current.works, {...original, ...common});
       return {...current, works: current.works.map(item => item.id === replaceId ?
         {...item, ...common, ...images[0], documents: attached, code} : item)};
     }
@@ -6753,8 +6776,8 @@ async function saveInterest(item) {
     if (!current.works.some(work => work.id === item.id && isPublished(work))) return current;
     if (current.works.some(work => work.referenceId === item.id)) return current;
     const {title, artist, material, year, size, country} = item;
-    return {...current, works: [...current.works, {id: uid(), referenceId: item.id, kind: 'interest',
-      title, artist, material, year, size, country, public: false, rights: false}]};
+    return {...current, works: [...current.works, ...withWorkCodes(current.works, [{id: uid(), referenceId: item.id, kind: 'interest',
+      title, artist, material, year, size, country, ...(item.code ? {sourceCode: item.code} : {}), public: false, rights: false}])]};
   });
   report(t('관심 컬렉션에 기록했습니다.', 'Saved to your works of interest.'));
 }

@@ -3134,10 +3134,10 @@ module.exports = QRCode;
       if (allowedProtocol(url) && origins.has(url.origin) && !url.username &&
         !url.password && !url.search && !url.hash) return url.href;
       // ELSOL 2026-12-11: Artist public projection images are Firebase Storage download URLs
-      // (?alt=media&token=…). Accept them only for the ARCHIVE PRO bucket and only with those two parameters.
+      // (?alt=media[&token=…][&v=cache-version]). Accept them only for the ARCHIVE PRO bucket and only with those parameters.
       if (url.origin === 'https://firebasestorage.googleapis.com' && origins.has(url.origin) &&
         url.pathname.startsWith('/v0/b/dungzak-archivepro.firebasestorage.app/o/') && !url.hash &&
-        [...url.searchParams.keys()].every(key => key === 'alt' || key === 'token') &&
+        [...url.searchParams.keys()].every(key => ['alt', 'token', 'v'].includes(key)) &&
         url.searchParams.get('alt') === 'media') return url.href;
     } catch {}
     return '';
@@ -3817,6 +3817,7 @@ module.exports = QRCode;
 <script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-app-compat.js" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-auth-compat.js" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-firestore-compat.js" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-storage-compat.js" crossorigin="anonymous"></script>
 <script>
 /* ARCHIVE PRO — common-platform/auth/archivepro-auth.js (2026-12-11, ELSOL)
  * ONE ACCOUNT · ONE AUTHENTICATION ENGINE · THREE EDITIONS
@@ -4096,6 +4097,225 @@ module.exports = QRCode;
 
 </script>
 <script>
+/* ARCHIVE PRO — Collector cloud workspace on the common Firebase project (ELSOL 2026-12-11, B안).
+ *
+ * Same interface as LUMERA's server client (window.collectorServer.workspace: read / save / uploadBatch),
+ * so app.js keeps one code path. Data lives under the signed-in UID only:
+ *   Firestore  collector_workspaces/{uid}                 {schema:1, version, profile, updatedAt}
+ *              collector_workspaces/{uid}/works/{workId}  {id, order, record, media, updatedAt}
+ *   Storage    collector/{uid}/media/{sha256}.{jpg|png|webp|pdf}   (content-addressed, never overwritten)
+ * Every save is ONE Firestore batch that bumps `version` by exactly 1; the security rules refuse any work
+ * write whose batch does not bump it, so a stale device cannot overwrite a newer workspace.
+ * Images are returned as data: URLs because the Collector viewer only renders data URLs (imageMarkup).
+ *
+ * Usage: ArchiveProCollectorCloud.create({firebase, app, uid: () => string}) → {workspace}
+ */
+(function (root) {
+  'use strict';
+
+  const SCHEMA = 1;
+  const MAX_BATCH = 450;              // Firestore limit is 500 writes per batch
+  const MEDIA_KEYS = ['image', 'zoom'];
+  const TYPES = {'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'application/pdf': 'pdf'};
+
+  class CloudError extends Error {
+    constructor(code, message) { super(message || code); this.code = code; }
+  }
+
+  function parseDataUrl(value) {
+    const match = /^data:([a-z]+\/[a-z0-9.+-]+);base64,([A-Za-z0-9+/=]+)$/.exec(value || '');
+    if (!match || !TYPES[match[1]]) return null;
+    const binary = atob(match[2]);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return {type: match[1], bytes};
+  }
+  async function sha256(bytes) {
+    const digest = await crypto.subtle.digest('SHA-256', bytes);
+    return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+  }
+  async function blobToDataUrl(blob, type) {
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    let binary = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return 'data:' + type + ';base64,' + btoa(binary);
+  }
+  function checkSignal(signal) {
+    if (signal?.aborted) throw signal.reason || new DOMException('Aborted', 'AbortError');
+  }
+  function validWorkspace(value) {
+    const profileOk = value?.profile === null || (typeof value?.profile === 'object' && !Array.isArray(value.profile));
+    if (!Number.isSafeInteger(value?.version) || value.version < 0 || !profileOk || !Array.isArray(value.works)) {
+      throw new CloudError('invalid-workspace');
+    }
+    for (const work of value.works) {
+      if (!work || typeof work.id !== 'string' || !/^[A-Za-z0-9_-]{1,64}$/.test(work.id)) throw new CloudError('invalid-work-id');
+    }
+    const ids = new Set(value.works.map(w => w.id));
+    if (ids.size !== value.works.length) throw new CloudError('duplicate-work-id');
+    return value;
+  }
+
+  function create({firebase, app, uid}) {
+    const db = (app ? firebase.firestore(app) : firebase.firestore());
+    const storage = (app ? firebase.storage(app) : firebase.storage());
+    const FieldValue = firebase.firestore.FieldValue;
+    const media = new Map();            // storage path → data URL (session cache, cleared on account change)
+    let cacheOwner = '';
+
+    function owner() {
+      const id = uid();
+      if (!id) throw new CloudError('signed-out');
+      if (id !== cacheOwner) { media.clear(); cacheOwner = id; }
+      return id;
+    }
+    const metaRef = id => db.collection('collector_workspaces').doc(id);
+    const worksRef = id => metaRef(id).collection('works');
+
+    async function upload(id, dataUrl) {
+      const parsed = parseDataUrl(dataUrl);
+      if (!parsed) throw new CloudError('unsupported-media');
+      const path = 'collector/' + id + '/media/' + (await sha256(parsed.bytes)) + '.' + TYPES[parsed.type];
+      if (!media.has(path)) {
+        const ref = storage.ref(path);
+        try {
+          await ref.put(parsed.bytes, {contentType: parsed.type, cacheControl: 'private, max-age=31536000'});
+        } catch (error) {
+          // Same content already uploaded by another device: content-addressed files are never overwritten.
+          if (error?.code !== 'storage/unauthorized') throw error;
+          await ref.getMetadata();       // proves it exists and is ours; otherwise this throws
+        }
+        media.set(path, dataUrl);
+      }
+      return {path, type: parsed.type};
+    }
+    async function download(entry, signal) {
+      if (!entry?.path) return '';
+      if (media.has(entry.path)) return media.get(entry.path);
+      checkSignal(signal);
+      const ref = storage.ref(entry.path);
+      // Browser compat 10.13.1 has getBlob (authenticated read, no public token). Older/Node builds: download URL.
+      const blob = typeof ref.getBlob === 'function' ? await ref.getBlob()
+        : await (await fetch(await ref.getDownloadURL())).blob();
+      const url = await blobToDataUrl(blob, entry.type);
+      media.set(entry.path, url);
+      return url;
+    }
+
+    // work (app shape) → Firestore document + uploads
+    async function toDocument(id, work, order) {
+      const record = {...work};
+      const files = {};
+      for (const key of MEDIA_KEYS) {
+        delete record[key];
+        if (work[key]) files[key] = await upload(id, work[key]);
+      }
+      delete record.documents;
+      files.documents = [];
+      for (const doc of work.documents || []) {
+        if (!doc?.data) continue;
+        files.documents.push({name: String(doc.name || '').slice(0, 180), ...(await upload(id, doc.data))});
+      }
+      delete record.id;
+      return {id: work.id, order, record: JSON.parse(JSON.stringify(record)), media: files};
+    }
+    async function fromDocument(data, signal) {
+      const work = {...data.record, id: data.id};
+      for (const key of MEDIA_KEYS) work[key] = await download(data.media?.[key], signal);
+      work.documents = [];
+      for (const doc of data.media?.documents || []) {
+        work.documents.push({name: doc.name, data: await download(doc, signal)});
+      }
+      return work;
+    }
+    const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+    async function readRaw(id) {
+      const [meta, works] = await Promise.all([metaRef(id).get(), worksRef(id).orderBy('order').get()]);
+      return {
+        exists: meta.exists,
+        version: meta.exists ? meta.data().version : 0,
+        profile: meta.exists ? (meta.data().profile ?? null) : null,
+        docs: works.docs.map(d => d.data())
+      };
+    }
+
+    async function read({signal} = {}) {
+      const id = owner();
+      const raw = await readRaw(id);
+      checkSignal(signal);
+      const works = [];
+      for (const data of raw.docs) works.push(await fromDocument(data, signal));
+      if (uid() !== id) throw new CloudError('account-changed');
+      return {version: raw.version, profile: raw.profile, works};
+    }
+
+    async function write(id, expectedVersion, profile, works, {signal, append = false} = {}) {
+      const raw = await readRaw(id);
+      if (raw.version !== expectedVersion) throw new CloudError('version-conflict');
+      const existing = new Map(raw.docs.map(d => [d.id, d]));
+      const next = [];
+      const base = append ? raw.docs.reduce((max, d) => Math.max(max, d.order + 1), 0) : 0;
+      for (const [index, work] of works.entries()) {
+        checkSignal(signal);
+        next.push(await toDocument(id, work, base + index));
+      }
+      const writes = [];
+      for (const doc of next) {
+        const old = existing.get(doc.id);
+        if (!old || !same({order: old.order, record: old.record, media: old.media},
+          {order: doc.order, record: doc.record, media: doc.media})) writes.push(['set', doc]);
+      }
+      if (!append) for (const oldId of existing.keys()) if (!works.some(w => w.id === oldId)) writes.push(['delete', oldId]);
+      if (append) for (const doc of next) if (existing.has(doc.id)) throw new CloudError('duplicate-work-id');
+      if (writes.length + 1 > MAX_BATCH) throw new CloudError('too-many-changes');
+      checkSignal(signal);
+      if (uid() !== id) throw new CloudError('account-changed');
+      const batch = db.batch();
+      const version = expectedVersion + 1;
+      const meta = {schema: SCHEMA, version, profile: profile ?? null, updatedAt: FieldValue.serverTimestamp()};
+      batch.set(metaRef(id), meta);
+      for (const [op, value] of writes) {
+        if (op === 'set') batch.set(worksRef(id).doc(value.id), {...value, updatedAt: FieldValue.serverTimestamp()});
+        else batch.delete(worksRef(id).doc(value));
+      }
+      try {
+        await batch.commit();
+      } catch (error) {
+        // Rules reject a batch whose version is not exactly +1 → another device saved first.
+        if (error?.code === 'permission-denied') {
+          const now = await metaRef(id).get();
+          if ((now.exists ? now.data().version : 0) !== expectedVersion) throw new CloudError('version-conflict');
+        }
+        throw error;
+      }
+      return read({signal});
+    }
+
+    const workspace = Object.freeze({
+      read,
+      async save(value, {signal} = {}) {
+        const id = owner();
+        validWorkspace(value);
+        return write(id, value.version, value.profile, value.works, {signal});
+      },
+      async uploadBatch(version, works, {signal} = {}) {
+        const id = owner();
+        validWorkspace({version, profile: null, works});
+        const current = await readRaw(id);
+        return write(id, version, current.profile, works, {signal, append: true});
+      }
+    });
+    return Object.freeze({workspace, CloudError});
+  }
+
+  const api = Object.freeze({create, CloudError, _test: {parseDataUrl, sha256}});
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.ArchiveProCollectorCloud = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
 /* Collector Edition — ARCHIVE PRO common sign-in driver (2026-12-11, ELSOL)
  * Plugs the shared engine (common-platform/auth/archivepro-auth.js) into
  * window.collectorIntegration so the existing Collector sign-in screens use the same
@@ -4157,6 +4377,25 @@ module.exports = QRCode;
       };
     }
   } catch (_) { cosmos = {}; }
+
+  // Cloud workspace (B안): enabled only by <meta name="archivepro-collector-cloud" content="enabled">, i.e. after
+  // the Collector Firestore/Storage rules are deployed. Local test: ?archivepro-emulator=9099&archivepro-firestore=8080&archivepro-storage=9199
+  try {
+    var cloudMeta = document.querySelector('meta[name="archivepro-collector-cloud"]');
+    var fsPort = params.get('archivepro-firestore'), stPort = params.get('archivepro-storage');
+    var cloudOn = local ? (/^[0-9]{2,5}$/.test(fsPort || '') && /^[0-9]{2,5}$/.test(stPort || ''))
+      : !!(cloudMeta && cloudMeta.content === 'enabled');
+    if (cloudOn && window.ArchiveProCollectorCloud && typeof window.firebase.storage === 'function') {
+      var cloudApp = window.firebase.app('archivepro-collector');
+      var cloudDb = cloudApp.firestore();
+      var cloudStorage = cloudApp.storage();
+      if (local) { cloudDb.useEmulator('127.0.0.1', Number(fsPort)); cloudStorage.useEmulator('127.0.0.1', Number(stPort)); }
+      var shim = { firestore: Object.assign(function () { return cloudDb; }, { FieldValue: window.firebase.firestore.FieldValue }),
+        storage: function () { return cloudStorage; } };
+      window.archiveProCloud = Object.freeze(window.ArchiveProCollectorCloud.create({
+        firebase: shim, uid: function () { return engine.currentUid(); } }));
+    }
+  } catch (_) { /* cloud stays off: Collector keeps the browser workspace */ }
 
   var last = '';
   integration.configure(Object.assign({ authDriver: engine }, cosmos));
@@ -4668,6 +4907,10 @@ let mode = modes.includes(savedLanguage) ? savedLanguage : 'KR';
 let active = 'home';
 let localMode = false;
 let serverWorkspace = false;
+// ELSOL 2026-12-11 (B안): ARCHIVE PRO cloud workspace — same UI as the browser workspace, stored under the common UID.
+let cloudLoaded = false;
+let cloudVersion = 0;
+let migrationCount = 0;
 let verificationAddress = '';
 let serverPublic;
 let serverPublicWorks = [];
@@ -4676,6 +4919,9 @@ let shareableCatalogue;
 function clearWorkspace() {
   localMode = false;
   serverWorkspace = false;
+  cloudLoaded = false;
+  cloudVersion = 0;
+  migrationCount = 0;
   state = {profile: null, works: []};
   pdfSelection.clear();
   shareableCatalogue = undefined;
@@ -4782,6 +5028,7 @@ function commitLocal(update) {
 }
 
 async function commit(update) {
+  if (!serverWorkspace && cloudLoaded) return commitCloud(update);
   if (!serverWorkspace) return commitLocal(update);
   const generation = authGeneration;
   const current = await window.collectorServer.workspace.read();
@@ -4796,6 +5043,67 @@ async function commit(update) {
   const saved = await window.collectorServer.workspace.save({...updated, works});
   ensureCurrentSession(generation);
   state = saved;
+}
+const cloudAvailable = () => Boolean(window.archiveProCloud) && commonAccount() && authState === 'authenticated' && !serverWorkspace;
+function ensureCloud(generation) {
+  if (generation !== authGeneration || !cloudLoaded) {
+    throw new Error(t('로그인 상태가 바뀌어 저장하지 않았습니다. 다시 시도해 주세요.', 'Your sign-in changed, so nothing was saved. Please try again.'));
+  }
+}
+function cloudMessage(error) {
+  if (error?.code === 'version-conflict') return t('다른 기기에서 먼저 저장했습니다. 최신 내용을 불러왔으니 다시 시도해 주세요.',
+    'Another device saved first. The latest version is loaded; please try again.');
+  if (error?.code === 'unavailable' || error?.code === 'storage/retry-limit-exceeded' || !navigator.onLine)
+    return t('네트워크에 연결할 수 없어 저장하지 않았습니다. 연결 후 다시 시도해 주세요.', 'No network connection, so nothing was saved. Try again when online.');
+  return '';
+}
+async function commitCloud(update) {
+  const generation = authGeneration;
+  try {
+    const current = await window.archiveProCloud.workspace.read();
+    ensureCloud(generation);
+    if (current.version !== cloudVersion) {
+      const error = new Error('version-conflict'); error.code = 'version-conflict'; throw error;
+    }
+    const updated = update({profile: current.profile, works: current.works});
+    const works = await serializableWorks(updated.works);
+    ensureCloud(generation);
+    const saved = await window.archiveProCloud.workspace.save({version: current.version, profile: updated.profile ?? null, works});
+    ensureCloud(generation);
+    cloudVersion = saved.version;
+    state = {profile: saved.profile, works: saved.works};
+  } catch (error) {
+    if (error?.code === 'version-conflict' && generation === authGeneration && cloudLoaded) {
+      try { const latest = await window.archiveProCloud.workspace.read(); cloudVersion = latest.version;
+        state = {profile: latest.profile, works: latest.works}; } catch {}
+    }
+    const message = cloudMessage(error);
+    throw message ? new Error(message) : error;
+  }
+}
+async function openCloudWorkspace() {
+  const generation = authGeneration;
+  const cloud = await window.archiveProCloud.workspace.read();
+  if (generation !== authGeneration || !cloudAvailable()) return false;
+  database ||= await openDatabase();
+  const browser = await readWorkspace();
+  migrationCount = cloud.version === 0 && !cloud.works.length ? (browser.works || []).filter(item => !item.trashedAt).length : 0;
+  state = {profile: cloud.profile, works: cloud.works};
+  cloudVersion = cloud.version;
+  cloudLoaded = true;
+  return true;
+}
+async function migrateBrowserWorkspace() {
+  const generation = authGeneration;
+  const browser = await readWorkspace();
+  const works = await serializableWorks((browser.works || []).filter(item => !item.trashedAt)
+    .map(item => /^[A-Za-z0-9_-]{1,64}$/.test(item.id || '') ? item : {...item, id: uid()}));
+  ensureCloud(generation);
+  const saved = await window.archiveProCloud.workspace.save({version: cloudVersion, profile: browser.profile ?? null, works});
+  ensureCloud(generation);
+  cloudVersion = saved.version;
+  state = {profile: saved.profile, works: saved.works};
+  migrationCount = 0;
 }
 function ensureCurrentSession(generation) {
   if (generation !== authGeneration || !serverWorkspace) {
@@ -4858,7 +5166,7 @@ function registrationButton() {
 }
 
 function localEntry(page = '') {
-  const caption = publicEntry
+  const caption = cloudAvailable() ? t('계정 작업공간 열기', 'Open account workspace') : publicEntry
     ? t('이 브라우저에서 시작', 'Start in this browser')
     : ownerPreview ? t('이 브라우저에서 테스트 시작', 'Start test in this browser')
       : t('로컬 작업공간 열기', 'Open local workspace');
@@ -4875,7 +5183,10 @@ function accountBar() {
     return;
   }
   if (localMode) {
-    byId('account').innerHTML = actions('<span>' + (publicEntry
+    byId('account').innerHTML = actions('<span>' + (cloudLoaded
+      ? t('ARCHIVE PRO 계정에 저장 · 기기 간 동기화', 'Saved to your ARCHIVE PRO account · synced across devices') +
+        (window.archiveProAuthUi?.email?.() ? ' · ' + h(window.archiveProAuthUi.email()) : '')
+      : publicEntry
       ? t('공개 프리뷰 · 이 브라우저에 저장 · 기기 간 동기화 없음', 'Public preview · stored in this browser · no sync across devices')
       : ownerPreview ? t('브라우저 테스트 작업공간', 'Browser test workspace')
         : t('이 브라우저의 개발 작업공간', 'Local development workspace')) + '</span>',
@@ -4931,6 +5242,11 @@ function home() {
   return '<section class="hero" id="home-collection"><h2>' +
     (page ? bilingual(page.title) || label('profile') : label('profile')) +
     '</h2>' + actions(go('profile'), ...(serverWorkspace ? [go('settings')] : [])) + '</section>' +
+    (cloudLoaded && migrationCount ? '<section class="panel" id="home-migration"><h2>' +
+      t('이 브라우저의 작품을 계정으로 옮기기', 'Move this browser’s works to your account') + '</h2>' +
+      notice(t('이 브라우저에 저장된 작품 ' + migrationCount + '점을 ARCHIVE PRO 계정으로 한 번 옮깁니다. 이 브라우저의 원본은 지우지 않습니다.',
+        'Copy ' + migrationCount + ' works stored in this browser to your ARCHIVE PRO account once. The browser copy is not deleted.')) +
+      actions(button('migrate-browser', t('계정으로 옮기기', 'Move to my account'))) + '</section>' : '') +
     '<section class="panel" id="home-cosmos"><h2>COSMOS</h2><p class="cosmos-tagline">We Are the Cosmos</p><p>' +
     t('예술가와 소장자가 공개한 작품과 컬렉션을 탐색합니다.',
       'Explore works and collections shared by artists and collectors.') +
@@ -5090,7 +5406,7 @@ async function refreshServices() {
   connectedCosmos = window.collectorIntegration.cosmos;
   const generation = ++authGeneration;
   authState = 'signed-out';
-  const hadServerWorkspace = serverWorkspace;
+  const hadServerWorkspace = serverWorkspace || cloudLoaded;
   let leftAuth = false;
   if (hadServerWorkspace) {
     clearWorkspace();
@@ -5132,6 +5448,12 @@ async function refreshServices() {
 }
 
 function locked(page) {
+  if (publicEntry && cloudAvailable()) {
+    return '<section class="panel">' + heading(page) +
+      notice(t('ARCHIVE PRO 계정 작업공간을 열면 작품과 컬렉션이 계정에 저장되어 다른 기기에서도 이어집니다.',
+        'Open your ARCHIVE PRO account workspace to save works and collections to your account and continue on other devices.')) +
+      actions(localEntry(page)) + '</section>';
+  }
   if (publicEntry) {
     const signIn = canSignIn();
     return '<section class="panel">' + heading(page) +
@@ -5773,8 +6095,19 @@ function report(text) {
 }
 async function enterLocal(page) {
   if (serverWorkspace) return;
-  database ||= await openDatabase();
-  state = await readWorkspace();
+  if (cloudAvailable()) {
+    try {
+      if (!(await openCloudWorkspace())) return;
+    } catch (error) {
+      cloudLoaded = false;
+      renderFailure(new Error(cloudMessage(error) || t('계정 작업공간을 불러오지 못했습니다. 이 브라우저 데이터는 그대로 있습니다.',
+        'Could not load your account workspace. Data in this browser is unchanged.')));
+      return;
+    }
+  } else {
+    database ||= await openDatabase();
+    state = await readWorkspace();
+  }
   localMode = true;
   if (requestedPreview && active === 'preview') page = 'preview';
   active = Object.hasOwn(pages, page) || page === 'preview' ? page : 'home';
@@ -6047,6 +6380,14 @@ document.addEventListener('click', async event => {
     if (action === 'choose-artwork-files') byId('artwork-images')?.click();
     if (['save-artwork-draft', 'restore-artwork-draft'].includes(action)) {
       await useArtworkDraft(action);
+    }
+    if (action === 'migrate-browser' && cloudLoaded && migrationCount) {
+      try {
+        await migrateBrowserWorkspace();
+        render();
+        report(t('이 브라우저의 작품을 계정으로 옮겼습니다.', 'Moved this browser’s works to your account.'));
+      } catch (error) { renderFailure(new Error(cloudMessage(error) || error.message)); }
+      return;
     }
     if (action === 'download-document' && localMode) {
       const work = state.works.find(item => item.id === editId && !item.trashedAt);

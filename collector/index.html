@@ -5382,6 +5382,7 @@ async function commitCloud(update) {
     throw message ? new Error(message) : error;
   }
 }
+const BROWSER_OWNER_KEY = 'archivepro-collector-browser-moved-to';
 async function openCloudWorkspace() {
   const generation = authGeneration;
   const cloud = await window.archiveProCloud.workspace.read();
@@ -5389,6 +5390,9 @@ async function openCloudWorkspace() {
   database ||= await openDatabase();
   const browser = await readWorkspace();
   migrationCount = cloud.version === 0 && !cloud.works.length ? (browser.works || []).filter(item => !item.trashedAt).length : 0;
+  // ELSOL 2026-12-12 · no mixing between accounts: browser works already moved to one account are never offered to another.
+  const browserOwner = (() => { try { return localStorage.getItem(BROWSER_OWNER_KEY) || ''; } catch { return ''; } })();
+  if (browserOwner && browserOwner !== (window.archiveProAuthUi?.uid?.() || '')) migrationCount = 0;
   state = {profile: cloud.profile, works: cloud.works};
   cloudVersion = cloud.version;
   cloudLoaded = true;
@@ -5405,6 +5409,7 @@ async function migrateBrowserWorkspace() {
   cloudVersion = saved.version;
   state = {profile: saved.profile, works: saved.works};
   migrationCount = 0;
+  try { const owner = window.archiveProAuthUi?.uid?.(); if (owner) localStorage.setItem(BROWSER_OWNER_KEY, owner); } catch {}
 }
 function ensureCurrentSession(generation) {
   if (generation !== authGeneration || !serverWorkspace) {

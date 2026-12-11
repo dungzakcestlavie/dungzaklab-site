@@ -1394,6 +1394,8 @@
     box-sizing: border-box;
   }
   :root[data-contrast="true"] .cform { background: #000; border-color: #FFE9A6; }
+  #art-form .work-code-line { grid-column: 1 / -1; margin: 0; color: var(--cf-navy, #081B30); font-size: 1rem; letter-spacing: .02em; }
+  #art-form .work-code-line strong { color: var(--cf-gold-ink, #7E520A); font-weight: 700; font-variant-numeric: tabular-nums; }
 </style>
 
 <meta name="collector-pwa" content="https://dungzaklab.art/collector/">
@@ -6288,6 +6290,8 @@ function add() {
     '</p><small class="form-hint">JPEG · PNG · WebP</small></section>' +
     '<div id="upload-preview" class="card-grid"></div>' +
     section(t('기본 작품 정보', 'Artwork details'),
+      '<p class="work-code-line">' + t('작품 고유번호', 'Artwork ID') + ' · <strong>' +
+        (work.code ? h(work.code) : t('저장할 때 자동 생성 (예: C-001)', 'Created on save (e.g. C-001)')) + '</strong></p>' +
       pairFields('title', '작품명', 'Work title', work.title) +
     pairFields('artist', '작가명', 'Artist name', work.artist) +
     pairFields('material', '재료 및 기법', 'Medium', work.material) +
@@ -6650,6 +6654,18 @@ async function saveProfile(data) {
   }}));
   navigate('profile');
 }
+// ELSOL 2026-12-12 · Short unique artwork ID made on save: C-001, C-002 … (per collection, never reused,
+// trashed works included). Existing works without an ID get one the next time they are saved.
+const WORK_CODE = /^C-(\d{3,6})$/;
+function nextWorkCodes(works, count) {
+  let top = 0;
+  for (const work of works || []) { const m = WORK_CODE.exec(work?.code || ''); if (m) top = Math.max(top, Number(m[1])); }
+  return Array.from({length: count}, (_, i) => 'C-' + String(top + i + 1).padStart(3, '0'));
+}
+function withWorkCodes(works, fresh) {
+  const codes = nextWorkCodes(works, fresh.filter(work => !WORK_CODE.test(work.code || '')).length);
+  return fresh.map(work => WORK_CODE.test(work.code || '') ? work : {...work, code: codes.shift()});
+}
 async function saveWorks(data) {
   const generation = serverWorkspace ? authGeneration : null;
   const files = data.getAll('images').filter(file => file.size);
@@ -6700,7 +6716,7 @@ async function saveWorks(data) {
   if (serverWorkspace && !replaceId && images.length) {
     report(t('Collector 서버에 저장 중', 'Saving to the Collector server'));
     const version = state.version;
-    const works = await serializableWorks(images.map(item => ({id: uid(), ...item, documents})));
+    const works = await serializableWorks(withWorkCodes(state.works, images.map(item => ({id: uid(), ...item, documents}))));
     try {
       ensureCurrentSession(generation);
       const saved = await window.collectorServer.workspace.uploadBatch(version, works);
@@ -6723,11 +6739,12 @@ async function saveWorks(data) {
       if (!original) throw new Error(t('작품을 찾을 수 없습니다.', 'Work not found.'));
       const attached = data.has('replaceDocuments') ? documents : [...(original.documents || []), ...documents];
       if (attached.length > 5) throw new Error(t('작품당 문서는 최대 5개입니다.', 'Keep up to five documents per work.'));
+      const code = WORK_CODE.test(original.code || '') ? original.code : nextWorkCodes(current.works, 1)[0];
       return {...current, works: current.works.map(item => item.id === replaceId ?
-        {...item, ...common, ...images[0], documents: attached} : item)};
+        {...item, ...common, ...images[0], documents: attached, code} : item)};
     }
-    return {...current, works: [...current.works, ...(images.length ? images : [{}]).map(image =>
-      ({id: uid(), ...common, ...image, documents}))]};
+    return {...current, works: [...current.works, ...withWorkCodes(current.works, (images.length ? images : [{}]).map(image =>
+      ({id: uid(), ...common, ...image, documents})))]};
   });
   navigate('collection');
 }

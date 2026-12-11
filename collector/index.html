@@ -167,6 +167,17 @@
     flex-basis: 100%;
   }
 
+  /* ELSOL 2026-12-11: the two header controls (로그인 · SIGN IN, Aa 보기 설정) share one size */
+  .header-controls #account .actions { margin: 0; }
+  .header-controls #account .actions > button,
+  .header-controls .aa-settings > summary {
+    box-sizing: border-box;
+    min-height: 3.25rem;
+    padding: .6rem 1rem;
+    border-radius: .55rem;
+    line-height: 1.3;
+  }
+
   h1, h2, h3, p {
     margin: 0;
   }
@@ -743,7 +754,8 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-content: end;
-    min-height: clamp(10rem, 32vw, 19rem);
+    /* ELSOL 2026-12-11: 0.618 of the former height — removes empty space above 내 컬렉터 이야기 */
+    min-height: clamp(8rem, 19.8vw, 11.75rem);
     margin-block: .75rem 1rem;
     padding: clamp(1rem, 5vw, 3rem);
     gap: .5rem;
@@ -4441,14 +4453,14 @@ html.ap-sheet-open { overflow: hidden; }
 @media (min-width: 1024px) { .ap-sheet { width: 64%; max-width: 920px; } }
 
 .ap-sheet-header {
-  flex: none; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+  flex: none; display: flex; align-items: flex-start; justify-content: flex-end; gap: 12px;
   padding: 8px 16px; border-bottom: 1px solid var(--sheet-line); max-height: 55%; overflow-y: auto;
   background: var(--sheet-surface);
 }
 @media (min-width: 768px) {
   .ap-sheet-header { padding: max(8px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left)); }
 }
-.ap-sheet-aa { min-width: 0; flex: 1 1 auto; }
+.ap-sheet-aa { min-width: 0; flex: 0 1 auto; margin-left: auto; }   /* Aa and X both top-right */
 .ap-sheet-aa .aa-settings { margin: 0; }
 .ap-sheet-aa .aa-settings summary { min-height: 48px; border-radius: 22px; padding: 4px 14px; width: auto; display: inline-flex; }
 .ap-sheet-close {
@@ -4567,10 +4579,12 @@ html[data-contrast="true"]:root #archivepro-auth-sheet.ap-sheet :is(.ap-sheet-li
       kr: '공개 프리뷰: 로그인은 ARCHIVE PRO 공통 계정으로 이루어지며, 작품 데이터는 아직 이 브라우저에만 저장됩니다. 기기 간 동기화는 준비 중입니다.',
       en: 'Public preview: you sign in with your ARCHIVE PRO account, but artwork data is stored only in this browser for now. Sync across devices is in preparation.'
     },
-    appleSoon: { kr: 'Apple 로그인은 운영 인증 설정 확인 후 열립니다.', en: 'Sign in with Apple opens after the production setup is confirmed.' },
+    appleSoon: { kr: 'Apple 로그인은 Apple 웹 로그인 설정이 완료된 후 사용할 수 있습니다. 지금은 Google 또는 이메일로 로그인해 주세요.',
+      en: 'Sign in with Apple will be available once Apple web sign-in is configured. Please use Google or email for now.' },
+    idHint: { kr: '아이디는 가입하신 이메일 주소입니다.', en: 'Your ID is the email address you signed up with.' },
     intro: {
-      kr: '로그인 후 소장품과 컬렉션을 기록하고, COSMOS의 작품을 내 컬렉션에 연결할 수 있습니다.\nArtist Edition 계정으로 그대로 로그인할 수 있으며, 구독은 Edition별로 따로 관리됩니다.',
-      en: 'Sign in to record your collection and connect COSMOS works to My Collection.\nUse your existing Artist Edition account. Subscriptions are managed separately for each Edition.'
+      kr: '로그인 후 소장 작품과 컬렉션을 기록하고, COSMOS를 통해 예술가와 작품을 만나보실 수 있습니다.',
+      en: 'Sign in to document your artworks and collections, and discover artists and artworks through COSMOS.'
     },
     email: { kr: '이메일', en: 'Email' },
     password: { kr: '비밀번호', en: 'Password' },
@@ -4578,7 +4592,7 @@ html[data-contrast="true"]:root #archivepro-auth-sheet.ap-sheet :is(.ap-sheet-li
     passwordConfirm: { kr: '비밀번호 확인', en: 'Confirm password' },
     keep: { kr: '로그인 유지', en: 'Keep me signed in' },
     emailLogin: { kr: '이메일로 로그인', en: 'Sign in with Email' },
-    reset: { kr: '비밀번호 재설정', en: 'Reset password' },
+    reset: { kr: '아이디 찾기 · 비밀번호 재설정', en: 'Find ID · Reset password' },
     signupLink: { kr: '회원가입', en: 'Sign up' },
     signupBtn: { kr: '가입하기', en: 'Sign Up' },
     terms: { kr: '이용약관에 동의합니다', en: 'I agree to the Terms of Service' },
@@ -4676,10 +4690,8 @@ html[data-contrast="true"]:root #archivepro-auth-sheet.ap-sheet :is(.ap-sheet-li
     panel.innerHTML =
       '<label class="ap-sheet-check ap-sheet-age"><input type="checkbox" name="age"> ' + esc(t('age')) + '</label>' +
       '<button type="button" class="ap-sheet-btn ap-sheet-google">' + esc(t('google')) + '</button>' +
-      '<button type="button" class="ap-sheet-btn ap-sheet-apple"' + (appleEnabled() ? '' : ' disabled aria-describedby="ap-sheet-apple-note"') + '>' + esc(t('apple')) + '</button>' +
-      (appleEnabled() ? '' : '<p class="ap-sheet-note" id="ap-sheet-apple-note">' + esc(t('appleSoon')) + '</p>') +
+      '<button type="button" class="ap-sheet-btn ap-sheet-apple">' + esc(t('apple')) + '</button>' +
       '<p class="ap-sheet-intro">' + br(t('intro')) + '</p>' +
-      (window.collectorServer && window.collectorServer.enabled ? '' : '<p class="ap-sheet-note ap-sheet-preview">' + esc(t('preview')) + '</p>') +
       '<hr class="ap-sheet-sep">' +
       '<form class="ap-sheet-form ap-sheet-login" novalidate>' +
       '<input type="email" name="email" placeholder="' + esc(t('email')) + '" aria-label="' + esc(t('email')) + '" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" required>' +
@@ -4697,7 +4709,10 @@ html[data-contrast="true"]:root #archivepro-auth-sheet.ap-sheet :is(.ap-sheet-li
         .then(after, function (e) { msg(errText(e), true); }).then(function () { busy(btn, false); });
     }
     panel.querySelector('.ap-sheet-google').addEventListener('click', function (e) { social('socialSignIn', e.currentTarget); });
-    if (appleEnabled()) panel.querySelector('.ap-sheet-apple').addEventListener('click', function (e) { social('appleSignIn', e.currentTarget); });
+    panel.querySelector('.ap-sheet-apple').addEventListener('click', function (e) {
+      if (appleEnabled()) social('appleSignIn', e.currentTarget);
+      else msg(t('appleSoon'), true);   // honest: no fake success while Apple web sign-in is not configured
+    });
     panel.querySelector('.ap-sheet-login').addEventListener('submit', function (e) {
       e.preventDefault();
       var f = e.target, btn = f.querySelector('button[type=submit]');
@@ -4741,7 +4756,7 @@ html[data-contrast="true"]:root #archivepro-auth-sheet.ap-sheet :is(.ap-sheet-li
   function renderReset() {
     frame.setAttribute('aria-label', t('reset'));
     panel.innerHTML =
-      '<p class="ap-sheet-intro">' + esc(t('resetIntro')) + '</p>' +
+      '<p class="ap-sheet-intro">' + esc(t('idHint')) + '<br>' + esc(t('resetIntro')) + '</p>' +
       '<form class="ap-sheet-form ap-sheet-reset-form" novalidate>' +
       '<input type="email" name="email" placeholder="' + esc(t('email')) + '" aria-label="' + esc(t('email')) + '" autocomplete="email" inputmode="email" autocapitalize="none" required>' +
       '<button type="submit" class="ap-sheet-btn">' + esc(t('resetSend')) + '</button></form>' +
@@ -5199,8 +5214,10 @@ function accountBar() {
   byId('account').innerHTML = actions(
     ...(active === 'auth' || ((ownerPreview || publicEntry) && !canSignIn())
       ? [] : [button('auth', commonAccount() ? '로그인 · SIGN IN' : t('로그인', 'Sign in'), 'login')]),
-    ...(active === 'auth' ? [] : [registrationButton()]),
-    localEntry());
+    // ELSOL 2026-12-11: with the ARCHIVE PRO common account the header is sign-in only (sign-up lives in the
+    // sign-in sheet, as in Artist Edition); the browser-only workspace is offered where a feature is used.
+    ...(active === 'auth' || commonAccount() ? [] : [registrationButton()]),
+    ...(commonAccount() ? [] : [localEntry()]));
 }
 
 function collectorIdentity() {
@@ -5209,7 +5226,7 @@ function collectorIdentity() {
   if (!identity || !preparation) return;
   const hasAccountWorkspace = serverWorkspace && authState === 'authenticated' && active !== 'preview';
   identity.hidden = !hasAccountWorkspace;
-  preparation.hidden = hasAccountWorkspace;
+  preparation.hidden = hasAccountWorkspace || commonAccount();
   identity.innerHTML = hasAccountWorkspace
     ? '<p>' + (bilingual(state.profile?.name) ||
       t('컬렉터 이름을 설정해 주세요.', 'Set your collector name.')) + '</p>'
@@ -5226,7 +5243,8 @@ function render(focus = false) {
     'Collector Edition · ' + t('홈 화면 초기화', 'Reset and return home'));
   accountBar();
   collectorIdentity();
-  byId('nav').innerHTML = Object.keys(pages).slice(0, 5).map(page =>
+  // ELSOL 2026-12-11: four main menus; the COLLECTOR EDITION title returns home (home-reset).
+  byId('nav').innerHTML = ['cosmos', 'collection', 'add', 'pdf'].map(page =>
     '<button type="button" data-action="navigate" data-id="' + page + '"' +
     (active === page ? ' aria-current="page" class="active"' : '') + '>' + label(page) + '</button>').join('');
   const screens = {home, cosmos, collection, add, pdf, profile, settings, auth, preview};

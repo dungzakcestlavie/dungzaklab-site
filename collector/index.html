@@ -736,6 +736,7 @@
 
   .hero {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-content: end;
     min-height: clamp(10rem, 32vw, 19rem);
     margin-block: .75rem 1rem;
@@ -806,9 +807,11 @@
   #home-cosmos {
     --home-gap: clamp(.75rem, 1.4vw, 1rem);
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-content: center;
     gap: var(--home-gap);
-    padding-inline: clamp(.85rem, 2.6vw, 1.55rem);
+    /* ELSOL 2026-12-11: cap by viewport so Aa 400% on 240–320px keeps the content inside the panel */
+    padding-inline: min(clamp(.85rem, 2.6vw, 1.55rem), 6vw);
   }
 
   #home-cosmos > * + * {

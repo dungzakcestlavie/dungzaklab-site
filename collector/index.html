@@ -1073,16 +1073,61 @@
   .header-controls .aa-settings > summary:not(#elsol-specificity) { font-size: min(1.2em, 7.5vw); font-weight: 750; border-width: 1.5px; border-color: #7A5C1E; }
   .header-controls .aa-settings > summary .aa-mark { font-size: 1.0417em; font-weight: 800; letter-spacing: .01em; }
   .header-controls .aa-settings > summary::after { font-size: 1.1667em; font-weight: 800; line-height: 1; }
-  /* Footer: DUNGZAK LAB home only, centered brand button */
-  footer .service-links { justify-content: center; }
-  :root:not([data-contrast="true"]) footer .service-links a.lab-home:not(#elsol-specificity) {
-    background: var(--navy); color: var(--gold-bright); border: 1px solid var(--gold-line);
-    border-radius: 1.35rem .55rem; padding: .75rem min(1.9rem, 5vw); min-height: 3.25rem; max-width: 100%; overflow-wrap: anywhere;
-    font-family: "Collector Bodoni", Georgia, "Noto Serif CJK KR", serif; font-weight: 700;
-    font-size: min(1.08em, 7vw); letter-spacing: .14em; text-transform: uppercase;
+
+  /* Collector navigation and card actions share the existing flex-wrap layout. */
+  #nav > .lab-home {
+    flex-wrap: wrap;
+    column-gap: .32em;
+    min-height: 3rem;
+    border-radius: 1.62rem .62rem;
+    padding-inline: min(1.15em, 4vw);
+    font-family: "Collector Bodoni", Georgia, "Noto Serif CJK KR", serif;
+    font-weight: 750;
+    letter-spacing: .09em;
+    overflow-wrap: anywhere;
   }
-  :root:not([data-contrast="true"]) footer .service-links a.lab-home:not(#elsol-specificity):hover { background: var(--navy-hover); border-color: var(--gold-bright); }
-  footer .service-links a.lab-home :lang(ko) { letter-spacing: .06em; }
+  html:root:not([data-contrast="true"]) #nav > .lab-home {
+    background: #D8EDF7; color: #704914; border-color: #9A7B42;
+  }
+  html:root:not([data-contrast="true"]) #nav > .lab-home:hover {
+    background: #C7E6F5; border-color: #704914;
+  }
+  #home-cosmos > .actions {
+    align-items: stretch;
+    gap: min(1.05rem, 4vw);
+  }
+  #home-cosmos > .actions > button {
+    flex-wrap: wrap;
+    gap: .28em;
+    min-height: 3.8rem;
+    max-width: 100%;
+    padding: min(.55em, 1.25rem) min(1.15em, 5vw);
+    border-radius: 1.62rem .68rem;
+    font-size: 1.22em;
+    font-weight: 750;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+  #home-cosmos > .actions > button[data-id="cosmos"] {
+    font-family: "Cosmos Cormorant", Georgia, serif;
+    letter-spacing: .11em;
+  }
+  #home-cosmos > .actions > button[data-id="collection"] {
+    font-family: "Collector Korean Serif", "Noto Serif CJK KR", Georgia, serif;
+    letter-spacing: .035em;
+  }
+  #home-cosmos > .actions > button[data-id="collection"] :lang(en) { letter-spacing: .07em; }
+  html:root:not([data-contrast="true"]) #home-cosmos > .actions > button[data-id="cosmos"] {
+    background: #153A58; color: #FFE1A0; border-color: #153A58;
+  }
+  html:root:not([data-contrast="true"]) #home-cosmos > .actions > button[data-id="collection"] {
+    background: #125560; color: #FFE1A0; border-color: #125560;
+  }
+  html:root:not([data-contrast="true"]) #home-cosmos > .actions > button[data-id="cosmos"]:hover { background: #234E71; }
+  html:root:not([data-contrast="true"]) #home-cosmos > .actions > button[data-id="collection"]:hover { background: #1B626E; }
+  html:root:not([data-contrast="true"]) .header-controls .aa-settings > summary:not(#elsol-specificity) {
+    color: #533A14; background: #F0F6F5; border-color: #7A5C1E;
+  }
 </style>
 
 <meta name="collector-pwa" content="https://dungzaklab.art/collector/">
@@ -1108,8 +1153,8 @@
     background: var(--surface, #F0F6F5); color: var(--accent, #76571F); font-weight: 650; overflow-wrap: anywhere;
   }
   .aa-settings summary::-webkit-details-marker { display: none; }
-  .aa-settings summary::after { content: "＋"; flex: none; }
-  .aa-settings[open] summary::after { content: "−"; }
+  .aa-settings summary::after { content: "●"; flex: none; }
+  .aa-settings[open] summary::after { content: "◉"; }
   .aa-panel {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
     align-items: end; gap: min(.85em, 16px); margin-top: min(.5rem, 12px); padding: clamp(8px, 2vw, 16px);
@@ -1358,12 +1403,7 @@
 
 </div>
 </div></header>
-<aside class="shell preparation" aria-label="Collector Edition">
-<div id="preparation-status">
-<h2 id="preparation-heading" data-baseline-kr="서비스 준비 중" data-baseline-en="Coming Soon">서비스 준비 중</h2>
-<p class="preparation-public" data-baseline-kr="예술가와 소장자가 공개를 선택한 작품을 COSMOS로 연결하는 서비스를 준비하고 있습니다. 실제 로그인과 공개 데이터 연동은 검증 후 제공됩니다." data-baseline-en="We are preparing a service that connects works artists and collectors choose to share through COSMOS. Live sign-in and shared data will be available after verification.">예술가와 소장자가 공개를 선택한 작품을 COSMOS로 연결하는 서비스를 준비하고 있습니다. 실제 로그인과 공개 데이터 연동은 검증 후 제공됩니다.</p>
-<p class="preparation-owner" data-baseline-kr="이 브라우저에서 기능을 테스트할 수 있습니다. 테스트 기록은 이 브라우저에만 저장됩니다." data-baseline-en="Test features in this browser. Test records stay in this browser.">이 브라우저에서 기능을 테스트할 수 있습니다. 테스트 기록은 이 브라우저에만 저장됩니다.</p>
-</div>
+<aside class="shell preparation" aria-label="Collector Edition" hidden>
 <div id="collector-identity" class="collector-identity" hidden></div>
 </aside>
 <nav aria-label="Collector Edition"><div class="shell actions" id="nav"></div></nav>
@@ -1437,11 +1477,6 @@
 })();
 </script>
 
-<footer class="shell">
-<nav class="service-links actions" aria-label="DUNGZAK LAB">
-<a class="button lab-home" href="https://dungzaklab.art/" data-baseline-kr="DUNGZAK LAB 홈" data-baseline-en="DUNGZAK LAB HOME">DUNGZAK LAB 홈</a>
-</nav>
-</footer>
 <dialog id="viewer" aria-labelledby="viewer-title"></dialog>
 <script>
 (() => {
@@ -4482,11 +4517,11 @@ html.ap-sheet-open { overflow: hidden; }
   display: flex; flex-direction: column; overflow: hidden; box-sizing: border-box;
   background: var(--sheet-surface); color: var(--sheet-gold);
   border: 1px solid var(--sheet-line); border-radius: 1.618rem .618rem;
-  box-shadow: 0 18px 50px rgba(8, 14, 30, .35);
+  box-shadow: 0 12px 32px rgba(8, 14, 30, .23);
   font-family: inherit; text-align: start;
 }
 @media (min-width: 768px) {
-  .ap-sheet { inset: 0 0 0 auto; width: 58%; min-width: 420px; max-width: 720px; border-radius: 0;
+  .ap-sheet { inset: 0 0 0 auto; width: 58%; min-width: 420px; max-width: 720px; border-radius: min(1.618rem, 36px) 0 0 min(.618rem, 18px);
     border-width: 0 0 0 1px; box-shadow: -24px 0 60px rgba(9, 40, 42, .25); }
 }
 @media (min-width: 768px) and (orientation: landscape) { .ap-sheet { width: 52%; } }
@@ -5252,21 +5287,16 @@ function accountBar() {
     return;
   }
   byId('account').innerHTML = actions(
-    ...(active === 'auth' || ((ownerPreview || publicEntry) && !canSignIn())
-      ? [] : [button('auth', commonAccount() ? '로그인 · SIGN IN' : t('로그인', 'Sign in'), 'login')]),
-    // ELSOL 2026-12-11: with the ARCHIVE PRO common account the header is sign-in only (sign-up lives in the
-    // sign-in sheet, as in Artist Edition); the browser-only workspace is offered where a feature is used.
-    ...(active === 'auth' || commonAccount() ? [] : [registrationButton()]),
-    ...(commonAccount() ? [] : [localEntry()]));
+    ...(active !== 'auth' && canSignIn()
+      ? [button('auth', t('로그인', 'SIGN IN'), 'login')] : []));
 }
 
 function collectorIdentity() {
   const identity = byId('collector-identity');
-  const preparation = byId('preparation-status');
-  if (!identity || !preparation) return;
+  if (!identity) return;
   const hasAccountWorkspace = serverWorkspace && authState === 'authenticated' && active !== 'preview';
   identity.hidden = !hasAccountWorkspace;
-  preparation.hidden = hasAccountWorkspace || commonAccount();
+  if (identity.parentElement) identity.parentElement.hidden = !hasAccountWorkspace;
   identity.innerHTML = hasAccountWorkspace
     ? '<p>' + (bilingual(state.profile?.name) ||
       t('컬렉터 이름을 설정해 주세요.', 'Set your collector name.')) + '</p>'
@@ -5286,7 +5316,9 @@ function render(focus = false) {
   // ELSOL 2026-12-11: four main menus; the COLLECTOR EDITION title returns home (home-reset).
   byId('nav').innerHTML = ['cosmos', 'collection', 'add', 'pdf'].map(page =>
     '<button type="button" data-action="navigate" data-id="' + page + '"' +
-    (active === page ? ' aria-current="page" class="active"' : '') + '>' + label(page) + '</button>').join('');
+    (active === page ? ' aria-current="page" class="active"' : '') + '>' + label(page) + '</button>').join('') +
+    '<a class="button lab-home" href="https://dungzaklab.art/">' +
+    bilingual({kr: 'DUNGZAK LAB 홈', en: 'DUNGZAK LAB HOME'}) + '</a>';
   const screens = {home, cosmos, collection, add, pdf, profile, settings, auth, preview};
   clearUploadPreviews();
   main.innerHTML = screens[active]();

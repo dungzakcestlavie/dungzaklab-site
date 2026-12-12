@@ -1485,18 +1485,25 @@
   .pub-card h3 { color: #F5D77E; font-size: 1.0625rem; margin: 0 0 4px; }
   /* ELSOL 2026-12-12: collector name (warm gold, golden-ratio spacing) between subtitle and KR/EN/KREN */
   .collector-name { text-align: center; margin-block: calc(.618rem * -.2) .618rem; }
-  .collector-name-heading { margin: 0; font-size: inherit; }
-  /* deep, clear warm gold; one elegant serif for Hangul, Hanja and Latin; stronger strokes; no metallic shine or shadow */
+  .collector-name-heading { margin: 0; font-size: inherit; font-weight: inherit; }
+  /* 2026-12-12 final: deep antique gold, distinct from the COLLECTOR EDITION logo (logo untouched).
+     Latin in Bodoni Moda (upright, high-contrast), Hangul/Hanja in the platform Myeongjo serif; solid colour, no gradient,
+     relief, shadow or glow — a fine #C9A45C hairline below is the only highlight. */
   html:root .collector-name .collector-name-text:not(#elsol-specificity):not(#elsol-name) {
-    display: inline-block; max-inline-size: 100%; min-height: 44px; margin: 0; padding: .12em .5em;
+    display: inline-block; position: relative; max-inline-size: 100%; min-height: 44px; margin: 0; padding: .14em .55em .32em;
     border: 0; border-radius: 10px; background: transparent; box-shadow: none; text-shadow: none; cursor: pointer;
-    font-family: "Cosmos Cormorant", "Noto Serif CJK KR", "Noto Serif KR", "Collector Korean Serif", "Iowan Old Style", Georgia, serif;
-    font-size: clamp(1.375rem, calc(1.05rem + 1.35vw), 2.05rem); font-weight: 700; line-height: 1.3; letter-spacing: .035em;
-    color: #8C5F12 !important; -webkit-text-stroke: .015em currentColor; paint-order: stroke fill;
-    overflow-wrap: anywhere; text-wrap: balance; text-align: center; }
-  html:root .collector-name .collector-name-text:not(#elsol-specificity):not(#elsol-name):hover { background: rgba(140, 95, 18, .08); color: #7A520E !important; }
-  html:root .collector-name .collector-name-text:not(#elsol-specificity):not(#elsol-name):focus-visible { outline: 2px solid #8C5F12; outline-offset: 3px; }
+    font-family: "Collector Bodoni", "Noto Serif KR", "Noto Serif CJK KR", "Nanum Myeongjo", "AppleMyungjo", "Batang", "Iowan Old Style", Georgia, serif;
+    font-size: clamp(1.375rem, calc(1.05rem + 1.35vw), 2.05rem); font-weight: 700; line-height: 1.32; letter-spacing: .02em;
+    color: #7A5218 !important; -webkit-text-stroke: .02em currentColor; paint-order: stroke fill;
+    font-synthesis: weight; overflow-wrap: anywhere; text-wrap: balance; text-align: center; }
+  html:root .collector-name .collector-name-text:not(#elsol-specificity):not(#elsol-name) [lang="en"] { letter-spacing: .085em; }
+  html:root .collector-name .collector-name-text:not(#elsol-specificity):not(#elsol-name)::after {
+    content: ""; position: absolute; left: 50%; bottom: .12em; width: min(2.618em, 40%); height: 1px;
+    transform: translateX(-50%); background: #C9A45C; pointer-events: none; }
+  html:root .collector-name .collector-name-text:not(#elsol-specificity):not(#elsol-name):hover { background: rgba(122, 82, 24, .07); color: #6A4612 !important; }
+  html:root .collector-name .collector-name-text:not(#elsol-specificity):not(#elsol-name):focus-visible { outline: 2px solid #7A5218; outline-offset: 3px; }
   html:root[data-contrast="true"] .collector-name .collector-name-text:not(#elsol-specificity):not(#elsol-name) { color: #FFD27A !important; }
+  html:root[data-contrast="true"] .collector-name .collector-name-text:not(#elsol-specificity):not(#elsol-name)::after { background: #FFD27A; }
   .collector-name-setup:not(#elsol-specificity) { min-height: 44px; font-size: 1rem; color: #7A520E; border: 1px dashed rgba(168, 118, 26, .75); background: transparent; }
   .masthead .languages { justify-content: center; }
 </style>

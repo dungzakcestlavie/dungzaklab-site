@@ -7,6 +7,7 @@
 <meta name="robots" content="noindex,follow">
 <meta name="collector-public-entry" content="enabled">
 <meta name="archivepro-collector-cloud" content="enabled">
+<meta name="archivepro-apple-web" content="enabled">
 <title>Collector Edition | DUNGZAK LAB</title>
 <link rel="icon" type="image/png" sizes="16x16" href="./brand/favicon-16.png" data-collector-relative>
 <link rel="icon" type="image/png" sizes="32x32" href="./brand/favicon-32.png" data-collector-relative>
@@ -4370,7 +4371,8 @@ module.exports = QRCode;
       notify();
     });
     // Complete a pending Google/Apple redirect sign-in (Artist: getRedirectResult on boot).
-    auth.getRedirectResult().catch(function () {}).then(notify);
+    // 2026-12-12: keep a redirect error (e.g. account-exists-with-different-credential) so the sign-in sheet can explain it.
+    auth.getRedirectResult().catch(function (e) { lastRedirectError = e || null; }).then(notify);
 
     // Email verification done in another tab/app: refresh when the page becomes visible again.
     function refreshVerification() {
@@ -4393,13 +4395,15 @@ module.exports = QRCode;
     function actionSettings() {
       return options.continueUrl ? { url: options.continueUrl, handleCodeInApp: false } : undefined;
     }
+    var lastRedirectError = null;
     function social(providerId, input) {
       var provider = providerId === 'google.com' ? new fb.auth.GoogleAuthProvider() : new fb.auth.OAuthProvider('apple.com');
       if (providerId === 'google.com') provider.setCustomParameters({ prompt: 'select_account' });
       else { provider.addScope('email'); provider.addScope('name'); }
       var keep = !(input && input.remember === false);
       return applyPersistence(keep).then(function () {
-        if (shouldUseRedirect()) return auth.signInWithRedirect(provider).then(function () { return { status: STATES.OUT }; });
+        // Apple always uses the redirect flow (Apple ID + two-factor easily takes longer than a popup timeout).
+        if (providerId === 'apple.com' || shouldUseRedirect()) return auth.signInWithRedirect(provider).then(function () { return { status: STATES.OUT }; });
         return withTimeout(auth.signInWithPopup(provider), 8000, providerId + ' popup').then(function (r) { return stateOf(r.user); }, function (err) {
           var code = err && err.code;
           if (code === 'archivepro/timeout' || code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
@@ -4412,6 +4416,7 @@ module.exports = QRCode;
 
     var api = {
       edition: edition,
+      takeRedirectError: function () { var e = lastRedirectError; lastRedirectError = null; return e; },
       projectId: PROJECT,
       ready: function () { return readyPromise; },
       onChange: function (fn) { listeners.push(fn); return function () { listeners = listeners.filter(function (x) { return x !== fn; }); }; },
@@ -5231,6 +5236,16 @@ html[data-contrast="true"]:root #archivepro-auth-sheet.ap-sheet :is(.ap-sheet-li
 .ap-sheet-header .aa-settings summary { font-size: min(1rem, 6vw); max-width: 100%; }
 .ap-sheet-header .aa-settings .aa-panel { font-size: min(1rem, 6vw); }
 
+/* 2026-12-12: Sign in with Apple — black, white logo and text (Apple HIG, same as the iOS app), also in high contrast */
+html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-btn.ap-sheet-apple,
+html[data-contrast="true"] #archivepro-auth-sheet .ap-sheet-btn.ap-sheet-apple {
+  display: flex; align-items: center; justify-content: center; gap: 8px; background: #000; color: #fff; border-color: #000; }
+html[data-contrast="true"] #archivepro-auth-sheet .ap-sheet-btn.ap-sheet-apple { border-color: #fff; }
+#archivepro-auth-sheet .ap-sheet-apple-logo { flex: 0 0 auto; }
+html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-btn.ap-sheet-apple:hover:not(:disabled),
+html[data-contrast="true"]:root #archivepro-auth-sheet.ap-sheet .ap-sheet-btn.ap-sheet-apple { background: #000; color: #fff; }
+html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-btn.ap-sheet-apple:hover:not(:disabled) { background: #1d1d1f; }
+
 </style>
 <script>
 /* Collector Edition — ARCHIVE PRO sign-in sheet (2026-12-11, ELSOL, P0 "identical Artist login format")
@@ -5305,7 +5320,7 @@ html[data-contrast="true"]:root #archivepro-auth-sheet.ap-sheet :is(.ap-sheet-li
     'auth/popup-closed-by-user': { kr: '로그인 창이 닫혔습니다.', en: 'The sign-in window was closed.' },
     'auth/cancelled-popup-request': { kr: '로그인 창이 닫혔습니다.', en: 'The sign-in window was closed.' },
     'auth/popup-blocked': { kr: '팝업이 차단되었습니다. 팝업 허용 후 다시 시도해 주세요.', en: 'The pop-up was blocked. Allow pop-ups and try again.' },
-    'auth/account-exists-with-different-credential': { kr: '같은 이메일로 다른 방법으로 가입한 계정이 있습니다. 원래 방법으로 로그인해 주세요.', en: 'An account with this email uses a different sign-in method. Please use that method.' },
+    'auth/account-exists-with-different-credential': { kr: '같은 이메일로 다른 방법(Google 또는 이메일)으로 가입한 계정이 있습니다. 원래 방법으로 로그인해 주세요. 계정은 자동으로 합치지 않습니다.', en: 'An account with this email uses a different sign-in method (Google or email). Please use that method. Accounts are never merged automatically.' },
     'auth/unauthorized-domain': { kr: '이 주소에서는 로그인을 사용할 수 없습니다.', en: 'Sign-in is not available on this address.' }
   };
   var GENERIC = { kr: '요청을 처리할 수 없습니다. 잠시 후 다시 시도해 주세요.', en: 'The request could not be completed. Please try again.' };
@@ -5348,6 +5363,11 @@ html[data-contrast="true"]:root #archivepro-auth-sheet.ap-sheet :is(.ap-sheet-li
   var returnFocus = null;
   var aaHome = null;
 
+  // Apple Human Interface Guidelines (same as the iOS app): black, white Apple logo, white text.
+  var APPLE_LOGO = '<svg aria-hidden="true" focusable="false" width="16" height="19" viewBox="0 0 814 1000" class="ap-sheet-apple-logo"><path fill="currentColor" d="M788 341c-6 4-108 62-108 190 0 148 130 200 134 ' +
+    '202-1 3-21 72-69 142-43 62-88 124-157 124s-87-40-166-40c-77 0-104 41-167 41s-107-57-157-127C40 790 0 667 0 551 0 ' +
+    '365 121 266 240 266c63 0 116 42 156 42 38 0 97-44 169-44 27 0 126 2 192 97zM554 167c30-35 51-84 51-133 0-7-1-14-2-20-49 ' +
+    '2-107 33-142 73-27 31-53 80-53 130 0 8 1 15 2 18 3 1 8 1 13 1 44 0 99-29 131-69z"/></svg>';
   function appleEnabled() { return !!(engine.providers && engine.providers.apple && engine.appleSignIn); }
 
   function msg(text, isError) {
@@ -5367,7 +5387,7 @@ html[data-contrast="true"]:root #archivepro-auth-sheet.ap-sheet :is(.ap-sheet-li
     panel.innerHTML =
       '<label class="ap-sheet-check ap-sheet-age"><input type="checkbox" name="age"> ' + esc(t('age')) + '</label>' +
       '<button type="button" class="ap-sheet-btn ap-sheet-google">' + esc(t('google')) + '</button>' +
-      '<button type="button" class="ap-sheet-btn ap-sheet-apple">' + esc(t('apple')) + '</button>' +
+      '<button type="button" class="ap-sheet-btn ap-sheet-apple" aria-label="' + esc(t('apple')) + '">' + APPLE_LOGO + '<span>' + esc(t('apple')) + '</span></button>' +
       '<p class="ap-sheet-intro">' + br(t('intro')) + '</p>' +
       '<hr class="ap-sheet-sep">' +
       '<form class="ap-sheet-form ap-sheet-login" novalidate>' +
@@ -5527,6 +5547,11 @@ html[data-contrast="true"]:root #archivepro-auth-sheet.ap-sheet :is(.ap-sheet-li
   }, true);
   engine.onChange(function (s) { if (!frame.hidden && s.status === 'authenticated' && view !== 'verify') close(); });
 
+  // 2026-12-12: explain a failed Google/Apple redirect (e.g. same e-mail on another sign-in method — never merged automatically).
+  if (engine.ready && engine.takeRedirectError) engine.ready().then(function () {
+    var e = engine.takeRedirectError();
+    if (e && e.code && e.code !== 'auth/redirect-cancelled-by-user') { open('login'); msg(errText(e), true); }
+  });
   window.archiveProAuthSheet = Object.freeze({ open: open, close: close, isOpen: function () { return !frame.hidden; } });
 })();
 

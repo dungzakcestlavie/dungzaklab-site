@@ -1519,6 +1519,34 @@
   html:root nav:not(#elsol-specificity) { margin-block: .5rem .12rem; }
   html:root #nav:not(#elsol-specificity) { justify-content: center; row-gap: min(.57rem, 2.6vw); column-gap: min(.65rem, 3vw); }
   html:root main:not(#elsol-specificity) { padding-block-start: .55rem; }
+  /* ELSOL 2026-12-13 mobile menu: never a fixed height — the menu grows with its content (any language, Aa 100–400 %,
+     phones, foldables, tablets); buttons keep their curved shape and wrap naturally; nothing is clipped or drawn over
+     the header line. iOS Safari: no automatic text inflation in landscape (Aa settings stay the only text scale). */
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  html:root nav:not(#elsol-specificity) { block-size: auto; min-block-size: 0; max-block-size: none; overflow: visible;
+    padding-block-end: .2rem; }
+  html:root #nav:not(#elsol-specificity) { block-size: auto; max-block-size: none; overflow: visible; align-content: flex-start;
+    padding-block: .1rem .15rem; }
+  html:root #nav > :is(button, a):not(#elsol-specificity) { box-sizing: border-box; block-size: auto; max-inline-size: 100%;
+    line-height: 1.3; padding-block: .56em .6em; text-wrap: balance; }
+  #nav > .nav-break { flex: 0 0 100%; block-size: 0; margin: 0; padding: 0; }
+  html:root #nav > a.collector-link:not(#elsol-specificity) {
+    display: inline-flex; align-items: center; justify-content: center; gap: .4em; min-height: 3.375rem;
+    min-inline-size: min(12rem, 100%); border: 1px solid; border-radius: 1.62rem .62rem;
+    padding-inline: min(1.3em, 4.5vw); font-family: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+    font-size: 1.12em; font-weight: 750; letter-spacing: .02em; text-decoration: none; overflow-wrap: anywhere; }
+  html:root:not([data-contrast="true"]) #nav > a.collector-link:not(#elsol-specificity) {
+    background: #F7EFD9; color: #65410E; border-color: #A8761A; }
+  html:root:not([data-contrast="true"]) #nav > a.collector-link:not(#elsol-specificity):hover { background: #F2E4BF; }
+  html:root #nav > a.collector-link:not(#elsol-specificity):focus-visible { outline: 3px solid #A8761A; outline-offset: 3px; }
+  #nav .collector-link-text { min-inline-size: 0; }
+  #nav .collector-link-mark { flex: none; font-size: .85em; font-weight: 700; opacity: .8; }
+  .manage-page a.manage-tile { text-decoration: none; }
+  .weblink-page .weblink-error:empty { display: none; }
+  .weblink-page .weblink-error { margin: 0; padding: 10px 14px; border-radius: 12px; background: rgba(255, 196, 120, .12);
+    color: #FFD9A0 !important; border: 1px solid rgba(255, 196, 120, .35); }
+  .weblink-page a { color: #F5D77E; overflow-wrap: anywhere; }
+  .weblink-page .notice:not(#elsol-specificity) { background: rgba(255, 255, 255, .05); color: #E8ECF2 !important; border-color: #C9A45C; }
 </style>
 
 <meta name="collector-pwa" content="https://dungzaklab.art/collector/">
@@ -5633,6 +5661,81 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-btn.ap-sheet-apple:hover:not
 
 </script>
 <script>
+/* ELSOL 2026-12-13 · Collector personal web link — reused from Artist Edition app/js/primary-link.js
+   (APP_PRIMARY_LINK: normalizeUrl / buildFromRaw / hasLink / formatPrimaryLinkDisplay, same {label, url} schema as
+   artists/{artistId}.primaryLink). Stored as profile.primaryLink in the collector's own workspace
+   (collector_workspaces/{uid}.profile — owner-only rules, version-checked sync across devices).
+   Artist Edition files are not loaded or modified; this is a read-only copy of the verified logic. */
+window.CollectorPrimaryLink = (function () {
+  'use strict';
+  // Same as Artist normalizeUrl: http/https only; javascript:, data: and every other scheme are refused.
+  // Collector addition: URLs carrying user:password@ are refused as well.
+  function normalizeUrl(raw) {
+    var v = String(raw || '').trim();
+    if (!v || v.length > 2048 || /\s/.test(v)) return '';
+    if (/^[a-zA-Z][a-zA-Z0-9+\-.]*:/.test(v) && !/^https?:\/\//i.test(v)) return '';
+    var withProto = /^https?:\/\//i.test(v) ? v : ('https://' + v);
+    try {
+      var u = new URL(withProto);
+      if (u.protocol !== 'https:' && u.protocol !== 'http:') return '';
+      if (u.username || u.password) return '';
+      if (!/\./.test(u.hostname) || /^\.|\.$/.test(u.hostname)) return '';
+      return u.toString();
+    } catch (_e) { return ''; }
+  }
+  // Same rules as Artist buildFromRaw: label optional (max 60), URL decides whether a link exists.
+  function buildFromRaw(raw) {
+    raw = raw || {};
+    var label = String(raw.label || '').trim().slice(0, 60);
+    var urlRaw = String(raw.url || '').trim();
+    if (!urlRaw) return {primaryLink: {label: label, url: ''}, error: ''};
+    var normalized = normalizeUrl(urlRaw);
+    if (!normalized) return {primaryLink: null, error: 'invalid-url'};
+    return {primaryLink: {label: label, url: normalized}, error: ''};
+  }
+  function hasLink(primaryLink) {
+    return !!(primaryLink && String(primaryLink.url || '').trim());
+  }
+  var SNS_DOMAINS = {
+    'instagram.com': {reserved: ['p', 'reel', 'reels', 'tv', 'stories', 'explore', 'accounts', 'directory', 'about', 'legal', 'developer']},
+    'facebook.com': {reserved: ['share', 'watch', 'permalink.php', 'story.php', 'photo.php', 'groups', 'events', 'pages', 'profile.php', 'marketplace', 'gaming', 'help', 'policies']},
+    'youtube.com': {atOnly: true, reserved: ['watch', 'shorts', 'playlist', 'channel', 'c', 'user', 'results', 'feed', 'account', 'upload']},
+    'x.com': {reserved: ['home', 'explore', 'notifications', 'messages', 'i', 'search', 'settings', 'intent', 'share', 'hashtag']},
+    'twitter.com': {reserved: ['home', 'explore', 'notifications', 'messages', 'i', 'search', 'settings', 'intent', 'share', 'hashtag']},
+    'threads.net': {atOnly: true, reserved: ['post', 'login', 'intent']}
+  };
+  function extractSnsHandle(host, pathname) {
+    var rule = SNS_DOMAINS[host];
+    if (!rule) return null;
+    var segments = String(pathname || '').split('/').filter(Boolean);
+    if (segments.length !== 1) return null;
+    var seg = segments[0];
+    if (rule.atOnly) return seg.charAt(0) === '@' && seg.slice(1) ? seg.slice(1) : null;
+    if (rule.reserved.indexOf(seg.toLowerCase()) !== -1) return null;
+    if (seg.charAt(0) === '@') seg = seg.slice(1);
+    return seg || null;
+  }
+  function truncateDisplay(text) { return text.length <= 20 ? text : text.slice(0, 20) + '…'; }
+  // Artist display rule (@handle or domain) — used only when the collector left the link name empty.
+  function formatPrimaryLinkDisplay(rawUrl) {
+    var url;
+    try { url = new URL(String(rawUrl || '')); } catch (e) { return truncateDisplay(String(rawUrl || '')); }
+    var host = url.hostname.toLowerCase().replace(/^www\./, '');
+    var handle = extractSnsHandle(host, url.pathname);
+    return truncateDisplay(handle ? '@' + handle : host);
+  }
+  // Render-time re-validation (Artist 2026-10-07 security rule): a stored value is never trusted as is.
+  function safeLink(primaryLink) {
+    var url = hasLink(primaryLink) ? normalizeUrl(primaryLink.url) : '';
+    if (!url) return null;
+    var label = String(primaryLink.label || '').replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, 60);
+    return {url: url, label: label, display: label || formatPrimaryLinkDisplay(url)};
+  }
+  return Object.freeze({normalizeUrl: normalizeUrl, buildFromRaw: buildFromRaw, hasLink: hasLink,
+    formatPrimaryLinkDisplay: formatPrimaryLinkDisplay, safeLink: safeLink});
+})();
+</script>
+<script>
 'use strict';
 const SERVICE = window.collectorIntegration.service;
 const byId = id => document.getElementById(id);
@@ -5897,7 +6000,8 @@ const pages = {
   collection: ['컬렉션', 'Collection'], add: ['작품 등록', 'Add work'],
   pdf: ['PDF 도록', 'PDF catalogue'], profile: ['내 컬렉터 이야기', 'My Collector Story'],
   settings: ['설정', 'Settings'], manage: ['관리 메뉴', 'Manage'], admin: ['관리자 대시보드', 'Admin dashboard'],
-  mypage: ['내 공개 페이지 · QR', 'My public page · QR'], publicpage: ['컬렉터 공개 페이지', 'Collector page']
+  mypage: ['내 공개 페이지 · QR', 'My public page · QR'], publicpage: ['컬렉터 공개 페이지', 'Collector page'],
+  weblink: ['컬렉터 지정 웹 링크', 'Collector web link']
 };
 const label = page => page === 'cosmos' ? 'COSMOS' : page === 'profile' && mode === 'KREN'
   ? pages.profile.join(' / ') : t(...pages[page]);
@@ -6011,15 +6115,15 @@ function render(focus = false) {
   accountBar();
   collectorIdentity();
   collectorNameBar();
-  // ELSOL 2026-12-11: four main menus; the COLLECTOR EDITION title returns home (home-reset).
-  byId('nav').innerHTML = ['cosmos', 'collection', 'add', 'pdf'].map(page =>
+  // ELSOL 2026-12-13: main menu = COSMOS · 컬렉션 · PDF 도록 (+ the collector's own web link, only when registered).
+  //   작품 등록 and DUNGZAK LAB 홈 moved into the manage menu (functions unchanged). The COLLECTOR EDITION title
+  //   still returns home (home-reset).
+  byId('nav').innerHTML = ['cosmos', 'collection', 'pdf'].map(page =>
     '<button type="button" data-action="navigate" data-id="' + page + '"' +
     (active === page ? ' aria-current="page" class="active"' : '') + '>' + label(page) + '</button>').join('') +
-    '<a class="button lab-home" href="https://dungzaklab.art/">' +
-    // ELSOL 2026-12-12: one label per language, no repetition (KR 홈 · EN HOME · KREN 홈 · HOME)
-    h(mode === 'KREN' ? 'DUNGZAK LAB 홈 · HOME' : mode === 'EN' ? 'DUNGZAK LAB HOME' : 'DUNGZAK LAB 홈') + '</a>';
+    collectorLinkButton();
   const screens = {home, cosmos, collection, add, pdf, profile, settings, auth, preview, manage, admin: adminScreen,
-    mypage: myPageScreen, publicpage: publicPageScreen};
+    mypage: myPageScreen, publicpage: publicPageScreen, weblink: weblinkScreen};
   clearUploadPreviews();
   main.innerHTML = screens[active]();
   if (active === 'cosmos' || active === 'collection' || active === 'pdf') updateResults();
@@ -6028,6 +6132,22 @@ function render(focus = false) {
   if (viewer.open && previewItem) drawViewer(previewItem);
   if (focus) main.focus();
 }
+
+// ELSOL 2026-12-13: the collector's own web link as an independent button directly below the main menu.
+// Shown only for the collector's own workspace with a valid saved URL — no example link, no empty button.
+function ownPrimaryLink() {
+  if (!localMode || active === 'publicpage' || active === 'preview') return null;
+  return window.CollectorPrimaryLink?.safeLink(state.profile?.primaryLink) || null;
+}
+function collectorLinkButton() {
+  const link = ownPrimaryLink();
+  if (!link) return '';
+  return '<span class="nav-break" aria-hidden="true"></span><a class="button collector-link" href="' + h(link.url) +
+    '" target="_blank" rel="noopener noreferrer nofollow" title="' + h(link.url) + '" aria-label="' +
+    h(link.display + ' · ' + t('새 창에서 열기', 'opens in a new window')) + '"><span class="collector-link-text">' +
+    h(link.display) + '</span><span class="collector-link-mark" aria-hidden="true">↗</span></a>';
+}
+const labHomeLabel = () => mode === 'KREN' ? 'DUNGZAK LAB 홈 · HOME' : mode === 'EN' ? 'DUNGZAK LAB HOME' : 'DUNGZAK LAB 홈';
 
 function home() {
   const page = localMode && state.profile;
@@ -6302,6 +6422,10 @@ function manage() {
     tile('cosmos', 'COSMOS', 'COSMOS', 'We Are the Cosmos') +
     tile('mypage', '내 QR 코드', 'My QR code', t('평생 유지 · 다운로드 · 공유', 'Lifetime · download · share')) +
     tile('mypage', '공개 페이지 관리', 'Public page settings', 'dungzaklab.art/collector/…') +
+    tile('weblink', '컬렉터 지정 웹 링크', 'Collector web link', ownPrimaryLink()
+      ? h(ownPrimaryLink().display) : t('홈페이지 · 갤러리 · SNS 링크 1개', 'One website, gallery or social link')) +
+    '<a class="manage-tile" href="https://dungzaklab.art/"><span class="manage-tile-title">' + h(labHomeLabel()) +
+      '</span><span class="manage-tile-hint">dungzaklab.art</span></a>' +
     '</div>' +
     '<section class="manage-account-panel"><h3>' + t('계정 및 구독 관리', 'Account and subscription') + '</h3>' +
     '<dl class="manage-kv"><div><dt>' + t('Collector 이용 권한', 'Collector access') + '</dt><dd>' + access + '</dd></div>' +
@@ -6372,6 +6496,63 @@ function myPageScreen() {
     '<div class="actions"><button type="submit">' + t('저장', 'Save') + '</button>' +
     (page.slug && page.published ? button('mypage-unpublish', t('공개 중지', 'Unpublish')) : '') +
     button('navigate', t('관리 메뉴', 'Manage'), 'manage') + '</div></form></section>';
+}
+// ---- ELSOL 2026-12-13: 컬렉터 지정 웹 링크 (등록 · 수정 · 삭제) — Artist Edition 대표 링크와 같은 {label, url} ----
+function weblinkScreen() {
+  if (!(commonAccount() && authState === 'authenticated') || !localMode) {
+    return '<section class="panel">' + heading('weblink') + notice(t('로그인하면 나만의 웹 링크를 등록할 수 있습니다.',
+      'Sign in to register your own web link.')) +
+      (canSignIn() ? actions(button('auth', t('로그인', 'SIGN IN'), 'login')) : '') + '</section>';
+  }
+  const saved = state.profile?.primaryLink || {};
+  const current = ownPrimaryLink();
+  return '<section class="manage-page weblink-page"><h2>' + label('weblink') + '</h2>' +
+    notice(t('개인 홈페이지, 갤러리, Instagram, Facebook, LinkedIn, YouTube, 블로그 등 원하는 웹 주소 하나를 등록합니다. 등록하면 PDF 도록 메뉴 바로 아래에 버튼으로 표시됩니다.',
+      'Register one web address of your choice — your website, a gallery, Instagram, Facebook, LinkedIn, YouTube, a blog or another site. It appears as a button directly below the PDF catalogue menu.')) +
+    (current ? '<p class="form-hint">' + t('현재 표시 중', 'Showing now') + ': <strong>' + h(current.display) + '</strong> · ' +
+      '<a href="' + h(current.url) + '" target="_blank" rel="noopener noreferrer nofollow">' + h(current.url) + '</a></p>' : '') +
+    '<form id="weblink-form" class="cform form-grid" novalidate>' +
+    '<label>' + t('링크 이름', 'Link name') + ' <span class="form-hint">' + t('버튼에 표시됩니다 · 최대 60자', 'Shown on the button · up to 60 characters') + '</span>' +
+    '<input name="label" maxlength="60" autocomplete="off" value="' + h(saved.label || '') + '"></label>' +
+    '<label>' + t('웹 주소 (URL)', 'Web address (URL)') + ' <span class="form-hint">https://</span>' +
+    '<input name="url" type="url" inputmode="url" maxlength="2048" autocomplete="url" autocapitalize="off" spellcheck="false" value="' + h(saved.url || '') + '"></label>' +
+    '<p class="form-hint">' + t('https:// 또는 http:// 로 시작하는 웹 주소만 허용됩니다. 링크 이름을 비워 두면 주소(도메인 또는 @계정)가 표시됩니다.',
+      'Only web addresses (https:// or http://) are accepted. If the name is left empty, the address (domain or @handle) is shown.') + '</p>' +
+    '<p class="weblink-error" id="weblink-error" role="alert"></p>' +
+    '<div class="actions"><button type="submit">' + t('저장', 'Save') + '</button>' +
+    (rawLinkExists(saved) ? button('weblink-delete', t('링크 삭제', 'Delete link')) : '') +
+    button('navigate', t('관리 메뉴', 'Manage'), 'manage') + '</div></form></section>';
+}
+function rawLinkExists(saved) { return Boolean(String(saved?.url || '').trim() || String(saved?.label || '').trim()); }
+async function saveWeblink(formEl, remove = false) {
+  if (busy || !localMode) return;
+  const data = new FormData(formEl);
+  const built = remove ? {primaryLink: null, error: ''}
+    : window.CollectorPrimaryLink.buildFromRaw({label: data.get('label'), url: data.get('url')});
+  const errorBox = byId('weblink-error');
+  if (built.error) {
+    if (errorBox) errorBox.textContent = t('올바른 웹 주소가 아닙니다. https:// 로 시작하는 주소를 입력해 주세요.',
+      'This is not a valid web address. Please enter an address starting with https://.');
+    formEl.querySelector('[name="url"]')?.focus();
+    return;
+  }
+  if (!remove && !built.primaryLink.url) {
+    if (errorBox) errorBox.textContent = t('웹 주소를 입력해 주세요. 링크를 없애려면 "링크 삭제"를 누르세요.',
+      'Please enter a web address. To remove the link, use “Delete link”.');
+    return;
+  }
+  busy = true;
+  report(t('저장 중…', 'Saving…'));
+  try {
+    await commit(current => {
+      const profile = {...(current.profile || {id: uid(), name: {kr: '', en: ''}, title: {kr: '', en: ''}, bio: {kr: '', en: ''}, country: '', public: false, avatar: ''})};
+      if (remove) delete profile.primaryLink; else profile.primaryLink = built.primaryLink;
+      return {...current, profile};
+    });
+    report(remove ? t('웹 링크를 삭제했습니다.', 'Web link deleted.') : t('웹 링크를 저장했습니다.', 'Web link saved.'));
+    render();
+  } catch (error) { renderFailure(error); }
+  finally { busy = false; }
 }
 async function thumbOf(dataUrl) {
   if (!/^data:image\//.test(dataUrl || '')) return '';
@@ -7428,7 +7609,9 @@ async function saveProfile(data) {
   await commit(current => ({...current, profile: {
     id: current.profile?.id || uid(), name: readPair(data, 'name'), title: readPair(data, 'title'),
     bio: readPair(data, 'bio'), country: data.get('country'), public: data.has('public'),
-    avatar: avatar ?? current.profile?.avatar ?? ''
+    avatar: avatar ?? current.profile?.avatar ?? '',
+    // ELSOL 2026-12-13: keep the collector web link when the bio is edited.
+    ...(current.profile?.primaryLink ? {primaryLink: current.profile.primaryLink} : {})
   }}));
   navigate('profile');
 }
@@ -7619,6 +7802,10 @@ document.addEventListener('click', async event => {
     if (action === 'qr-copy') await copyPublicAddress();
     if (action === 'qr-share') await sharePublicAddress();
     if (action === 'mypage-unpublish') await unpublishMyPage();
+    if (action === 'weblink-delete' && byId('weblink-form') &&
+      window.confirm(t('등록한 웹 링크를 삭제할까요? 메뉴의 링크 버튼도 사라집니다.', 'Delete your web link? The link button in the menu will be removed too.'))) {
+      await saveWeblink(byId('weblink-form'), true);
+    }
     if (action === 'apple') await authRequest('appleSignIn');
     if (action === 'google') await authRequest('socialSignIn', {remember: main.querySelector('[name=remember]')?.checked === true});
     if (action === 'verify-email') await authRequest('verifyEmail', {email:verificationAddress});
@@ -8240,6 +8427,7 @@ document.addEventListener('submit', async event => {
   event.preventDefault();
   if (event.target.id === 'admin-access-form') { await saveAdminAccess(event.target); return; }
   if (event.target.id === 'mypage-form') { await saveMyPage(event.target); return; }
+  if (event.target.id === 'weblink-form') { await saveWeblink(event.target); return; }
   if (event.target.id === 'admin-search-form') { adminSearch = String(new FormData(event.target).get('q') || ''); render(); return; }
   if (event.target.id === 'collector-deletion-form' && serverWorkspace && window.collectorServer?.commonFirebase) {
     const data = new FormData(event.target);

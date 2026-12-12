@@ -1506,6 +1506,19 @@
   html:root[data-contrast="true"] .collector-name .collector-name-text:not(#elsol-specificity):not(#elsol-name)::after { background: #FFD27A; }
   .collector-name-setup:not(#elsol-specificity) { min-height: 44px; font-size: 1rem; color: #7A520E; border: 1px dashed rgba(168, 118, 26, .75); background: transparent; }
   .masthead .languages { justify-content: center; }
+  /* ELSOL 2026-12-12 responsive micro-refinement (phones, tablets, notebooks, desktops — same layout rules):
+     header spacing −10 %, manage / Aa controls centred under the language buttons, main menu centred with ~12 % less
+     row spacing (touch height unchanged), collector name untouched except its own vertical rhythm. */
+  html:root .masthead:not(#elsol-specificity) { padding-bottom: .585rem; }
+  html:root .masthead > .shell:not(#elsol-specificity) { gap: .36rem; }
+  html:root .edition-title:not(#elsol-specificity) { padding-block: clamp(.55rem, 2vw, 1rem) clamp(.34rem, 1.2vw, .62rem); }
+  html:root .collector-name:not(#elsol-specificity) { margin-block: -.1rem .45rem; }
+  html:root .collector-name .collector-name-text:not(#elsol-specificity):not(#elsol-name) { line-height: 1.26; padding-block: .1em .28em; }
+  html:root .header-controls:not(#elsol-specificity) { justify-content: center; align-items: center; gap: .36rem; }
+  html:root .header-controls #account > .actions { justify-content: center; }
+  html:root nav:not(#elsol-specificity) { margin-block: .5rem .12rem; }
+  html:root #nav:not(#elsol-specificity) { justify-content: center; row-gap: min(.57rem, 2.6vw); column-gap: min(.65rem, 3vw); }
+  html:root main:not(#elsol-specificity) { padding-block-start: .55rem; }
 </style>
 
 <meta name="collector-pwa" content="https://dungzaklab.art/collector/">
@@ -6003,7 +6016,8 @@ function render(focus = false) {
     '<button type="button" data-action="navigate" data-id="' + page + '"' +
     (active === page ? ' aria-current="page" class="active"' : '') + '>' + label(page) + '</button>').join('') +
     '<a class="button lab-home" href="https://dungzaklab.art/">' +
-    bilingual({kr: 'DUNGZAK LAB 홈', en: 'DUNGZAK LAB HOME'}) + '</a>';
+    // ELSOL 2026-12-12: one label per language, no repetition (KR 홈 · EN HOME · KREN 홈 · HOME)
+    h(mode === 'KREN' ? 'DUNGZAK LAB 홈 · HOME' : mode === 'EN' ? 'DUNGZAK LAB HOME' : 'DUNGZAK LAB 홈') + '</a>';
   const screens = {home, cosmos, collection, add, pdf, profile, settings, auth, preview, manage, admin: adminScreen,
     mypage: myPageScreen, publicpage: publicPageScreen};
   clearUploadPreviews();

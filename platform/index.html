@@ -7,34 +7,50 @@
 <meta name="description" content="An art platform where artists, collectors, galleries, museums, and audiences connect with one another and share art. ARCHIVE PRO — Artist Edition.">
 <link rel="canonical" href="https://dungzaklab.art/platform/">
 <meta name="theme-color" content="#092638">
-<style>
+<link rel="stylesheet" href="/a11y/display-settings.css?v=20261123-aa2">
+<style data-dz-skip>
 *{box-sizing:border-box}
 html{color-scheme:dark}
-body{margin:0;background:#092638;color:#f1d89b;font-family:Georgia,"Noto Serif KR",serif;font-size:1rem;line-height:1.6}
+body{margin:0;background:#092638;color:#f1d89b;font-family:Georgia,"Noto Serif KR",serif;font-size:calc(1rem * var(--dz-s,1));line-height:1.6;overflow-wrap:anywhere}
 main{max-width:46rem;margin:auto;padding:clamp(1rem,4vw,2rem);padding-bottom:4rem}
 a{color:inherit;overflow-wrap:anywhere}
 a:focus-visible{outline:3px solid #fff;outline-offset:4px}
-.home{display:inline-block;padding:.65rem 0;font-size:1rem}
+.platform-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1rem}
+.home{display:inline-block;padding:.65rem 0;font-size:calc(1rem * var(--dz-s,1));min-width:0;max-width:100%}
+.platform-settings-host{display:flex;flex-wrap:wrap;align-items:center;max-width:100%}
+.platform-settings-host .dzds-entry{max-width:100%;height:auto;min-height:44px;padding:.3em .6em;line-height:1.3;overflow-wrap:anywhere}
+.platform-settings-host .dzds-entry::after{content:"보기 설정";margin-inline-start:.4em;font-weight:400}
+html.dz-z .platform-top{align-items:flex-start;flex-direction:column}
 header{text-align:center;margin:1.75rem 0 2rem}
-.platform-label{font-size:clamp(1.1rem,3.8vw,1.35rem)}
+.platform-label{font-size:calc(clamp(1.1rem,3.8vw,1.35rem) * var(--dz-s,1))}
 .platform-intro{max-width:38rem;margin:1rem auto 0;line-height:1.7;overflow-wrap:anywhere}
 .platform-intro p+p{margin-top:.85rem}
-h1{font-size:clamp(1.75rem,5vw,2.75rem);font-weight:normal;letter-spacing:.07em;margin:.3rem 0;overflow-wrap:anywhere}
-h2{font-size:1.5rem;font-weight:normal;letter-spacing:.05em;margin:0;overflow-wrap:anywhere}
+h1{font-size:calc(clamp(1.75rem,5vw,2.75rem) * var(--dz-sb,1));font-weight:normal;letter-spacing:.07em;margin:.3rem 0;overflow-wrap:anywhere}
+h2{font-size:calc(1.5rem * var(--dz-sb,1));font-weight:normal;letter-spacing:.05em;margin:0;overflow-wrap:anywhere}
 p{margin:.5rem 0}
 .edition{border:1px solid #c9ad70;padding:clamp(1rem,4vw,2rem);background:#10364a;margin:1.5rem 0;text-align:center}
-.edition-label{letter-spacing:.08em;font-size:1rem}
-.actions{display:grid;gap:.8rem;margin-top:1.4rem}
-.action{display:block;padding:.85rem 1rem;min-height:44px;border:1px solid #c9ad70;text-decoration:none;font-size:1rem;background:#092638}
+.edition-label{letter-spacing:.08em;font-size:calc(1rem * var(--dz-s,1))}
+.actions{display:grid;grid-template-columns:minmax(0,1fr);gap:.8rem;margin-top:1.4rem}
+.action{display:block;padding:.85rem 1rem;min-height:44px;border:1px solid #c9ad70;text-decoration:none;font-size:calc(1rem * var(--dz-s,1));background:#092638;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .action.store{background:#07151e;color:#fff;border-color:#e6c77d}
 footer{text-align:center;margin-top:2rem}
+html.dz-z main{padding-inline:clamp(.75rem,3vw,1.5rem)}
+html.dz-z .edition{padding:clamp(.65rem,3vw,1.25rem)}
+html.dz-z .action{padding:.55em .35em;line-height:1.45}
+html.dz-z .platform-intro p,html.dz-z .edition p{word-break:keep-all;overflow-wrap:anywhere}
+html.dz-hc body,html.dz-hc .edition,html.dz-hc .action,html.dz-hc .action.store{background:#000;color:#fff;border-color:#FFD75E}
+html.dz-hc h1,html.dz-hc h2,html.dz-hc .platform-label{color:#FFD75E}
 @media(prefers-contrast:more){body,.edition,.action{background:#000;color:#fff;border-color:#fff}}
 @media(forced-colors:active){.action{border:1px solid LinkText}}
 </style>
+<script src="/a11y/display-settings.js?v=20261127-lab1"></script>
 </head>
 <body>
 <main>
+<div class="platform-top">
 <a class="home" href="/">← DUNGZAK CESTLAVIE LAB · 홈 / HOME</a>
+<div class="platform-settings-host" data-dz-display-host></div>
+</div>
 <header>
 <h1 lang="en">ART PLATFORM</h1>
 <p class="platform-label">예술 플랫폼</p>

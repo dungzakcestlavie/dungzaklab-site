@@ -1834,6 +1834,35 @@ html.dz-z #home .dzds-home-entry-row{
 }
 html.dz-z #home .dzds-home-entry{max-width:100%;white-space:normal;overflow-wrap:anywhere;}
 
+/* 2026-12-13: ART PLATFORM only — larger bilingual type, existing colors and layout preserved. */
+.home .selector-link[href="/platform/"]{
+  font-size:26px;
+  line-height:1.3;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+.home .selector-link[href="/platform/"] .menu-cosmos-sub{
+  font-size:19px;
+  line-height:1.4;
+}
+.menu a[href="/platform/"]{
+  font-size:19px;
+  line-height:1.3;
+  overflow-wrap:anywhere;
+}
+.menu a[href="/platform/"] .menu-cosmos-sub{
+  font-size:14px;
+  line-height:1.4;
+}
+@media (max-width:640px){
+  .home .selector-link[href="/platform/"]{
+    font-size:clamp(21px, 6.5vw, 26px);
+  }
+  .home .selector-link[href="/platform/"] .menu-cosmos-sub{
+    font-size:clamp(16px, 4.8vw, 19px);
+  }
+}
+
 </style>
 
 <script>

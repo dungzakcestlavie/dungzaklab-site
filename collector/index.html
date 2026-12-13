@@ -1519,6 +1519,10 @@
   html:root nav:not(#elsol-specificity) { margin-block: .5rem .12rem; }
   html:root #nav:not(#elsol-specificity) { justify-content: center; row-gap: min(.57rem, 2.6vw); column-gap: min(.65rem, 3vw); }
   html:root main:not(#elsol-specificity) { padding-block-start: .55rem; }
+  .sr-only { position: absolute !important; inline-size: 1px; block-size: 1px; margin: -1px; padding: 0; overflow: hidden;
+    clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+  main h2[data-sr-focus]:focus { outline: none; }
+  main h2[data-sr-focus]:focus-visible { outline: 2px solid #A8761A; outline-offset: 4px; }
   /* ELSOL 2026-12-13 mobile menu: never a fixed height — the menu grows with its content (any language, Aa 100–400 %,
      phones, foldables, tablets); buttons keep their curved shape and wrap naturally; nothing is clipped or drawn over
      the header line. iOS Safari: no automatic text inflation in landscape (Aa settings stay the only text scale). */
@@ -1828,6 +1832,8 @@
 </aside>
 <nav aria-label="Collector Edition"><div class="shell actions" id="nav"></div></nav>
 <main class="shell" id="main" tabindex="-1"></main>
+<!-- ELSOL 2026-12-13 VoiceOver: one persistent polite live region (outside the re-rendered main) -->
+<div id="collector-sr-live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 <!-- ELSOL 2026-12-11: no install button on the web (subscriptions and app install happen in the iOS/Android apps); manifest, icons and service worker stay. -->
 <script data-collector-pwa>
 (() => {
@@ -6130,7 +6136,16 @@ function render(focus = false) {
   if (active === 'profile' || active === 'preview') setQR();
   if (active === 'mypage' || active === 'publicpage') afterPublicRender();
   if (viewer.open && previewItem) drawViewer(previewItem);
-  if (focus) main.focus();
+  if (focus) {
+    const name = plainText(Object.hasOwn(pages, active) ? label(active) : '');
+    document.title = (name ? name + ' · ' : '') + 'Collector Edition | DUNGZAK LAB';
+    const heading = main.querySelector('h2');
+    if (heading) {
+      heading.setAttribute('tabindex', '-1');
+      heading.setAttribute('data-sr-focus', '');
+      try { heading.focus({preventScroll: true}); } catch { heading.focus(); }
+    } else main.focus();
+  }
 }
 
 // ELSOL 2026-12-13: the collector's own web link as an independent button directly below the main menu.
@@ -7531,7 +7546,26 @@ function stepViewer(direction, focusAction) {
   (control || byId('viewer-title')).focus({preventScroll: true});
 }
 
+// ELSOL 2026-12-13 VoiceOver (Artist Edition screen-reader core 원칙 이식): announcements go through one persistent
+// live region so they are spoken even when the screen re-renders; page changes move focus to the new heading.
+let srTimer = 0;
+viewer?.addEventListener('close', () => {
+  setTimeout(() => {
+    if (document.activeElement && document.activeElement !== document.body && document.activeElement.isConnected) return;
+    const target = main.querySelector('h2') || main;
+    if (target !== main) target.setAttribute('tabindex', '-1');
+    try { target.focus({preventScroll: true}); } catch { target.focus(); }
+  }, 30);
+});
+function srAnnounce(text) {
+  const live = byId('collector-sr-live');
+  if (!live || !text) return;
+  clearTimeout(srTimer);
+  live.textContent = '';
+  srTimer = setTimeout(() => { live.textContent = String(text); }, 60);
+}
 function report(text) {
+  srAnnounce(text);
   let status = byId('status');
   if (!status) {
     status = document.createElement('p');
@@ -8239,6 +8273,12 @@ document.addEventListener('input', event => {
     feedTimer = setTimeout(loadFeed, 220);
   }
   updateResults();
+  // ELSOL 2026-12-13 VoiceOver: speak the result count once typing pauses (never the whole card list).
+  clearTimeout(window.collectorSrCountTimer);
+  window.collectorSrCountTimer = setTimeout(() => {
+    const count = byId('results')?.querySelectorAll('.art-card').length || 0;
+    srAnnounce(t('검색 결과 ' + count + '건', count + (count === 1 ? ' result' : ' results')));
+  }, 700);
 });
 document.addEventListener('dragover', event => {
   if (event.target.closest('[data-artwork-drop]') && Array.from(event.dataTransfer?.types || []).includes('Files')) {

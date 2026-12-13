@@ -1288,6 +1288,24 @@
     html #viewer .fsv-side:not(#elsol-specificity) { padding-top: 12px; }
     /* the artwork row is exactly as tall as the artwork (no black bands above/below); the caption takes the rest */
     html #viewer .fsv:not(#elsol-specificity) { grid-template-rows: auto 1fr; align-content: start; }
+    /* ELSOL 2026-12-13 reconstruction (Artist phone lightbox): the close button sits in the safe area band and the artwork
+       always starts 4px below it, so the X never overlaps the work (portrait, landscape, notch). Heights use the small
+       viewport (svh) so Safari's address bar showing/hiding does not resize the artwork. */
+    html #viewer { --fsv-close-top: max(6px, env(safe-area-inset-top)); --fsv-close-size: 44px; }
+    html #viewer .viewer-close:not(#elsol-specificity) { top: var(--fsv-close-top); right: max(8px, env(safe-area-inset-right)); }
+    html #viewer .fsv-stage:not(#elsol-specificity) {
+      padding: calc(var(--fsv-close-top) + var(--fsv-close-size) + 4px) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+    html #viewer .image-viewport:not(#elsol-specificity) {
+      block-size: calc(100svh - var(--fsv-close-top) - var(--fsv-close-size) - 4px - 72px); }
+    /* compact caption: no wide empty bands between the lines */
+    html #viewer .fsv-side:not(#elsol-specificity) { padding: 10px 18px max(20px, env(safe-area-inset-bottom)); }
+    #viewer .fsv-tools:not(#elsol-specificity) { margin-block-end: 14px; gap: 8px; }
+    #viewer #viewer-title:not(#elsol-specificity) { margin-block-end: 12px; }
+    #viewer .fsv-meta:not(#elsol-specificity) { gap: 6px; }
+    #viewer .viewer-artist-link:not(#elsol-specificity) { margin-block-start: 8px; }
+    #viewer .viewer-artist-link a:not(#elsol-specificity) { padding-block: 8px; }
+    #viewer .viewer-count:not(#elsol-specificity) { margin-block-start: 10px; }
+    #viewer .viewer-secondary:not(#elsol-specificity) { margin-block-start: 18px; padding-block-start: 12px; }
   }
   /* portrait / compact: artwork first, caption below, page-like scroll inside the viewer */
   @media (max-width: 880px), (orientation: portrait) and (max-width: 1100px) {
@@ -1297,7 +1315,7 @@
     #viewer .image-viewport { block-size: min(72dvh, calc(100dvh - 150px)); }
     /* ELSOL 2026-12-13: image box = Artist Edition phone viewer (style.css ≤880px / ≤480px .lightbox-stage):
        8px sides (6px ≤480px), ~46px top for the close button, arrows overlay the artwork edge, image 70–72dvh, Zero-Crop. */
-    #viewer .fsv-stage:not(#elsol-specificity) { padding: max(48px, calc(env(safe-area-inset-top) + 48px)) max(8px, env(safe-area-inset-right)) 4px max(8px, env(safe-area-inset-left)); }
+    #viewer .fsv-stage:not(#elsol-specificity) { padding: calc(max(14px, env(safe-area-inset-top)) + 48px) max(8px, env(safe-area-inset-right)) 4px max(8px, env(safe-area-inset-left)); }
     #viewer .image-viewport:not(#elsol-specificity) { block-size: min(70dvh, calc(100dvh - 120px)); }
     #viewer .fsv-nav:not(#elsol-specificity) { inline-size: 44px; min-inline-size: 44px; block-size: 64px; min-height: 64px; font-size: 36px; }
     #viewer .fsv-previous:not(#elsol-specificity) { left: max(3px, env(safe-area-inset-left)); }
@@ -5888,8 +5906,10 @@ const bilingual = (pair = {}) => {
   const second = first === 'kr' ? 'en' : 'kr';
   const languages = mode === 'KREN' && pair.kr?.trim() && pair.en?.trim()
     ? ['kr', 'en'] : [pair[first]?.trim() ? first : second];
-  return languages.filter(language => pair[language]?.trim()).map(language =>
-    '<span class="localized" lang="' + (language === 'kr' ? 'ko' : 'en') + '">' + h(pair[language]) + '</span>').join('');
+  // display only: drop stray separators left at either end of a value (e.g. "김영우/"); stored data is unchanged
+  const clean = value => String(value ?? '').trim().replace(/^[\s/|·,;:\-–—]+|[\s/|·,;:\-–—]+$/g, '');
+  return languages.filter(language => clean(pair[language])).map(language =>
+    '<span class="localized" lang="' + (language === 'kr' ? 'ko' : 'en') + '">' + h(clean(pair[language])) + '</span>').join('');
 };
 const imageMarkup = (url, css = '') => /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(url ?? '')
   ? '<img class="' + css + '" src="' + h(url) + '" alt="">' : '';
@@ -8408,7 +8428,8 @@ function syncViewerJump() {
     // No empty bands: the box is never taller than the artwork at 100% (original ratio, no crop).
     const art = viewport.querySelector('img');
     const loaded = art?.naturalWidth && art.naturalHeight;
-    if (loaded) limit = Math.min(limit, Math.max(140, viewport.clientWidth * art.naturalHeight / art.naturalWidth));
+    // exact artwork height at full width (panoramas too: no bands); a very thin work keeps a 64px touch target
+    if (loaded) limit = Math.min(limit, Math.max(64, viewport.clientWidth * art.naturalHeight / art.naturalWidth));
     // while the next image is still loading keep the previous box height (no full-screen black box, no jump)
     else if (lastViewerBox) limit = Math.min(limit, lastViewerBox);
     if (Number.isFinite(limit) && limit < viewport.clientHeight) viewport.style.maxBlockSize = Math.ceil(limit) + 'px';
@@ -8420,7 +8441,15 @@ function syncViewerJump() {
   jump.setAttribute('aria-label', atCaption ? t('작품 이미지로 이동', 'Back to artwork') : t('캡션으로 이동', 'Go to caption'));
 }
 viewer.addEventListener('scroll', syncViewerJump, {passive: true});
-window.addEventListener('resize', () => { if (viewer.open) syncViewerJump(); });
+// Safari's address bar showing/hiding changes only the height a little: keep the artwork box as it is (rotation and
+// real size changes still recalculate).
+let viewerResizeBase = {w: window.innerWidth, h: window.innerHeight};
+window.addEventListener('resize', () => {
+  const w = window.innerWidth, hgt = window.innerHeight;
+  const barOnly = w === viewerResizeBase.w && Math.abs(hgt - viewerResizeBase.h) < 140;
+  viewerResizeBase = {w, h: hgt};
+  if (viewer.open && !barOnly) syncViewerJump();
+});
 function jumpViewer(jump) {
   const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   if (jump.dataset.viewerJump === 'up') viewer.scrollTo?.({top: 0, behavior: reduce ? 'auto' : 'smooth'});

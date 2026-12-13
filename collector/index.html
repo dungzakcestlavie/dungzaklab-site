@@ -1286,6 +1286,8 @@
     html #viewer .image-viewport:not(#elsol-specificity) {
       block-size: calc(100dvh - max(46px, calc(env(safe-area-inset-top) + 46px)) - 76px); }
     html #viewer .fsv-side:not(#elsol-specificity) { padding-top: 12px; }
+    /* the artwork row is exactly as tall as the artwork (no black bands above/below); the caption takes the rest */
+    html #viewer .fsv:not(#elsol-specificity) { grid-template-rows: auto 1fr; align-content: start; }
   }
   /* portrait / compact: artwork first, caption below, page-like scroll inside the viewer */
   @media (max-width: 880px), (orientation: portrait) and (max-width: 1100px) {
@@ -7602,7 +7604,9 @@ function drawViewer(item) {
   const index = currentViewerIndex(entries);
   const aa = window.collectorAa;
   const remote = item.referenceKey ? item.referenceArtwork : item.edition && item;
-  const image = remote ? remoteImage(remote.zoom || remote.image, 'detail-image') :
+  // ELSOL 2026-12-13 iOS: show the already-loaded card image at once and swap in the full image when it has loaded
+  // (no black stage while a large file downloads on a phone).
+  const image = remote ? remoteImage(remote.image || remote.zoom, 'detail-image') :
     item.referenceKey ? '' : imageMarkup(item.zoom || item.image, 'detail-image');
   const referenceStatus = item.referenceKey && !image ? '<p role="status">' +
     (item.referenceStatus === 'ready'
@@ -7659,7 +7663,13 @@ function drawViewer(item) {
   syncViewerZoom();
   syncViewerJump();
   const art = viewer.querySelector('.image-viewport img');
-  if (art && !art.complete) art.addEventListener('load', () => { if (viewer.contains(art) && viewer.scrollTop < 2) syncViewerJump(); }, {once: true});
+  if (art) art.addEventListener('load', () => { if (viewer.contains(art)) syncViewerJump(); });
+  if (art && remote?.zoom && remote.image && remote.zoom !== remote.image) {
+    const full = new Image();
+    full.referrerPolicy = 'no-referrer';
+    full.onload = () => { if (viewer.contains(art) && art.getAttribute('src') !== remote.zoom) art.src = remote.zoom; };
+    full.src = remote.zoom;
+  }
 }
 function syncViewerZoom() {
   const value = viewer.querySelector('[data-viewer-zoom-value]');
@@ -8379,6 +8389,7 @@ const endArtworkDrag = event => {
 };
 viewer.addEventListener('pointerup', endArtworkDrag);
 viewer.addEventListener('pointercancel', endArtworkDrag);
+let lastViewerBox = 0;
 function syncViewerJump() {
   const jump = viewer.querySelector('.viewer-jump');
   const caption = viewer.querySelector('#viewer-title');
@@ -8389,15 +8400,19 @@ function syncViewerJump() {
   // Keep the whole artwork above the caption arrow at the top of the box (golden ratio cap stays in CSS).
   const viewport = viewer.querySelector('.image-viewport');
   const bar = jump.closest('.viewer-jump-bar');
-  if (viewport && viewer.scrollTop < 2) {
+  if (viewport) {
     viewport.style.maxBlockSize = '';
     const room = viewer.clientHeight - (viewport.getBoundingClientRect().top - box.top + viewer.scrollTop) -
       (bar.hidden ? 0 : bar.offsetHeight) - 8;
     let limit = room > 0 && room < viewport.clientHeight ? Math.max(room, 140) : Infinity;
     // No empty bands: the box is never taller than the artwork at 100% (original ratio, no crop).
     const art = viewport.querySelector('img');
-    if (art?.naturalWidth && art.naturalHeight) limit = Math.min(limit, Math.max(140, viewport.clientWidth * art.naturalHeight / art.naturalWidth));
+    const loaded = art?.naturalWidth && art.naturalHeight;
+    if (loaded) limit = Math.min(limit, Math.max(140, viewport.clientWidth * art.naturalHeight / art.naturalWidth));
+    // while the next image is still loading keep the previous box height (no full-screen black box, no jump)
+    else if (lastViewerBox) limit = Math.min(limit, lastViewerBox);
     if (Number.isFinite(limit) && limit < viewport.clientHeight) viewport.style.maxBlockSize = Math.ceil(limit) + 'px';
+    if (loaded) lastViewerBox = viewport.getBoundingClientRect().height;
   }
   const fits = viewer.scrollHeight <= viewer.clientHeight + 4;
   jump.closest('.viewer-jump-bar').hidden = fits;

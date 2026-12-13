@@ -1519,6 +1519,44 @@
   html:root nav:not(#elsol-specificity) { margin-block: .5rem .12rem; }
   html:root #nav:not(#elsol-specificity) { justify-content: center; row-gap: min(.57rem, 2.6vw); column-gap: min(.65rem, 3vw); }
   html:root main:not(#elsol-specificity) { padding-block-start: .55rem; }
+  /* ELSOL 2026-12-13 · Collector public feed grid = Artist Edition work grid (app/css/style.css .grid/.card/.thumb-wrap):
+     4 columns (laptop/desktop, iPad landscape ≥1100px) · 3 columns (768–1099px, iPad portrait — Artist ap-tablet-ui rule)
+     · 2 columns (phones <768px), gap 14px (10px on phones), image box 5:4 object-fit contain, compact card text.
+     Larger text (Aa ≥150 %) never truncates and drops columns like Artist display settings (1 column on narrow screens). */
+  #results .feed-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+  @media (max-width: 1099.98px) { #results .feed-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 767.98px) { #results .feed-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
+  #results .feed-grid > .art-card { display: flex; flex-direction: column; min-width: 0; margin: 0; padding: 0; overflow: hidden; }
+  #results .feed-grid > .art-card > * + * { margin-top: 0; }
+  #results .feed-grid > .art-card > :is(.art-open, img) { display: block; inline-size: 100%; aspect-ratio: 5 / 4;
+    border-radius: 0; background: var(--page); overflow: hidden; }
+  #results .feed-grid > .art-card > .art-open > img { inline-size: 100%; block-size: 100%; max-height: none; object-fit: contain; }
+  #results .feed-grid > .art-card > img { block-size: auto; max-height: none; object-fit: contain; }
+  #results .feed-grid > .art-card > :is(h3, p, .actions) { margin: 0; padding-inline: 12px; }
+  #results .feed-grid > .art-card > h3 { padding-block-start: 10px; font-size: 1em; line-height: 1.35;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+  #results .feed-grid > .art-card > h3 .localized { display: inline; }
+  #results .feed-grid > .art-card > h3 .localized + .localized::before { content: " · "; }
+  #results .feed-grid > .art-card > p { padding-block-start: 3px; font-size: .9em; line-height: 1.35;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #results .feed-grid > .art-card > p .localized { display: inline; }
+  #results .feed-grid > .art-card > p .localized + .localized::before { content: " · "; }
+  #results .feed-grid > .art-card > .actions { padding-block: 8px 12px; margin-top: auto; }
+  #results .feed-grid > .art-card > .actions > :is(button, .button) { inline-size: 100%; min-height: 44px; padding-inline: .5em; font-size: .9em; }
+  #results .feed-grid > .art-card > .actions:empty { display: none; }
+  #results .feed-grid > .art-card > :last-child:not(.actions) { padding-block-end: 12px; }
+  #results .panel:has(> .feed-grid) { padding: 14px; }
+  @media (max-width: 767.98px) { #results .feed-grid > .art-card > :is(h3, p, .actions) { padding-inline: 10px; }
+    /* phones: the feed panel sits inside the COSMOS panel — no second frame, so thumbnails get the width */
+    #results .panel:has(> .feed-grid) { padding: 0; border: 0; background: transparent; }
+    main .panel:has(#results .feed-grid) { padding-inline: 10px; } }
+  html:is([data-text-scale="150"], [data-text-scale="200"], [data-text-scale="300"], [data-text-scale="400"]) #results .feed-grid > .art-card > :is(h3, p) {
+    display: block; -webkit-line-clamp: unset; white-space: normal; overflow: visible; }
+  @media (max-width: 767.98px) { html:is([data-text-scale="200"], [data-text-scale="300"], [data-text-scale="400"]) #results .feed-grid { grid-template-columns: minmax(0, 1fr); } }
+  @media (min-width: 768px) { html:is([data-text-scale="200"], [data-text-scale="300"]) #results .feed-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    html[data-text-scale="400"] #results .feed-grid { grid-template-columns: minmax(0, 1fr); } }
+  @media (min-width: 1100px) { html[data-text-scale="200"] #results .feed-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    html[data-text-scale="400"] #results .feed-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .sr-only { position: absolute !important; inline-size: 1px; block-size: 1px; margin: -1px; padding: 0; overflow: hidden;
     clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
   main h2[data-sr-focus]:focus { outline: none; }
@@ -1708,6 +1746,7 @@
   }
 
   function apply() {
+    root.dataset.textScale = String(values.text); // ELSOL 2026-12-13: read-only mirror for responsive grids
     for (const type of ['ui', 'card', 'caption', 'bio']) {
       root.style.setProperty('--' + type + '-scale', String(values.text / 100));
     }
@@ -7397,12 +7436,12 @@ function updateResults() {
   if (active === 'cosmos') {
     const localPreview = localMode && !serverWorkspace && feedType === 'works' && !feedScope;
     const publicSection = feedAvailable() ? '<section class="panel"><h3>' +
-      t('Collector 공개 피드', 'Collector public feed') + '</h3><div class="card-grid">' +
+      t('Collector 공개 피드', 'Collector public feed') + '</h3><div class="card-grid feed-grid">' +
       (publicCards || empty()) + '</div></section>' : '';
     const localSection = localPreview ? '<section class="panel"><h3>' +
       t('이 브라우저의 공개 미리보기', 'Local publication preview') + '</h3><p>' +
       t('이 기록은 이 브라우저에서만 보입니다.', 'These records are visible only in this browser.') +
-      '</p><div class="card-grid">' + (localCards || empty()) + '</div></section>' : '';
+      '</p><div class="card-grid feed-grid">' + (localCards || empty()) + '</div></section>' : '';
     result.innerHTML = publicSection + localSection;
   } else {
     result.innerHTML = localCards || empty();

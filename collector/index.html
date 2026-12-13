@@ -435,7 +435,7 @@
     background-image: linear-gradient(125deg, #DECF9E, #E9D8A7 48%, #F9EBCD);
   }
 
-  :root:not([data-contrast="true"]) :is(button, .button, .aa-settings summary):not(#collector-home-reset) {
+  :root:not([data-contrast="true"]) :is(button, .button, .aa-settings summary):not(#collector-home-reset, #dzCaptionReader *) {
     color: #4E381A;
   }
 
@@ -1491,6 +1491,12 @@
   .pub-card { border: 1px solid rgba(240, 201, 110, .35); border-radius: 12px; padding: 12px; }
   .pub-card .pub-thumb { width: 100%; height: auto; border-radius: 8px; display: block; margin-bottom: 8px; }
   .pub-card h3 { color: #F5D77E; font-size: 1.0625rem; margin: 0 0 4px; }
+  /* ELSOL 2026-12-13: the collector public page is a dark (manage-page) surface — its artwork cards were light with
+     pale gold/white text (low contrast). Dark card surface and dark image box, like Artist Edition's black-and-gold viewer. */
+  html:not([data-contrast="true"]) .pub-view .pub-card:not(#elsol-specificity) { background: rgba(255, 255, 255, .045); border-color: rgba(240, 201, 110, .35); box-shadow: none; }
+  html:not([data-contrast="true"]) .pub-view .feed-grid > .pub-card > img:not(#elsol-specificity) { background: #070A14; }
+  .pub-view .pub-card p:not(#elsol-specificity) { color: #E8ECF2; }
+  .pub-view .pub-card p.form-hint:not(#elsol-specificity) { color: #C9D1DC; }
   /* ELSOL 2026-12-12: collector name (warm gold, golden-ratio spacing) between subtitle and KR/EN/KREN */
   .collector-name { text-align: center; margin-block: calc(.618rem * -.2) .618rem; }
   .collector-name-heading { margin: 0; font-size: inherit; font-weight: inherit; }
@@ -1601,6 +1607,10 @@
 </style>
 
 <meta name="collector-pwa" content="https://dungzaklab.art/collector/">
+<!-- ELSOL 2026-12-13: Artist Edition · ARCHIVE PRO · COSMOS shared Gold Caption Reader, loaded unchanged
+     (/archivepro/caption-reader.js build 20261117-cr7-p0 — "세 서비스 공통 모듈(같은 파일을 그대로 복사해 사용)") -->
+<link rel="stylesheet" href="/archivepro/caption-reader.css">
+<script defer src="/archivepro/caption-reader.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">본문으로 이동 · Skip to content</a>
@@ -6689,7 +6699,7 @@ function publicPageScreen() {
     '<p>' + bilingual(w.artist) + '</p><p class="form-hint">' + [bilingual(w.material), h(w.size || ''), h(w.year || '')].filter(Boolean).join(' · ') + '</p></article>').join('');
   return '<section class="manage-page pub-view"><h2>' + (bilingual(p.name) || label('publicpage')) + '</h2>' +
     (bilingual(p.bio) ? '<p class="reader-bio">' + bilingual(p.bio) + '</p>' : '') +
-    '<div class="pub-grid">' + (works || empty()) + '</div>' + qrBlock(publicView.slug) + '</section>';
+    '<div class="pub-grid feed-grid">' + (works || empty()) + '</div>' + qrBlock(publicView.slug) + '</section>';
 }
 function afterPublicRender() {
   const slug = active === 'mypage' ? myPage?.slug : publicView?.slug;
@@ -6978,7 +6988,7 @@ function preview() {
   if (requestedPublic && serverPublic) {
     return '<section class="panel"><h2>' + (bilingual(serverPublic.title) || (requestedPublic[1] === 'p' ? label('profile') : bilingual(serverPublic.name)) ||
       t('공개 작품', 'Public work')) + '</h2><p class="reader-bio">' +
-      bilingual(serverPublic.bio || serverPublic.description) + '</p><div id="qr"></div><div class="card-grid">' +
+      bilingual(serverPublic.bio || serverPublic.description) + '</p><div id="qr"></div><div class="card-grid feed-grid">' +
       serverPublicWorks.map(remoteCard).join('') + '</div></section>';
   }
   if (!requestedPreview || !localMode || state.profile?.id !== requestedPreview || !state.profile.public) {
@@ -6989,7 +6999,7 @@ function preview() {
   const p = state.profile;
   const cards = state.works.filter(isPublished).map(item => card(item, false)).join('');
   return '<section class="panel"><h2>' + (bilingual(p.title) || label('profile')) +
-    '</h2>' + profileIdentity(p) + '<div id="qr"></div><div class="card-grid">' +
+    '</h2>' + profileIdentity(p) + '<div id="qr"></div><div class="card-grid feed-grid">' +
     (cards || empty()) + '</div></section>';
 }
 
@@ -7224,7 +7234,10 @@ document.addEventListener('change', event => {
     for (const part of event.target.form?.querySelectorAll('[data-owned-only]') || []) part.hidden = !owned;
   }
 }, true);
-viewer.addEventListener('cancel', event => { if (!confirmDiscard(viewer)) event.preventDefault(); });
+viewer.addEventListener('cancel', event => {
+  if (window.DZ_CAPTION_READER?.isOpen?.()) { event.preventDefault(); return; } // ELSOL 2026-12-13: reader closes itself
+  if (!confirmDiscard(viewer)) event.preventDefault();
+});
 window.addEventListener?.('beforeunload', event => {
   if (dirtyForm(document)) { event.preventDefault(); event.returnValue = ''; }
 });
@@ -7353,9 +7366,9 @@ function add() {
     t('PDF 도록에 이미지를 넣을 권한을 확인했습니다.', 'I have permission to include the image in a PDF catalogue.') +
     '</label>') +
     '<div class="artwork-save-row">' +
-    (!serverWorkspace ? button('save-artwork-draft', t('임시 저장', 'Save draft')) : '') +
+    button('save-artwork-draft', t('임시 저장', 'Save draft')) +
     '<button class="artwork-submit" type="submit">' + t('작품 저장', 'Save artwork') + '</button></div>' +
-    (!serverWorkspace ? actions(button('restore-artwork-draft', t('임시 저장 불러오기', 'Restore draft'))) : '') +
+    actions(button('restore-artwork-draft', t('임시 저장 불러오기', 'Restore draft'))) +
     '</form>' + (editId ? actions(button('trash-work', t('휴지통으로 이동', 'Move to trash'), editId)) : '') + '</section>';
 }
 
@@ -7460,6 +7473,56 @@ function updateResults() {
   if (feedState === 'loading') controls.innerHTML = '<p role="status">' + t('불러오는 중', 'Loading') + '</p>';
   else if (feedState === 'error') controls.innerHTML = button('feed-retry', t('피드 다시 불러오기', 'Retry feed'));
   else controls.innerHTML = feedCursor ? button('feed-next', t('더 보기', 'Load more')) : '';
+}
+// ELSOL 2026-12-13 · 캡션 크게 보기 = Artist Edition Gold Caption Reader (DZ_CAPTION_READER.open — same API the
+// Artist/COSMOS adapters use: provider{count,get,raw}, index, lang, trigger, fallbackFocus, onReturn). Closing returns to
+// the last caption read: the viewer moves to that artwork, like Artist's "닫기 = 마지막으로 읽은 작품의 상세 이미지로 복귀".
+function openArtistCaptionReader(trigger) {
+  const reader = window.DZ_CAPTION_READER;
+  if (!reader || typeof reader.open !== 'function' || !viewer.open) return false;
+  const entries = visibleViewerEntries();
+  let index = currentViewerIndex(entries);
+  const list = index >= 0 ? entries : (viewerEntry ? [viewerEntry] : []);
+  if (index < 0) index = 0;
+  const pair = value => value && typeof value === 'object' ? value : {kr: value || '', en: value || ''};
+  const norm = entry => {
+    const item = workForViewer(entry);
+    if (!item) return null;
+    const title = pair(item.title), artist = pair(item.artist), material = pair(item.material), description = pair(item.description);
+    return {code: item.code || '', titleKr: title.kr, titleEn: title.en, artistKr: artist.kr, artistEn: artist.en,
+      materialKr: material.kr, materialEn: material.en, sizeKr: item.size || '', sizeEn: item.size || '', year: item.year || '',
+      noteKr: description.kr, noteEn: description.en};
+  };
+  const cache = new Map();
+  const provider = {
+    count: () => list.length,
+    raw: i => list[i],
+    get: i => { if (!cache.has(i)) { try { cache.set(i, list[i] ? norm(list[i]) : null); } catch { cache.set(i, null); } } return cache.get(i); }
+  };
+  const opened = reader.open({
+    provider, index, trigger, lang: mode === 'EN' ? 'en' : mode === 'KREN' ? 'both' : 'kr',
+    fallbackFocus: () => viewer.querySelector('[data-viewer-caption]') || viewer.querySelector('#viewer-title'),
+    onReturn: i => {
+      viewer.querySelector('.fsv')?.removeAttribute('inert');
+      const entry = list[i];
+      if (!entry || !viewer.open || (entry.action === viewerEntry?.action && entry.id === viewerEntry?.id)) return;
+      showViewer(entry, viewerReturn?.trigger);
+    }
+  });
+  if (!opened) return false;
+  // Collector's viewer is a modal <dialog>: content outside it is inert, so the reader lives inside the dialog while open.
+  const root = document.getElementById('dzCaptionReader');
+  if (root && root.parentNode !== viewer) viewer.appendChild(root);
+  if (root) {
+    // the reader locked every top-level element (including this dialog); inside the dialog only the artwork layer behind
+    // the reader is locked, and the reader's own unlock restores the dialog's saved state when it closes.
+    viewer.removeAttribute('inert');
+    viewer.removeAttribute('aria-hidden');
+    viewer.querySelector('.fsv')?.setAttribute('inert', '');
+    const title = root.querySelector('#dzcrTitle, [tabindex="-1"]');
+    try { title?.focus({preventScroll: true}); } catch { title?.focus(); }
+  }
+  return true;
 }
 function visibleViewerEntries() {
   return Array.from(main.querySelectorAll('[data-action="view"], [data-action="view-remote"]'))
@@ -8090,6 +8153,8 @@ function restoreViewerPosition(entry, saved) {
 }
 window.addEventListener?.('popstate', () => {
   if (!viewerHistory) return;
+  if (viewer.open && history.state?.collectorViewer) return; // ELSOL 2026-12-13: back from the caption reader
+
   viewerHistory = false;
   if (viewer.open) { viewerClosedByHistory = true; viewer.close(); }
 });
@@ -8160,6 +8225,7 @@ viewer.addEventListener('click', event => {
   const jump = event.target.closest('[data-viewer-jump]');
   if (jump?.dataset?.viewerJump) return jumpViewer(jump);
   const captionToggle = event.target.closest('[data-viewer-caption]');
+  if (captionToggle && captionToggle.dataset && 'viewerCaption' in captionToggle.dataset && openArtistCaptionReader(captionToggle)) return;
   if (captionToggle && captionToggle.dataset && 'viewerCaption' in captionToggle.dataset) {
     const large = viewer.dataset.captionLarge !== 'true';
     viewer.dataset.captionLarge = String(large);
@@ -8371,13 +8437,32 @@ function replaceFiles(control, files) {
   control.files = transfer.files;
 }
 
-function artworkDraftKey() {
-  return 'artwork-draft:' + (editId || 'new');
+// ELSOL 2026-12-13: drafts stay on this device (Artist Edition portfolio.js device-local draft pattern) in every
+// mode. Signed-in drafts are keyed to the account so another account on the same device never sees them; the
+// account workspace itself (server or Firebase) is never written by a draft.
+function artworkDraftOwner() {
+  return authState === 'authenticated' ? (window.archiveProAuthUi?.uid?.() || '') : '';
+}
+function artworkDraftKey(owner = artworkDraftOwner()) {
+  return 'artwork-draft:' + (owner ? owner + ':' : '') + (editId || 'new');
+}
+let draftDatabase;
+function openDraftDatabase() {
+  if (!serverWorkspace) return Promise.resolve(database);
+  return draftDatabase ||= new Promise((resolve, reject) => {
+    const request = indexedDB.open('collector-edition-drafts', 1);
+    request.onupgradeneeded = () => request.result.createObjectStore('workspace');
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+    request.onblocked = () => reject(new Error('Storage blocked'));
+  }).catch(error => { draftDatabase = undefined; throw error; });
 }
 
-function artworkDraftTransaction(key, operation, value) {
+async function artworkDraftTransaction(key, operation, value) {
+  const db = await openDraftDatabase();
+  if (!db) throw new Error(t('임시 저장을 처리할 수 없습니다.', 'Draft storage is unavailable.'));
   return new Promise((resolve, reject) => {
-    const tx = database.transaction('workspace', operation === 'get' ? 'readonly' : 'readwrite');
+    const tx = db.transaction('workspace', operation === 'get' ? 'readonly' : 'readwrite');
     const store = tx.objectStore('workspace');
     const request = operation === 'put' ? store.put(value, key) : store.get(key);
     let result;
@@ -8392,7 +8477,7 @@ function artworkDraftTransaction(key, operation, value) {
 
 async function useArtworkDraft(action) {
   const form = byId('art-form');
-  if (serverWorkspace || !database || !form) return;
+  if (!form || (!serverWorkspace && !database)) return;
   const key = artworkDraftKey();
   const images = byId('artwork-images');
   const documents = form.elements.namedItem('documents');
@@ -8405,10 +8490,11 @@ async function useArtworkDraft(action) {
         stamp, fields, images: Array.from(images.files), documents: Array.from(documents.files)
       });
       form.dataset.draftStamp = stamp;
-      report(t('이 브라우저에 임시 저장했습니다.', 'Draft saved in this browser.'));
+      report(t('이 기기에 임시 저장했습니다.', 'Draft saved on this device.'));
       return;
     }
-    const draft = await artworkDraftTransaction(key, 'get');
+    const draft = await artworkDraftTransaction(key, 'get') ||
+      (!serverWorkspace && artworkDraftOwner() ? await artworkDraftTransaction(artworkDraftKey(''), 'get') : undefined);
     if (!draft) return report(t('저장한 임시 작업이 없습니다.', 'No saved draft is available.'));
     validateArtworkFiles(draft.images);
     replaceFiles(images, draft.images);
@@ -8422,7 +8508,7 @@ async function useArtworkDraft(action) {
       else if (values.has(control.name)) control.value = values.get(control.name);
     }
     form.dataset.draftStamp = draft.stamp;
-    report(t('이 브라우저의 임시 작업을 불러왔습니다.', 'Draft restored from this browser.'));
+    report(t('이 기기의 임시 작업을 불러왔습니다.', 'Draft restored from this device.'));
   } finally { busy = false; }
 }
 
@@ -8612,7 +8698,7 @@ document.addEventListener('submit', async event => {
   busy = true;
   const form = event.target;
   const data = new FormData(form);
-  const draft = form.id === 'art-form' && !serverWorkspace && form.dataset.draftStamp;
+  const draft = form.id === 'art-form' && form.dataset.draftStamp;
   const draftKey = draft && artworkDraftKey();
   for (const field of form.elements) field.disabled = true;
   form.setAttribute('aria-busy', 'true');

@@ -435,7 +435,7 @@
     background-image: linear-gradient(125deg, #DECF9E, #E9D8A7 48%, #F9EBCD);
   }
 
-  :root:not([data-contrast="true"]) :is(button, .button, .aa-settings summary):not(#collector-home-reset) {
+  :root:not([data-contrast="true"]) :is(button, .button, .aa-settings summary):not(#collector-home-reset, #dzCaptionReader *) {
     color: #4E381A;
   }
 
@@ -1607,6 +1607,10 @@
 </style>
 
 <meta name="collector-pwa" content="https://dungzaklab.art/collector/">
+<!-- ELSOL 2026-12-13: Artist Edition · ARCHIVE PRO · COSMOS shared Gold Caption Reader, loaded unchanged
+     (/archivepro/caption-reader.js build 20261117-cr7-p0 — "세 서비스 공통 모듈(같은 파일을 그대로 복사해 사용)") -->
+<link rel="stylesheet" href="/archivepro/caption-reader.css">
+<script defer src="/archivepro/caption-reader.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">본문으로 이동 · Skip to content</a>
@@ -7230,7 +7234,10 @@ document.addEventListener('change', event => {
     for (const part of event.target.form?.querySelectorAll('[data-owned-only]') || []) part.hidden = !owned;
   }
 }, true);
-viewer.addEventListener('cancel', event => { if (!confirmDiscard(viewer)) event.preventDefault(); });
+viewer.addEventListener('cancel', event => {
+  if (window.DZ_CAPTION_READER?.isOpen?.()) { event.preventDefault(); return; } // ELSOL 2026-12-13: reader closes itself
+  if (!confirmDiscard(viewer)) event.preventDefault();
+});
 window.addEventListener?.('beforeunload', event => {
   if (dirtyForm(document)) { event.preventDefault(); event.returnValue = ''; }
 });
@@ -7466,6 +7473,56 @@ function updateResults() {
   if (feedState === 'loading') controls.innerHTML = '<p role="status">' + t('불러오는 중', 'Loading') + '</p>';
   else if (feedState === 'error') controls.innerHTML = button('feed-retry', t('피드 다시 불러오기', 'Retry feed'));
   else controls.innerHTML = feedCursor ? button('feed-next', t('더 보기', 'Load more')) : '';
+}
+// ELSOL 2026-12-13 · 캡션 크게 보기 = Artist Edition Gold Caption Reader (DZ_CAPTION_READER.open — same API the
+// Artist/COSMOS adapters use: provider{count,get,raw}, index, lang, trigger, fallbackFocus, onReturn). Closing returns to
+// the last caption read: the viewer moves to that artwork, like Artist's "닫기 = 마지막으로 읽은 작품의 상세 이미지로 복귀".
+function openArtistCaptionReader(trigger) {
+  const reader = window.DZ_CAPTION_READER;
+  if (!reader || typeof reader.open !== 'function' || !viewer.open) return false;
+  const entries = visibleViewerEntries();
+  let index = currentViewerIndex(entries);
+  const list = index >= 0 ? entries : (viewerEntry ? [viewerEntry] : []);
+  if (index < 0) index = 0;
+  const pair = value => value && typeof value === 'object' ? value : {kr: value || '', en: value || ''};
+  const norm = entry => {
+    const item = workForViewer(entry);
+    if (!item) return null;
+    const title = pair(item.title), artist = pair(item.artist), material = pair(item.material), description = pair(item.description);
+    return {code: item.code || '', titleKr: title.kr, titleEn: title.en, artistKr: artist.kr, artistEn: artist.en,
+      materialKr: material.kr, materialEn: material.en, sizeKr: item.size || '', sizeEn: item.size || '', year: item.year || '',
+      noteKr: description.kr, noteEn: description.en};
+  };
+  const cache = new Map();
+  const provider = {
+    count: () => list.length,
+    raw: i => list[i],
+    get: i => { if (!cache.has(i)) { try { cache.set(i, list[i] ? norm(list[i]) : null); } catch { cache.set(i, null); } } return cache.get(i); }
+  };
+  const opened = reader.open({
+    provider, index, trigger, lang: mode === 'EN' ? 'en' : mode === 'KREN' ? 'both' : 'kr',
+    fallbackFocus: () => viewer.querySelector('[data-viewer-caption]') || viewer.querySelector('#viewer-title'),
+    onReturn: i => {
+      viewer.querySelector('.fsv')?.removeAttribute('inert');
+      const entry = list[i];
+      if (!entry || !viewer.open || (entry.action === viewerEntry?.action && entry.id === viewerEntry?.id)) return;
+      showViewer(entry, viewerReturn?.trigger);
+    }
+  });
+  if (!opened) return false;
+  // Collector's viewer is a modal <dialog>: content outside it is inert, so the reader lives inside the dialog while open.
+  const root = document.getElementById('dzCaptionReader');
+  if (root && root.parentNode !== viewer) viewer.appendChild(root);
+  if (root) {
+    // the reader locked every top-level element (including this dialog); inside the dialog only the artwork layer behind
+    // the reader is locked, and the reader's own unlock restores the dialog's saved state when it closes.
+    viewer.removeAttribute('inert');
+    viewer.removeAttribute('aria-hidden');
+    viewer.querySelector('.fsv')?.setAttribute('inert', '');
+    const title = root.querySelector('#dzcrTitle, [tabindex="-1"]');
+    try { title?.focus({preventScroll: true}); } catch { title?.focus(); }
+  }
+  return true;
 }
 function visibleViewerEntries() {
   return Array.from(main.querySelectorAll('[data-action="view"], [data-action="view-remote"]'))
@@ -8096,6 +8153,8 @@ function restoreViewerPosition(entry, saved) {
 }
 window.addEventListener?.('popstate', () => {
   if (!viewerHistory) return;
+  if (viewer.open && history.state?.collectorViewer) return; // ELSOL 2026-12-13: back from the caption reader
+
   viewerHistory = false;
   if (viewer.open) { viewerClosedByHistory = true; viewer.close(); }
 });
@@ -8166,6 +8225,7 @@ viewer.addEventListener('click', event => {
   const jump = event.target.closest('[data-viewer-jump]');
   if (jump?.dataset?.viewerJump) return jumpViewer(jump);
   const captionToggle = event.target.closest('[data-viewer-caption]');
+  if (captionToggle && captionToggle.dataset && 'viewerCaption' in captionToggle.dataset && openArtistCaptionReader(captionToggle)) return;
   if (captionToggle && captionToggle.dataset && 'viewerCaption' in captionToggle.dataset) {
     const large = viewer.dataset.captionLarge !== 'true';
     viewer.dataset.captionLarge = String(large);

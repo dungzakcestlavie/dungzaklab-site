@@ -1268,12 +1268,20 @@
   #viewer[data-caption-large="true"] #viewer-title { font-size: calc(2.2rem * max(1, var(--caption-scale, 1) / var(--ui-scale, 1))); }
   #viewer[data-caption-large="true"] .viewer-zoom { display: none; }
   #viewer .viewer-jump-bar { display: none; }
+  @media (max-width: 480px) {
+    html #viewer .fsv-stage:not(#elsol-specificity) { padding: max(46px, calc(env(safe-area-inset-top) + 46px)) max(6px, env(safe-area-inset-right)) 2px max(6px, env(safe-area-inset-left)); }
+    html #viewer .image-viewport:not(#elsol-specificity) { block-size: min(72dvh, calc(100dvh - 110px)); }
+  }
   /* portrait / compact: artwork first, caption below, page-like scroll inside the viewer */
   @media (max-width: 880px), (orientation: portrait) and (max-width: 1100px) {
     dialog#viewer { overflow-y: auto; }
     #viewer .fsv { grid-template-columns: minmax(0, 1fr); block-size: auto; min-block-size: 100%; }
     #viewer .fsv-stage { padding: max(64px, calc(env(safe-area-inset-top) + 60px)) 50px 12px; }
     #viewer .image-viewport { block-size: min(72dvh, calc(100dvh - 150px)); }
+    /* ELSOL 2026-12-13: image box = Artist Edition phone viewer (style.css ≤880px / ≤480px .lightbox-stage):
+       8px sides (6px ≤480px), ~46px top for the close button, arrows overlay the artwork edge, image 70–72dvh, Zero-Crop. */
+    #viewer .fsv-stage:not(#elsol-specificity) { padding: max(48px, calc(env(safe-area-inset-top) + 48px)) max(8px, env(safe-area-inset-right)) 4px max(8px, env(safe-area-inset-left)); }
+    #viewer .image-viewport:not(#elsol-specificity) { block-size: min(70dvh, calc(100dvh - 120px)); }
     #viewer .fsv-nav:not(#elsol-specificity) { inline-size: 44px; min-inline-size: 44px; block-size: 64px; min-height: 64px; font-size: 36px; }
     #viewer .fsv-previous:not(#elsol-specificity) { left: max(3px, env(safe-area-inset-left)); }
     #viewer .fsv-next:not(#elsol-specificity) { right: max(3px, env(safe-area-inset-right)); }
@@ -1523,40 +1531,41 @@
      4 columns (laptop/desktop, iPad landscape ≥1100px) · 3 columns (768–1099px, iPad portrait — Artist ap-tablet-ui rule)
      · 2 columns (phones <768px), gap 14px (10px on phones), image box 5:4 object-fit contain, compact card text.
      Larger text (Aa ≥150 %) never truncates and drops columns like Artist display settings (1 column on narrow screens). */
-  #results .feed-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
-  @media (max-width: 1099.98px) { #results .feed-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  @media (max-width: 767.98px) { #results .feed-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
-  #results .feed-grid > .art-card { display: flex; flex-direction: column; min-width: 0; margin: 0; padding: 0; overflow: hidden; }
-  #results .feed-grid > .art-card > * + * { margin-top: 0; }
-  #results .feed-grid > .art-card > :is(.art-open, img) { display: block; inline-size: 100%; aspect-ratio: 5 / 4;
+  main .feed-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+  @media (max-width: 1099.98px) and (orientation: portrait) { main .feed-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 899.98px) and (orientation: landscape) { main .feed-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 767.98px) { main .feed-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
+  main .feed-grid > .art-card { display: flex; flex-direction: column; min-width: 0; margin: 0; padding: 0; overflow: hidden; }
+  main .feed-grid > .art-card > * + * { margin-top: 0; }
+  main .feed-grid > .art-card > :is(.art-open, img) { display: block; inline-size: 100%; aspect-ratio: 5 / 4;
     border-radius: 0; background: var(--page); overflow: hidden; }
-  #results .feed-grid > .art-card > .art-open > img { inline-size: 100%; block-size: 100%; max-height: none; object-fit: contain; }
-  #results .feed-grid > .art-card > img { block-size: auto; max-height: none; object-fit: contain; }
-  #results .feed-grid > .art-card > :is(h3, p, .actions) { margin: 0; padding-inline: 12px; }
-  #results .feed-grid > .art-card > h3 { padding-block-start: 10px; font-size: 1em; line-height: 1.35;
+  main .feed-grid > .art-card > .art-open > img { inline-size: 100%; block-size: 100%; max-height: none; object-fit: contain; }
+  main .feed-grid > .art-card > img { block-size: auto; max-height: none; object-fit: contain; }
+  main .feed-grid > .art-card > :is(h3, p, .actions) { margin: 0; padding-inline: 12px; }
+  main .feed-grid > .art-card > h3 { padding-block-start: 10px; font-size: 1em; line-height: 1.35;
     display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
-  #results .feed-grid > .art-card > h3 .localized { display: inline; }
-  #results .feed-grid > .art-card > h3 .localized + .localized::before { content: " · "; }
-  #results .feed-grid > .art-card > p { padding-block-start: 3px; font-size: .9em; line-height: 1.35;
+  main .feed-grid > .art-card > h3 .localized { display: inline; }
+  main .feed-grid > .art-card > h3 .localized + .localized::before { content: " · "; }
+  main .feed-grid > .art-card > p { padding-block-start: 3px; font-size: .9em; line-height: 1.35;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #results .feed-grid > .art-card > p .localized { display: inline; }
-  #results .feed-grid > .art-card > p .localized + .localized::before { content: " · "; }
-  #results .feed-grid > .art-card > .actions { padding-block: 8px 12px; margin-top: auto; }
-  #results .feed-grid > .art-card > .actions > :is(button, .button) { inline-size: 100%; min-height: 44px; padding-inline: .5em; font-size: .9em; }
-  #results .feed-grid > .art-card > .actions:empty { display: none; }
-  #results .feed-grid > .art-card > :last-child:not(.actions) { padding-block-end: 12px; }
+  main .feed-grid > .art-card > p .localized { display: inline; }
+  main .feed-grid > .art-card > p .localized + .localized::before { content: " · "; }
+  main .feed-grid > .art-card > .actions { padding-block: 8px 12px; margin-top: auto; }
+  main .feed-grid > .art-card > .actions > :is(button, .button) { inline-size: 100%; min-height: 44px; padding-inline: .5em; font-size: .9em; }
+  main .feed-grid > .art-card > .actions:empty { display: none; }
+  main .feed-grid > .art-card > :last-child:not(.actions) { padding-block-end: 12px; }
   #results .panel:has(> .feed-grid) { padding: 14px; }
-  @media (max-width: 767.98px) { #results .feed-grid > .art-card > :is(h3, p, .actions) { padding-inline: 10px; }
+  @media (max-width: 767.98px) { main .feed-grid > .art-card > :is(h3, p, .actions) { padding-inline: 10px; }
     /* phones: the feed panel sits inside the COSMOS panel — no second frame, so thumbnails get the width */
     #results .panel:has(> .feed-grid) { padding: 0; border: 0; background: transparent; }
-    main .panel:has(#results .feed-grid) { padding-inline: 10px; } }
-  html:is([data-text-scale="150"], [data-text-scale="200"], [data-text-scale="300"], [data-text-scale="400"]) #results .feed-grid > .art-card > :is(h3, p) {
+    main .panel:has(.feed-grid) { padding-inline: 10px; } }
+  html:is([data-text-scale="150"], [data-text-scale="200"], [data-text-scale="300"], [data-text-scale="400"]) main .feed-grid > .art-card > :is(h3, p) {
     display: block; -webkit-line-clamp: unset; white-space: normal; overflow: visible; }
-  @media (max-width: 767.98px) { html:is([data-text-scale="200"], [data-text-scale="300"], [data-text-scale="400"]) #results .feed-grid { grid-template-columns: minmax(0, 1fr); } }
-  @media (min-width: 768px) { html:is([data-text-scale="200"], [data-text-scale="300"]) #results .feed-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    html[data-text-scale="400"] #results .feed-grid { grid-template-columns: minmax(0, 1fr); } }
-  @media (min-width: 1100px) { html[data-text-scale="200"] #results .feed-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    html[data-text-scale="400"] #results .feed-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 767.98px) { html:is([data-text-scale="200"], [data-text-scale="300"], [data-text-scale="400"]) main .feed-grid { grid-template-columns: minmax(0, 1fr); } }
+  @media (min-width: 768px) { html:is([data-text-scale="200"], [data-text-scale="300"]) main .feed-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    html[data-text-scale="400"] main .feed-grid { grid-template-columns: minmax(0, 1fr); } }
+  @media (min-width: 1100px) { html[data-text-scale="200"] main .feed-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    html[data-text-scale="400"] main .feed-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .sr-only { position: absolute !important; inline-size: 1px; block-size: 1px; margin: -1px; padding: 0; overflow: hidden;
     clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
   main h2[data-sr-focus]:focus { outline: none; }
@@ -7271,7 +7280,7 @@ function collection() {
   if (!localMode) return locked('collection');
   const archived = state.works.filter(item => item.trashedAt);
   return '<section class="panel">' + heading('collection') + actions(go('profile'), go('add')) +
-    filters() + '<div id="results" class="card-grid"></div>' + (archived.length ?
+    filters() + '<div id="results" class="card-grid feed-grid"></div>' + (archived.length ?
       '<details><summary>' + t('휴지통', 'Trash') + '</summary>' + archived.map(item =>
         '<div class="actions">' + titleOf(item) + button('restore-work', t('복원', 'Restore'), item.id) +
         '</div>').join('') + '</details>' : '') + '</section>';
@@ -8314,7 +8323,9 @@ document.addEventListener('input', event => {
   updateResults();
   // ELSOL 2026-12-13 VoiceOver: speak the result count once typing pauses (never the whole card list).
   clearTimeout(window.collectorSrCountTimer);
+  const searchField = event.target;
   window.collectorSrCountTimer = setTimeout(() => {
+    if (searchField !== byId('query')) return;
     const count = byId('results')?.querySelectorAll('.art-card').length || 0;
     srAnnounce(t('검색 결과 ' + count + '건', count + (count === 1 ? ' result' : ' results')));
   }, 700);

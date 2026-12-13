@@ -1292,7 +1292,12 @@
        always starts 4px below it, so the X never overlaps the work (portrait, landscape, notch). Heights use the small
        viewport (svh) so Safari's address bar showing/hiding does not resize the artwork. */
     html #viewer { --fsv-close-top: max(6px, env(safe-area-inset-top)); --fsv-close-size: 44px; }
-    html #viewer .viewer-close:not(#elsol-specificity) { top: var(--fsv-close-top); right: max(8px, env(safe-area-inset-right)); }
+    html #viewer .viewer-close:not(#elsol-specificity) { top: var(--fsv-close-top); right: max(8px, env(safe-area-inset-right));
+      /* Artist phone X: 34px thin gold ring, 44px touch target */
+      border-color: transparent; background: transparent; }
+    html #viewer .viewer-close:not(#elsol-specificity)::before { content: ""; position: absolute; inset: 5px; border-radius: 50%;
+      border: 1px solid rgba(216, 184, 106, .55); background: rgba(0, 0, 0, .34); pointer-events: none; }
+    html #viewer .viewer-close:not(#elsol-specificity) svg { position: relative; inline-size: 16px; block-size: 16px; color: #E6C97A; }
     html #viewer .fsv-stage:not(#elsol-specificity) {
       padding: calc(var(--fsv-close-top) + var(--fsv-close-size) + 4px) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
     html #viewer .image-viewport:not(#elsol-specificity) {
@@ -7702,6 +7707,11 @@ function syncViewerZoom() {
   viewer.querySelector('[data-viewer-zoom="1"]').setAttribute('aria-disabled',
     String(position >= aa.imageSteps.length - 1));
 }
+let viewerZoomBase = 100;
+function restoreViewerZoomBase() {
+  const aa = window.collectorAa;
+  if (aa && aa.imageSteps.includes(viewerZoomBase) && aa.imageZoom !== viewerZoomBase) aa.setImageZoom(viewerZoomBase);
+}
 function stepViewer(direction, focusAction) {
   if (!viewer.open || !viewerEntry) return;
   const entries = visibleViewerEntries();
@@ -7712,6 +7722,7 @@ function stepViewer(direction, focusAction) {
   if (!item) return;
   viewerEntry = entry;
   previewItem = item;
+  restoreViewerZoomBase();   // every work starts at the reader's Aa image size, position centred
   drawViewer(item);
   void refreshViewerReference(item, entry);
   viewer.scrollTop = 0;
@@ -8230,6 +8241,8 @@ function showViewer(entry, trigger) {
   viewerEntry = entry;
   previewItem = item;
   viewerTrigger = trigger;
+  // the reader's Aa image size is the baseline; zooming inside the viewer is temporary for the current work
+  if (!viewer.open) viewerZoomBase = window.collectorAa?.imageZoom || 100;
   drawViewer(item);
   viewer.showModal();
   viewer.scrollTop = 0;
@@ -8238,6 +8251,7 @@ function showViewer(entry, trigger) {
   void refreshViewerReference(item, entry);
 }
 viewer.addEventListener('close', () => {
+  restoreViewerZoomBase();
   delete viewer.dataset.mode;
   viewerReferenceRequest?.abort();
   viewerReferenceRequest = undefined;

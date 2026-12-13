@@ -1245,8 +1245,13 @@
   #viewer .fsv-id { margin: 0 0 6px; color: var(--fsv-gold); font-size: .95rem; letter-spacing: .08em; }
   #viewer #viewer-title { margin: 0 0 22px; color: var(--fsv-text); font-weight: 700; font-size: calc(1.35rem * max(1, var(--caption-scale, 1) / var(--ui-scale, 1))); line-height: 1.35; overflow-wrap: anywhere; }
   #viewer .fsv-meta { display: flex; flex-direction: column; gap: 10px; margin: 0; }
-  #viewer .fsv-row { display: grid; grid-template-columns: minmax(60px, .3fr) minmax(0, 1fr); column-gap: 14px; align-items: baseline; font-size: .95em; }
-  #viewer .fsv-row dt { color: var(--fsv-dim); white-space: nowrap; }
+  /* ELSOL 2026-12-13 P0: labels never overflow into values (Artist .lb-row: label track + gap, both wrap).
+     KREN labels («작가 · Artist»), Aa 200–400 % and the large caption stack the label above its value. */
+  #viewer .fsv-row { display: grid; grid-template-columns: minmax(4.5em, max-content) minmax(0, 1fr); column-gap: 18px; row-gap: 2px; align-items: start; font-size: .95em; }
+  #viewer .fsv-row dt { color: var(--fsv-dim); white-space: normal; overflow-wrap: anywhere; max-inline-size: 11em; }
+  html[data-mode="KREN"] #viewer .fsv-row, #viewer[data-caption-large="true"] .fsv-row,
+  html:is([data-text-scale="200"], [data-text-scale="300"], [data-text-scale="400"]) #viewer .fsv-row { grid-template-columns: minmax(0, 1fr); }
+  #viewer .fsv-row dt, #viewer .fsv-row dd { min-inline-size: 0; }
   #viewer .fsv-row dd { margin: 0; color: var(--fsv-text); overflow-wrap: anywhere; }
   #viewer .viewer-artist-link { margin: 18px 0 0; }
   #viewer .viewer-artist-link a { display: inline-block; padding-block: 10px; color: var(--fsv-gold-bright); font-size: .95rem; text-decoration: none; border-bottom: 1px solid rgba(212, 180, 109, .45); }
@@ -1268,9 +1273,19 @@
   #viewer[data-caption-large="true"] #viewer-title { font-size: calc(2.2rem * max(1, var(--caption-scale, 1) / var(--ui-scale, 1))); }
   #viewer[data-caption-large="true"] .viewer-zoom { display: none; }
   #viewer .viewer-jump-bar { display: none; }
-  @media (max-width: 480px) {
-    html #viewer .fsv-stage:not(#elsol-specificity) { padding: max(46px, calc(env(safe-area-inset-top) + 46px)) max(6px, env(safe-area-inset-right)) 2px max(6px, env(safe-area-inset-left)); }
-    html #viewer .image-viewport:not(#elsol-specificity) { block-size: min(72dvh, calc(100dvh - 110px)); }
+  /* ELSOL 2026-12-13 MOBILE VIEWER: phones (portrait < 768px, or landscape phones ≤ 500px tall) — no floating arrows
+     (swipe moves between works; the arrows stay in the page for VoiceOver/TalkBack only), full-width artwork,
+     image box fills the first screen down to the zoom / caption-tools row. Tablets and desktops keep the arrows. */
+  @media (max-width: 767.98px), (pointer: coarse) and (max-height: 500px) {
+    html #viewer .fsv-nav:not(#elsol-specificity) {
+      position: absolute !important; inline-size: 1px !important; min-inline-size: 0 !important; block-size: 1px !important;
+      min-height: 0 !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important;
+      clip: rect(0 0 0 0) !important; clip-path: inset(50%) !important; border: 0 !important; opacity: 1 !important; }
+    html #viewer .fsv-stage:not(#elsol-specificity) {
+      padding: max(46px, calc(env(safe-area-inset-top) + 46px)) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+    html #viewer .image-viewport:not(#elsol-specificity) {
+      block-size: calc(100dvh - max(46px, calc(env(safe-area-inset-top) + 46px)) - 76px); }
+    html #viewer .fsv-side:not(#elsol-specificity) { padding-top: 12px; }
   }
   /* portrait / compact: artwork first, caption below, page-like scroll inside the viewer */
   @media (max-width: 880px), (orientation: portrait) and (max-width: 1100px) {
@@ -6170,6 +6185,7 @@ function collectorIdentity() {
 
 function render(focus = false) {
   document.documentElement.lang = mode === 'EN' ? 'en' : 'ko';
+  if (document.documentElement.dataset) document.documentElement.dataset.mode = mode; // ELSOL 2026-12-13: read-only hook for caption layout
   for (const control of document.querySelectorAll('[data-lang]')) {
     control.setAttribute('aria-pressed', String(control.dataset.lang === mode));
   }
@@ -7512,6 +7528,7 @@ function openArtistCaptionReader(trigger) {
   if (!opened) return false;
   // Collector's viewer is a modal <dialog>: content outside it is inert, so the reader lives inside the dialog while open.
   const root = document.getElementById('dzCaptionReader');
+  if (root) artistCaptionReaderRoot = root;
   if (root && root.parentNode !== viewer) viewer.appendChild(root);
   if (root) {
     // the reader locked every top-level element (including this dialog); inside the dialog only the artwork layer behind
@@ -7524,6 +7541,18 @@ function openArtistCaptionReader(trigger) {
   }
   return true;
 }
+// ELSOL 2026-12-13 P0: the viewer redraws its own content (e.g. COSMOS reference data arriving) while the reader is
+// open; that removed the reader from the page and left it "open" with the screen locked and no close button.
+// Whenever the viewer's children change during an open reader, put the reader back and keep the artwork layer locked.
+if (typeof MutationObserver === 'function') new MutationObserver(() => {
+  if (!window.DZ_CAPTION_READER?.isOpen?.() || !viewer.open) return;
+  const root = document.getElementById('dzCaptionReader') || artistCaptionReaderRoot;
+  if (!root) return;
+  if (root.parentNode !== viewer) viewer.appendChild(root);
+  const layer = viewer.querySelector('.fsv');
+  if (layer && !layer.hasAttribute('inert')) layer.setAttribute('inert', '');
+}).observe(viewer, {childList: true});
+let artistCaptionReaderRoot;
 function visibleViewerEntries() {
   return Array.from(main.querySelectorAll('[data-action="view"], [data-action="view-remote"]'))
     .map(({dataset: {action, id}}) => ({action, id}));

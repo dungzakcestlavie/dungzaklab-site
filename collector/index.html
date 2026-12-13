@@ -7520,6 +7520,8 @@ function openArtistCaptionReader(trigger) {
     fallbackFocus: () => viewer.querySelector('[data-viewer-caption]') || viewer.querySelector('#viewer-title'),
     onReturn: i => {
       viewer.querySelector('.fsv')?.removeAttribute('inert');
+      // hand the closed reader back to <body> so later viewer redraws cannot remove it
+      if (artistCaptionReaderRoot && artistCaptionReaderRoot.parentNode !== document.body) document.body.appendChild(artistCaptionReaderRoot);
       const entry = list[i];
       if (!entry || !viewer.open || (entry.action === viewerEntry?.action && entry.id === viewerEntry?.id)) return;
       showViewer(entry, viewerReturn?.trigger);
@@ -7527,7 +7529,8 @@ function openArtistCaptionReader(trigger) {
   });
   if (!opened) return false;
   // Collector's viewer is a modal <dialog>: content outside it is inert, so the reader lives inside the dialog while open.
-  const root = document.getElementById('dzCaptionReader');
+  // the reader caches its root; a viewer redraw can detach it from the page, so fall back to the cached node and re-attach.
+  const root = document.getElementById('dzCaptionReader') || artistCaptionReaderRoot;
   if (root) artistCaptionReaderRoot = root;
   if (root && root.parentNode !== viewer) viewer.appendChild(root);
   if (root) {

@@ -194,12 +194,27 @@ async function saveState(previous, deployed, urls, status, artistWorks) {
 
 const digest = value => createHash('sha256').update(value).digest('hex');
 
+const redirects = [301, 302, 303, 307, 308];
+async function fetchLivePage(url, operation, deployed, send = request) {
+  const checkedUrl = new URL(url);
+  checkedUrl.searchParams.set('_indexnow', deployed);
+  let response = await send(checkedUrl, { redirect: 'manual' });
+  if (operation === 'updated' && redirects.includes(response.status)) {
+    // Never follow an arbitrary redirect; recheck only the original public URL.
+    const original = await send(new URL(url), { redirect: 'manual', headers: { 'Cache-Control': 'no-cache' } });
+    if (original.status === 200) {
+      if (response.headers.has('www-authenticate') || /\b(?:noindex|none)\b/i.test(response.headers.get('x-robots-tag') ?? '')) return response;
+      return original;
+    }
+    return original;
+  }
+  return response;
+}
+
 async function checkLive(url, operation, robots, deployed, liveArtworks) {
   const parsed = new URL(url);
   if (!allowedByRobots(robots, parsed.pathname)) return 'excluded by robots.txt';
-  const checkedUrl = new URL(url);
-  checkedUrl.searchParams.set('_indexnow', deployed);
-  const response = await request(checkedUrl, { redirect: 'manual' });
+  const response = await fetchLivePage(url, operation, deployed);
   const html = await response.text();
   const info = metadata(html);
   if (response.status >= 500 || response.status === 429) throw new Error(`${url} returned HTTP ${response.status}`);
@@ -211,7 +226,17 @@ async function checkLive(url, operation, robots, deployed, liveArtworks) {
     if ([301, 308].includes(response.status) && location && new URL(location, url).href !== url) return 'send';
     return 'previous URL still public or removal is unconfirmed';
   }
-  if (response.status !== 200) throw new Error(`Published ${url} returned HTTP ${response.status}; will retry on next run`);
+  if (response.status !== 200) {
+    const location = response.headers.get('location');
+    let target = '';
+    if (redirects.includes(response.status) && location) {
+      try {
+        const parsedTarget = new URL(location, url);
+        target = parsedTarget.origin === origin ? ` (redirect path: ${parsedTarget.pathname})` : ' (off-origin redirect blocked)';
+      } catch { target = ' (invalid redirect blocked)'; }
+    }
+    throw new Error(`Published ${url} returned HTTP ${response.status}${target}; will retry on next run`);
+  }
   if (operation === 'artwork') {
     if (!liveArtworks?.has(url)) throw new Error(`Artwork is absent from the deployed inventory: ${url}`);
     if (info.canonical.length !== 1 || new URL(info.canonical[0], url).href !== `${origin}/work.html` || !html.includes('pageUrl.searchParams.set("id", work.id)')) return 'artwork template canonical is unconfirmed';

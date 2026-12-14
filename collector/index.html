@@ -5184,13 +5184,22 @@ module.exports = QRCode;
     });
   } catch (_) { return; }
 
+  // ELSOL 2026-12-14 hotfix: Collector accounts are paused until the independent Collector Firebase
+  // (archivepro-collector) is verified. This page must not create or use Collector sessions in the Artist
+  // project. Only the Collector named app is signed out; Artist Edition sessions are untouched.
+  var PAUSED = ['signIn', 'register', 'verifyEmail', 'requestPasswordReset', 'finishPasswordReset',
+    'updateAccount', 'deleteAccount', 'socialSignIn', 'appleSignIn'];
+  var paused = {};
+  Object.keys(engine).forEach(function (k) { if (PAUSED.indexOf(k) === -1) paused[k] = engine[k]; });
+  Promise.resolve(engine.ready()).then(function () { if (engine.currentUid()) return engine.signOut(); }).catch(function () {});
+
   window.archiveProAuthUi = Object.freeze({
     active: true,
     email: function () { return engine.currentEmail(); },
     uid: function () { return engine.currentUid(); },
     idToken: function (force) { return engine.idToken(force); },
     claims: function (force) { return engine.claims(force); },
-    engine: engine // used by archivepro-auth-sheet.js (same page, same engine)
+    engine: paused // ELSOL 2026-12-14 hotfix: account actions paused
   });
 
 
@@ -5250,12 +5259,13 @@ module.exports = QRCode;
   } catch (_) {}
 
   var last = '';
-  integration.configure(Object.assign({ authDriver: engine }, cosmos));
+  integration.configure(Object.assign({ authDriver: paused }, cosmos));
   engine.onChange(function (state) {
+    if (state.user && state.user.uid) { Promise.resolve(engine.signOut()).catch(function () {}); } // hotfix: no Collector session in the Artist project
     var key = state.status + ':' + ((state.user && state.user.uid) || '');
     if (key === last) return;
     last = key;
-    integration.configure({ authDriver: engine }); // dispatches collector:services-changed → app refresh
+    integration.configure({ authDriver: paused }); // dispatches collector:services-changed → app refresh
   });
 })();
 

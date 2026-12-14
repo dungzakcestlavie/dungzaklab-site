@@ -1642,6 +1642,86 @@
     color: #FFD9A0 !important; border: 1px solid rgba(255, 196, 120, .35); }
   .weblink-page a { color: #F5D77E; overflow-wrap: anywhere; }
   .weblink-page .notice:not(#elsol-specificity) { background: rgba(255, 255, 255, .05); color: #E8ECF2 !important; border-color: #C9A45C; }
+
+  /* ELSOL 2026-12-15 unified search — the Artist Edition search box (#archiveSearchForm .archive-search: icon · input ·
+     clear × · search button in one rounded field, hint line underneath) in the Collector light skin: ivory field,
+     bright warm-gold line and button, navy text. Sizes in rem/em so Aa 100–400% scales them; 44px+ touch targets. */
+  main .collector-search:not(#elsol-specificity) { grid-template-columns: minmax(0, 1fr); gap: .85rem; }
+  main .cs-field { display: grid; gap: .45rem; min-width: 0; }
+  main .cs-field > label { color: var(--field-label); font-size: 1.125rem; font-weight: 700; }
+  main .cs-selects { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; }
+  main .cs-selects > label { display: grid; gap: .5rem; align-content: start; color: var(--field-label); font-size: 1.125rem; font-weight: 600; }
+  main .archive-search:not(#elsol-specificity) { display: flex; align-items: center; gap: .4rem; inline-size: 100%; min-width: 0;
+    min-height: 3.75rem; margin: 0; padding: .25rem .35rem .25rem .9rem; background: var(--field-surface);
+    border: 1.5px solid #B8913F; border-radius: 1.1rem; }
+  main .archive-search:not(#elsol-specificity):focus-within { border-color: var(--active-ink); box-shadow: 0 0 0 3px #EAD08F; }
+  main .archive-search__icon { flex: 0 0 auto; inline-size: 1.4rem; block-size: 1.4rem; color: #A07A2C; }
+  main .archive-search .archive-search__input:not(#elsol-specificity) { flex: 1 1 auto; inline-size: auto; min-width: 0;
+    min-height: 2.75rem; margin: 0; padding: .45rem .3rem; border: 0; border-radius: 0; outline: 0; background: transparent;
+    color: var(--field-ink); font-size: max(16px, 1.125rem); font-weight: 500; }
+  main .archive-search__input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
+  main .archive-search__input::placeholder { color: #4F6268; opacity: 1; }
+  main .archive-search .archive-search__clear:not(#elsol-specificity) { flex: 0 0 auto; inline-size: 2.75rem; block-size: 2.75rem;
+    min-width: 2.75rem; min-height: 2.75rem; padding: 0; border: 0; border-radius: 50%; background: transparent;
+    color: #70521E; font-size: 1.6rem; font-weight: 500; line-height: 1; }
+  main .archive-search .archive-search__clear:not(#elsol-specificity):hover { background: #F3E6C3; }
+  main .archive-search__input:placeholder-shown ~ .archive-search__clear { display: none; }
+  main .archive-search .archive-search__submit:not(#elsol-specificity) { flex: 0 0 auto; min-height: 2.75rem; padding: .4rem 1.1rem;
+    border: 1px solid #B8913F; border-radius: 999px; background: linear-gradient(125deg, #E6CF95, #F3E3B8 55%, #FBF1D8);
+    color: #4E381A; font-weight: 700; white-space: nowrap; }
+  main .archive-search .archive-search__submit:not(#elsol-specificity):hover { border-color: var(--active-ink); text-decoration: underline; }
+  main .archive-search-hint { margin: 0; color: #465C63; font-size: 1rem; line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; }
+  main .cs-status { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin: .9rem 0 .5rem; }
+  main .cs-count { margin: 0; color: #5C4316; font-size: 1.0625rem; font-weight: 700; }
+  main .cs-count:empty { display: none; }
+  main .cs-status .cs-reset:not(#elsol-specificity), main .cs-matches .cs-chip:not(#elsol-specificity) { min-height: 2.75rem;
+    padding: .35rem 1rem; border: 1px solid #B8913F; border-radius: 999px; background: var(--field-surface); color: #4E381A; }
+  main .cs-status .cs-reset[hidden] { display: none; }
+  main .cs-matches { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 0 0 .75rem; }
+  main .cs-matches:empty { display: none; }
+  main .cs-matches-title { flex: 1 0 100%; margin: 0; color: var(--field-label); font-weight: 700; }
+  @media (max-width: 640px) {
+    main .archive-search:not(#elsol-specificity) { padding-inline-start: .7rem; border-radius: 1.15rem; }
+    main .archive-search .archive-search__submit:not(#elsol-specificity) { padding-inline: .85rem; }
+  }
+  /* Aa 200–400% (and 150% up to tablet width): the field wraps instead of overflowing — magnifier + text on the first row, × and the search button
+     on the second; the magnifier and × keep a fixed 28/48px so the typed text keeps the room. */
+  :root:is([data-text-scale="200"], [data-text-scale="300"], [data-text-scale="400"]) main .archive-search:not(#elsol-specificity) {
+    flex-wrap: wrap; row-gap: .35rem; padding: .4rem .5rem; }
+  :root:is([data-text-scale="200"], [data-text-scale="300"], [data-text-scale="400"]) main .archive-search__icon { inline-size: 28px; block-size: 28px; }
+  :root:is([data-text-scale="200"], [data-text-scale="300"], [data-text-scale="400"]) main .archive-search .archive-search__input:not(#elsol-specificity) {
+    flex: 1 1 calc(100% - 40px); }
+  :root:is([data-text-scale="200"], [data-text-scale="300"], [data-text-scale="400"]) main .archive-search .archive-search__clear:not(#elsol-specificity) {
+    inline-size: 48px; block-size: 48px; min-width: 48px; min-height: 48px; font-size: 32px; }
+  :root:is([data-text-scale="200"], [data-text-scale="300"], [data-text-scale="400"]) main .archive-search .archive-search__submit:not(#elsol-specificity) {
+    flex: 1 1 auto; min-width: 0; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
+  @media (max-width: 900px) {
+    :root[data-text-scale="150"] main .archive-search:not(#elsol-specificity) {
+      flex-wrap: wrap; row-gap: .35rem; padding: .4rem .5rem; }
+    :root[data-text-scale="150"] main .archive-search__icon { inline-size: 28px; block-size: 28px; }
+    :root[data-text-scale="150"] main .archive-search .archive-search__input:not(#elsol-specificity) {
+      flex: 1 1 calc(100% - 40px); }
+    :root[data-text-scale="150"] main .archive-search .archive-search__clear:not(#elsol-specificity) {
+      inline-size: 48px; block-size: 48px; min-width: 48px; min-height: 48px; font-size: 32px; }
+    :root[data-text-scale="150"] main .archive-search .archive-search__submit:not(#elsol-specificity) {
+      flex: 1 1 auto; min-width: 0; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
+  }
+  @media (max-width: 359.98px) {
+    :root main .archive-search:not(#elsol-specificity) {
+      flex-wrap: wrap; row-gap: .35rem; padding: .4rem .5rem; }
+    :root main .archive-search__icon { inline-size: 28px; block-size: 28px; }
+    :root main .archive-search .archive-search__input:not(#elsol-specificity) {
+      flex: 1 1 calc(100% - 40px); }
+    :root main .archive-search .archive-search__clear:not(#elsol-specificity) {
+      inline-size: 48px; block-size: 48px; min-width: 48px; min-height: 48px; font-size: 32px; }
+    :root main .archive-search .archive-search__submit:not(#elsol-specificity) {
+      flex: 1 1 auto; min-width: 0; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
+  }
+  :root[data-contrast="true"] main .archive-search:not(#elsol-specificity) { background: #000; border: 2px solid #fff; }
+  :root[data-contrast="true"] main .archive-search:not(#elsol-specificity):focus-within { border-color: #FFD75E; box-shadow: 0 0 0 3px #FFD75E; }
+  :root[data-contrast="true"] main :is(.archive-search__icon, .archive-search__clear, .archive-search-hint, .cs-count, .cs-field > label) { color: #fff !important; }
+  :root[data-contrast="true"] main .archive-search__input::placeholder { color: #fff; }
+  :root[data-contrast="true"] main :is(.archive-search__submit, .cs-reset, .cs-chip):not(#elsol-specificity) { background: #000; color: #FFDC70; border: 2px solid #FFDC70; }
 </style>
 
 <meta name="collector-pwa" content="https://dungzaklab.art/collector/">
@@ -4689,8 +4769,20 @@ module.exports = QRCode;
       image: d.coverImage || d.image || '', sourceUrl: SOURCE
     };
   }
-  function token(query) {
-    return text(query, 200).toLowerCase().split(/\s+/).filter(Boolean)[0] || '';
+  // Artist Edition public search, unchanged (app/js/discover-directory.js normalizeSearchWords + matchesAllWords, read-only
+  // copy; functions/src/publishProjection.js buildSearchTokens writes the same word prefixes into searchTokens).
+  // The first word is one indexed Firestore query; the other words narrow that page using the tokens the documents
+  // already carry, so a search of several words costs no extra reads. ELSOL 2026-12-15.
+  const SEARCH_TOKEN_MAX_LEN = 24;
+  const SEARCH_TOKEN_SPLIT_RE = /[\s,./\\|·・()[\]{}"'!?~`:;<>_+=@#$%^&*-]+/;
+  function words(query) {
+    return text(query, 200).toLowerCase().split(SEARCH_TOKEN_SPLIT_RE)
+      .map(word => word.trim().slice(0, SEARCH_TOKEN_MAX_LEN)).filter(Boolean);
+  }
+  function token(query) { return words(query)[0] || ''; }
+  function matchesAllWords(data, list) {
+    const tokens = Array.isArray(data && data.searchTokens) ? data.searchTokens : [];
+    return list.every(word => tokens.indexOf(word) !== -1);
   }
 
   // Works whose projection has no artist name take it from the public artist profile (same public projection).
@@ -4712,7 +4804,8 @@ module.exports = QRCode;
     async function page(name, project, {query, cursor, limit = 24, creatorId, edition} = {}) {
       if (edition && edition !== 'artist') return {items: [], nextCursor: null};
       let q = db.collection(name);
-      const search = token(query);
+      const terms = words(query);
+      const search = terms[0] || '';
       if (creatorId && name !== 'public_artists') q = q.where('artistId', '==', creatorId);
       if (search) q = q.where('searchTokens', 'array-contains', search);   // single-field index only
       else if (!creatorId) q = q.orderBy('publishedAt', 'desc');
@@ -4722,7 +4815,8 @@ module.exports = QRCode;
       }
       const snap = await q.limit(limit + 1).get();
       const docs = snap.docs.slice(0, limit);
-      const items = docs.map(project).filter(Boolean);
+      const kept = terms.length > 1 ? docs.filter(doc => matchesAllWords(doc.data ? doc.data() : doc, terms)) : docs;
+      const items = kept.map(project).filter(Boolean);
       return {
         items: name === 'public_works' ? await withArtistNames(items) : items,
         nextCursor: snap.docs.length > limit ? docs[docs.length - 1].id : null
@@ -4742,7 +4836,66 @@ module.exports = QRCode;
     });
   }
 
-  const api = Object.freeze({create, _test: {work, creator, collection, token, artistName}});
+  // Cost guard (대표님 2026-12-15: indexing, caching, pagination, debouncing; no unlimited full reads before a cost
+  // estimate). Wraps the directory calls without changing them:
+  // · 초성 and mid-word matching run only over public items this screen already loaded → 0 extra Firestore reads;
+  // · a 초성-only query never reaches the server (no stored searchTokens can match it);
+  // · the same page asked again within 5 minutes comes from memory (withdrawn works drop out after that).
+  // Indexed results stay first; loaded matches only fill the room left on the first page. ELSOL 2026-12-15.
+  const CACHE_MS = 5 * 60 * 1000;
+  const CACHE_MAX = 60;
+  const SEEN_MAX = 1000;
+  const CHOSUNG_ONLY_RE = /^[\u3131-\u314e\s]+$/;
+  const GUARDED = {list: 'artwork', listCreators: 'artist', listCollections: 'collection'};
+  function guard(driver, options) {
+    const engine = () => (options && options.search) || root.CollectorSearch || null;
+    const now = () => ((options && options.now) || Date.now)();
+    const cache = new Map();
+    const out = {...driver};
+    for (const [operation, type] of Object.entries(GUARDED)) {
+      if (typeof driver[operation] !== 'function') continue;
+      const seen = new Map();
+      const remember = items => {
+        for (const item of items) { seen.delete(item.id); seen.set(item.id, item); }
+        while (seen.size > SEEN_MAX) seen.delete(seen.keys().next().value);
+      };
+      const loaded = (query, args) => {
+        const search = engine();
+        if (!search || !search.searchRecords) return [];
+        const pool = Array.from(seen.values()).filter(item => (!args.creatorId || item.creatorId === args.creatorId) &&
+          (!args.collectionId || item.collectionId === args.collectionId));
+        return search.searchRecords(type, pool, {query, audience: 'public'});
+      };
+      out[operation] = async (args = {}) => {
+        const query = text(args.query, 200).trim();
+        const limit = Number.isSafeInteger(args.limit) && args.limit > 0 ? args.limit : 24;
+        if (query && CHOSUNG_ONLY_RE.test(query)) {
+          return {items: args.cursor ? [] : loaded(query, args).slice(0, limit), nextCursor: null};
+        }
+        const key = JSON.stringify([operation, query.toLowerCase(), args.cursor || '', limit, args.creatorId || '',
+          args.collectionId || '', args.edition || '']);
+        const hit = cache.get(key);
+        if (hit && now() - hit.at < CACHE_MS) return hit.result;
+        const result = await driver[operation](args);
+        const items = Array.isArray(result && result.items) ? result.items : [];
+        remember(items);
+        let merged = items;
+        if (query && !args.cursor && items.length < limit) {
+          const known = new Set(items.map(item => item.id));
+          merged = items.concat(loaded(query, args).filter(item => !known.has(item.id)).slice(0, limit - items.length));
+        }
+        const value = {...result, items: merged};
+        cache.delete(key);
+        cache.set(key, {at: now(), result: value});
+        while (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value);
+        return value;
+      };
+    }
+    return Object.freeze(out);
+  }
+
+  const api = Object.freeze({create: (db, options) => guard(create(db, options), options),
+    _test: {work, creator, collection, token, words, matchesAllWords, artistName, CACHE_MS, SEEN_MAX, guard}});
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.ArchiveProCosmosDriver = api;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -5864,6 +6017,361 @@ window.CollectorPrimaryLink = (function () {
 })();
 </script>
 <script>
+// ARCHIVE PRO Collector · unified search (ELSOL 2026-12-15, 대표 지시 "ARTIST EDITION SEARCH ENGINE INTEGRATION").
+// Reuses the verified Artist Edition search (dungzaklab-site archivepro/archive-runtime.js, read-only copy):
+//   · normalizeSearchToken  → normalizeToken   (lower case, accents, NFKC, roman numerals, dashes, punctuation, spaces)
+//   · apAppToChosung / apAppIsChosungOnly / CHOSEONG_JAMO_TO_COMPAT → initials / chosungOnly (초성 검색)
+//   · matchesSearch: per-field partial match on a per-work index built once and reused for every keystroke
+//   · SEARCH_ALIAS_GROUPS (materials, status) → KR↔EN material words (수채 ↔ watercolor)
+//   · SEARCH_DEBOUNCE_MS 150 and the IME rule (no search while a Hangul syllable is being composed)
+// Collector additions: artist, collection name, country, description, Hanja (漢字), compact match that ignores spaces,
+// several words across fields, collection scope (all / one collection / unfiled), one result per work.
+// Pure functions only: no storage, no network, no Artist data. COSMOS public search stays on the server.
+(function (root) {
+  'use strict';
+
+  const DEBOUNCE_MS = 150; // Artist SEARCH_DEBOUNCE_MS
+  const CHO = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+  const CHOSEONG_JAMO_TO_COMPAT = {};
+  for (let i = 0; i < CHO.length; i += 1) CHOSEONG_JAMO_TO_COMPAT[String.fromCharCode(0x1100 + i)] = CHO[i];
+  const ROMAN = {'Ⅰ':'1','Ⅱ':'2','Ⅲ':'3','Ⅳ':'4','Ⅴ':'5','Ⅵ':'6','Ⅶ':'7','Ⅷ':'8','Ⅸ':'9','Ⅹ':'10',
+    'ⅰ':'1','ⅱ':'2','ⅲ':'3','ⅳ':'4','ⅴ':'5','ⅵ':'6','ⅶ':'7','ⅷ':'8','ⅸ':'9','ⅹ':'10'};
+
+  // Artist SEARCH_ALIAS_GROUPS (material and status rows) + country names for the Collector country field.
+  const ALIAS_GROUPS = [
+    ['watercolour', 'watercolor', 'water colour', 'water color', 'aquarelle', '수채', '수채화', '수채물감', '종이에 수채'],
+    ['oil', 'oil paint', 'oil painting', 'oil on canvas', '유화', '유채', '오일', '캔버스에 유채'],
+    ['oilstick', 'oil stick', 'oil pastel', '오일스틱', '오일 스틱', '오일파스텔', '오일 파스텔'],
+    ['acrylic', 'acrylics', 'acrylic on canvas', '아크릴', '캔버스에 아크릴'],
+    ['canvas', 'linen', '캔버스'],
+    ['paper', 'hanji', '종이', '한지'],
+    ['pencil', 'graphite', 'colored pencil', 'color pencil', '연필', '흑연', '색연필'],
+    ['charcoal', '목탄'],
+    ['ink', 'india ink', 'indian ink', 'ink on paper', '먹', '잉크', '종이에 먹'],
+    ['gouache', '과슈', '구아슈'],
+    ['pigment', 'powder pigment', '분채', '안료'],
+    ['mixed media', 'mixed-media', '혼합재료', '혼합 재료', '복합매체'],
+    ['photograph', 'photography', 'photo', '사진'],
+    ['sculpture', '조각'],
+    ['print', 'printmaking', 'lithograph', 'etching', '판화'],
+    ['korea', 'south korea', 'republic of korea', '한국', '대한민국', '韓國', '大韓民國'],
+    ['japan', '일본', '日本'],
+    ['china', '중국', '中國', '中国'],
+    ['united states', 'usa', 'u s a', 'america', '미국', '美國'],
+    ['united kingdom', 'uk', 'england', 'britain', '영국', '英國'],
+    ['france', '프랑스', '佛蘭西'],
+    ['germany', '독일', '獨逸'],
+    ['italy', '이탈리아'],
+    ['spain', '스페인'],
+    ['netherlands', 'holland', '네덜란드'],
+    ['poland', '폴란드'],
+    ['russia', '러시아'],
+    ['owned', 'collected', '소장', '소장 작품'],
+    ['wishlist', 'wish list', '소장 희망', '위시리스트'],
+    ['interest', 'favorite', 'favourite', '관심', '관심 작품']
+  ];
+
+  const text = value => (value == null ? '' : String(value));
+
+  // Artist normalizeSearchToken (generic rows only; Dungzak-specific spellings are not needed here) + × for sizes.
+  function normalizeToken(value) {
+    return text(value)
+      .toLowerCase()
+      .normalize('NFKD')
+      .replace(/[̀-ͯ]/g, '')
+      .normalize('NFKC')
+      .replace(/[ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩⅰⅱⅲⅳⅴⅵⅶⅷⅸⅹ]/g, m => ROMAN[m] || m)
+      .replace(/[ᄀ-ᄒ]/g, m => CHOSEONG_JAMO_TO_COMPAT[m] || m)
+      .replace(/[‐‑‒–—―]/g, '-')
+      .replace(/[×✕✖]/g, ' x ')
+      .replace(/&/g, ' and ')
+      .replace(/\bcolour(s?)\b/g, 'color$1')
+      .replace(/["'“”‘’`]+/g, '')
+      .replace(/[_:;,.·•\/\\|()[\]{}<>~!?@#$%^*=+]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+  // Space and symbol differences ("50x60" = "50 × 60 cm", "Dung Zak" = "dungzak"); keeps Hangul, Hanja and every script.
+  function compactToken(value) {
+    return normalizeToken(value).replace(/[^\p{L}\p{N}]/gu, '');
+  }
+  // Artist apAppToChosung: composed syllable → its leading consonant; everything else unchanged.
+  function initials(value) {
+    let out = '';
+    for (const ch of text(value)) {
+      const code = ch.charCodeAt(0);
+      out += code >= 0xAC00 && code <= 0xD7A3 ? CHO[Math.floor((code - 0xAC00) / 588)] : ch;
+    }
+    return out;
+  }
+  // Artist apAppIsChosungOnly (spaces allowed between consonants).
+  function chosungOnly(query) {
+    const bare = query.replace(/\s+/g, '');
+    if (!bare) return false;
+    for (const ch of bare) if (CHO.indexOf(ch) === -1) return false;
+    return true;
+  }
+
+  const normalizedGroups = ALIAS_GROUPS.map(group => group.map(normalizeToken));
+  function alternatives(term) {
+    const list = [term];
+    for (const group of normalizedGroups) if (group.includes(term)) list.push(...group);
+    return Array.from(new Set(list));
+  }
+
+  const pair = value => value && typeof value === 'object' ? [value.kr, value.en, value.hanja, value.zh, value.ja] : [value];
+  function collectionName(collection) {
+    return pair(collection && (collection.name ?? collection.title)).filter(Boolean).map(text);
+  }
+
+  // Collections: the unlimited collection list (collections.js: unique Collection IDs, works link by collectionIds) plus
+  // every legacy free-text "collection" name on a work saved before Collection IDs, exactly as collections.js groups them
+  // (a work with a collectionIds array has no legacy name), so old works stay searchable and filterable. Legacy ids use
+  // the Collection page's own form, "legacy:" + name.
+  const LEGACY_PREFIX = 'legacy:';
+  const hasIds = work => Array.isArray(work && work.collectionIds);
+  const legacyName = work => (hasIds(work) ? '' : text(work && work.collection).trim());
+  function legacyId(name) { return LEGACY_PREFIX + name; }
+  function collectionsOf(workspace) {
+    const list = [];
+    const seen = new Set();
+    for (const entry of Array.isArray(workspace && workspace.collections) ? workspace.collections : []) {
+      if (!entry || entry.trashedAt || entry.deletedAt) continue;
+      const id = text(entry.id).trim();
+      if (!id || seen.has(id)) continue;
+      seen.add(id);
+      const raw = entry.name ?? entry.title;
+      const label = raw && typeof raw === 'object' ? {kr: text(raw.kr).trim(), en: text(raw.en).trim()}
+        : {kr: text(raw).trim(), en: text(raw).trim()};
+      list.push({id, names: collectionName(entry), label, source: 'id'});
+    }
+    for (const work of Array.isArray(workspace && workspace.works) ? workspace.works : []) {
+      if (!work || work.trashedAt) continue;
+      const name = legacyName(work);
+      if (!name || seen.has(legacyId(name))) continue;
+      seen.add(legacyId(name));
+      list.push({id: legacyId(name), names: [name], label: {kr: name, en: name}, source: 'legacy'});
+    }
+    return list;
+  }
+  // Resolves a work's collection ids. Built once per search so thousands of works cost one lookup each.
+  function collectionResolver(collections) {
+    const known = new Set(collections.map(entry => entry.id));
+    return work => {
+      const ids = new Set();
+      for (const key of ['collectionIds', 'collections']) {
+        const value = work && work[key];
+        if (Array.isArray(value)) for (const id of value) {
+          const clean = text(id && typeof id === 'object' ? id.id : id).trim();
+          if (clean && known.has(clean)) ids.add(clean);
+        }
+      }
+      const legacy = legacyName(work);
+      if (legacy && known.has(legacyId(legacy))) ids.add(legacyId(legacy));
+      return Array.from(ids);
+    };
+  }
+  function workCollectionIds(work, collections) { return collectionResolver(collections)(work); }
+
+  // Per-work index, built once and reused for every keystroke (Artist prepareFastSearchCache). Rebuilt only when
+  // the work object or the collection names change.
+  const cache = new WeakMap();
+  function indexOf(item, signature, build) {
+    const hit = cache.get(item);
+    if (hit && hit.signature === signature) return hit;
+    const fields = build().map(text).filter(value => value.trim());
+    const norm = fields.map(normalizeToken);
+    const entry = {
+      signature,
+      norm,
+      compact: fields.map(compactToken),
+      initials: norm.map(initials),
+      compactInitials: norm.map(value => initials(value).replace(/\s+/g, ''))
+    };
+    cache.set(item, entry);
+    return entry;
+  }
+
+  // ── Universal art search (대표 지시 2026-12-15 "COSMOS UNIVERSAL ART SEARCH ENGINE") ──────────────────────────────
+  // One engine; each kind of record (artwork, artist, collector, collection, later gallery, museum, exhibition,
+  // institution, art content, 3D/AR/tactile works) is a small type module that only says which fields are searchable:
+  //   public  → what anyone may search (COSMOS, public pages)
+  //   private → what the owner may search in their own collection (public fields + their own collection names)
+  // Private notes, purchase price, provenance/ownership records and certificates are listed in neither, so no search,
+  // public or private, can ever reach them. A type stays off (enabled:false) until real data is connected, so no empty
+  // menu is shown. Adding a type never changes the engine.
+  const TYPES = new Map();
+  const NEVER_SEARCHED = Object.freeze(['note', 'notes', 'memo', 'price', 'purchasePrice', 'acquisitionPrice', 'value',
+    'provenance', 'ownership', 'owner', 'certificate', 'certificates', 'invoice', 'receipt', 'location', 'insurance']);
+  function registerType(name, def) {
+    if (!/^[a-z][a-z0-9-]{1,31}$/.test(name) || !def || typeof def.public !== 'function') throw new Error('search type');
+    TYPES.set(name, Object.freeze({
+      name, label: def.label || {kr: name, en: name}, enabled: def.enabled === true,
+      public: def.public, private: typeof def.private === 'function' ? def.private : def.public
+    }));
+    return TYPES.get(name);
+  }
+  function listTypes(options) {
+    const all = options && options.includeDisabled === true;
+    return Array.from(TYPES.values()).filter(type => all || type.enabled);
+  }
+  const named = item => [...pair(item.name), ...pair(item.title), item.displayName];
+  registerType('artwork', {label: {kr: '작품', en: 'Artworks'}, enabled: true,
+    public: work => [...pair(work.title), ...pair(work.artist), ...pair(work.material), work.year, work.size,
+      work.country, ...pair(work.description), work.code],
+    private: (work, ctx) => [...pair(work.title), ...pair(work.artist), ...((ctx && ctx.collectionNames) || []),
+      ...pair(work.material), work.year, work.size, work.country, ...pair(work.description), work.code]});
+  registerType('artist', {label: {kr: '예술가', en: 'Artists'}, enabled: true,
+    public: item => [...named(item), ...pair(item.bio), item.country, ...pair(item.city)]});
+  registerType('collector', {label: {kr: '컬렉터', en: 'Collectors'}, enabled: true,
+    public: item => [...named(item), ...pair(item.bio), item.country, ...pair(item.city)]});
+  registerType('collection', {label: {kr: '컬렉션', en: 'Collections'}, enabled: true,
+    public: item => [...named(item), ...pair(item.description), ...pair(item.creatorName)]});
+  // Prepared, not shown: switched on only when their real, approved public data is connected.
+  const place = item => [...named(item), ...pair(item.description), ...pair(item.city), item.country];
+  registerType('gallery', {label: {kr: '갤러리', en: 'Galleries'}, public: place});
+  registerType('museum', {label: {kr: '미술관', en: 'Museums'}, public: place});
+  registerType('exhibition', {label: {kr: '전시', en: 'Exhibitions'},
+    public: item => [...place(item), ...pair(item.venue), item.startDate, item.endDate]});
+  registerType('institution', {label: {kr: '예술기관', en: 'Art institutions'}, public: place});
+  registerType('content', {label: {kr: '예술 콘텐츠', en: 'Art content'},
+    public: item => [...named(item), ...pair(item.description), ...pair(item.creatorName)]});
+
+  // Search any registered type. audience 'public' (default) reads public fields of public records only.
+  function searchRecords(typeName, records, options) {
+    const type = TYPES.get(typeName);
+    if (!type) return [];
+    const opts = options || {};
+    const audience = opts.audience === 'private' ? 'private' : 'public';
+    const allow = typeof opts.allow === 'function' ? opts.allow
+      : audience === 'public' ? record => record.visibility === 'public' || record.public === true : () => true;
+    const fields = audience === 'private' ? type.private : type.public;
+    const prepared = prepareQuery(opts.query);
+    const seen = new Set();
+    const out = [];
+    for (const record of records || []) {
+      if (!record || !allow(record)) continue;
+      const key = record.edition && record.id ? record.edition + ':' + record.id : text(record.id) || text(record.code);
+      if (key && seen.has(key)) continue;
+      if (!matches(indexOf(record, typeName + '\u0002' + audience, () => fields(record, {})), prepared)) continue;
+      if (key) seen.add(key);
+      out.push(record);
+    }
+    return out;
+  }
+  // The query is prepared once per search (alternatives, compact form, 초성), not once per work.
+  function prepareTerm(term) {
+    return alternatives(term).map(alt => ({
+      norm: alt, compact: compactToken(alt), cho: chosungOnly(alt) ? alt.replace(/\s+/g, '') : ''
+    }));
+  }
+  function prepareQuery(rawQuery) {
+    const query = normalizeToken(rawQuery);
+    if (!query) return null;
+    const words = query.split(' ').filter(Boolean);
+    return {phrase: prepareTerm(query), words: words.length > 1 ? words.map(prepareTerm) : []};
+  }
+  function termMatches(index, alts) {
+    for (const alt of alts) {
+      for (let i = 0; i < index.norm.length; i += 1) {
+        if (index.norm[i].indexOf(alt.norm) !== -1) return true;
+        if (alt.compact && index.compact[i].indexOf(alt.compact) !== -1) return true;
+        if (alt.cho && index.compactInitials[i].indexOf(alt.cho) !== -1) return true;
+      }
+    }
+    return false;
+  }
+  function matches(index, prepared) {
+    if (!prepared) return true;
+    if (termMatches(index, prepared.phrase)) return true;      // whole phrase, as in Artist Edition
+    return prepared.words.length > 1 && prepared.words.every(alts => termMatches(index, alts)); // "등작 2024", "acrylic Korea"
+  }
+
+  // options: {query, kind ('all' | 'owned' | 'interest' | 'wishlist'), scope ('all' | 'unfiled' | collection id),
+  //           collections (from collectionsOf), includeCollectionNames (false for anything public)}
+  function search(works, options) {
+    const opts = options || {};
+    const collections = Array.isArray(opts.collections) ? opts.collections : [];
+    const names = new Map(collections.map(entry => [entry.id, entry.names]));
+    // Private (the owner's own collection) adds their collection names; anything public uses public fields only.
+    const audience = opts.audience === 'public' || opts.includeCollectionNames === false ? 'public' : 'private';
+    const useNames = audience === 'private';
+    const artwork = TYPES.get('artwork');
+    const scope = text(opts.scope || 'all');
+    const kind = text(opts.kind || 'all');
+    const resolve = collectionResolver(collections);
+    const prepared = prepareQuery(opts.query);
+    const seen = new Set();
+    const out = [];
+    for (const work of works || []) {
+      if (!work) continue;
+      const key = text(work.id) || text(work.code);
+      if (key && seen.has(key)) continue;               // one card per work, whatever its collections
+      const ids = resolve(work);
+      if (scope === 'unfiled' ? ids.length : scope !== 'all' && !ids.includes(scope)) continue;
+      if (kind !== 'all' && work.kind !== kind) continue;
+      const ownNames = useNames ? ids.flatMap(id => names.get(id) || []) : [];
+      const signature = 'artwork\u0002' + audience + '\u0002' + ownNames.join('\u0001');
+      const build = () => audience === 'private' ? artwork.private(work, {collectionNames: ownNames}) : artwork.public(work);
+      if (!matches(indexOf(work, signature, build), prepared)) continue;
+      if (key) seen.add(key);
+      out.push(work);
+    }
+    return out;
+  }
+  // Collections whose own name matches the query (컬렉션 이름 검색), with their work counts.
+  function matchingCollections(works, collections, rawQuery) {
+    const prepared = prepareQuery(rawQuery);
+    if (!prepared) return [];
+    const hits = collections.filter(entry => {
+      const index = {norm: entry.names.map(normalizeToken), compact: entry.names.map(compactToken)};
+      index.compactInitials = index.norm.map(value => initials(value).replace(/\s+/g, ''));
+      return termMatches(index, prepared.phrase);
+    });
+    if (!hits.length) return [];
+    const tally = counts(works, collections);
+    return hits.map(entry => ({...entry, count: tally[entry.id] || 0}));
+  }
+  function unique(works) {
+    const seen = new Set();
+    return (works || []).filter(work => {
+      if (!work) return false;
+      const key = text(work.id) || text(work.code);
+      if (!key) return true;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }
+  function counts(works, collections) {
+    const map = {all: 0, unfiled: 0};
+    for (const entry of collections) map[entry.id] = 0;
+    const resolve = collectionResolver(collections);
+    for (const work of unique(works)) {
+      map.all += 1;
+      const ids = resolve(work);
+      if (!ids.length) map.unfiled += 1;
+      for (const id of ids) map[id] = (map[id] || 0) + 1;
+    }
+    return map;
+  }
+
+  function debounce(fn, delay) {
+    let timer = 0;
+    const run = (...args) => { clearTimeout(timer); timer = setTimeout(() => fn(...args), delay); };
+    run.cancel = () => clearTimeout(timer);
+    run.flush = (...args) => { clearTimeout(timer); fn(...args); };
+    return run;
+  }
+
+  const api = {DEBOUNCE_MS, normalizeToken, compactToken, initials, chosungOnly, collectionsOf, workCollectionIds,
+    search, matchingCollections, counts, debounce, registerType, listTypes, searchRecords, NEVER_SEARCHED};
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.CollectorSearch = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
 'use strict';
 const SERVICE = window.collectorIntegration.service;
 const byId = id => document.getElementById(id);
@@ -5912,6 +6420,8 @@ let busy = false;
 let editId = null;
 let query = '';
 let kind = 'all';
+// ELSOL 2026-12-15 unified search: 'all' | 'unfiled' | a Collection ID (collector-search.js). Kept while the viewer is open.
+let collectionScope = 'all';
 let pdfSelection = new Set();
 let previewItem;
 let viewerTrigger;
@@ -7070,16 +7580,65 @@ function preview() {
     (cards || empty()) + '</div></section>';
 }
 
+// ELSOL 2026-12-15 (대표 지시 ARTIST EDITION SEARCH ENGINE INTEGRATION): the Artist Edition search box
+// (archivepro #archiveSearchForm: icon · input · clear × · search button, hint line under it) with the Collector skin.
+// One box searches artist, title, collection name, medium, year, size, country, description (KR · EN · 漢字).
+// COSMOS never searches private collection names.
+function searchPlaceholder() {
+  return active === 'cosmos' ? t('작품 · 작가 · 국가 검색', 'Search works, artists, countries')
+    : t('작가 · 작품 · 컬렉션 검색', 'Search artists, works, collections');
+}
+function searchHint() {
+  return active === 'cosmos'
+    ? t('작품명 · 작가 · 재료 · 연도 · 크기 · 국가 · 설명', 'Title · Artist · Medium · Year · Size · Country · Description')
+    : t('작가 · 작품명 · 컬렉션 · 재료 · 연도 · 크기 · 국가 · 설명', 'Artist · Title · Collection · Medium · Year · Size · Country · Description');
+}
+const plainPair = pair => {
+  const kr = String(pair?.kr || '').trim(), en = String(pair?.en || '').trim();
+  return mode === 'EN' ? en || kr : mode === 'KREN' && kr && en && kr !== en ? kr + ' · ' + en : kr || en;
+};
+function privateCollections() {
+  return window.CollectorSearch ? window.CollectorSearch.collectionsOf(state) : [];
+}
+function collectionScopeSelect() {
+  const collections = privateCollections();
+  if (collectionScope !== 'all' && collectionScope !== 'unfiled' && !collections.some(entry => entry.id === collectionScope)) {
+    collectionScope = 'all';
+  }
+  const live = state.works.filter(item => !item.trashedAt);
+  const counts = window.CollectorSearch ? window.CollectorSearch.counts(live, collections) : {all: live.length, unfiled: 0};
+  const option = (value, text) => '<option value="' + h(value) + '"' + (collectionScope === value ? ' selected' : '') + '>' +
+    h(text) + ' (' + (counts[value] || 0) + ')</option>';
+  return '<label>' + t('컬렉션', 'Collection') + '<select id="collection-scope">' +
+    option('all', t('전체 컬렉션', 'All collections')) + option('unfiled', t('미분류 작품', 'Unfiled works')) +
+    collections.map(entry => option(entry.id, plainPair(entry.label) || entry.names[0] || '')).join('') + '</select></label>';
+}
 function filters(searchOnly = false) {
-  return '<div class="form-grid"><label>' + t('작품·작가·국가 검색', 'Search works, artists or countries') +
-    '<input type="search" id="query" value="' + h(query) + '"></label>' +
-    (searchOnly ? '</div>' : '<label>' + t('분류', 'Filter') +
+  const box = '<div class="cs-field"><label for="query" id="query-label">' + t('검색', 'Search') + '</label>' +
+    '<form id="collector-search-form" class="archive-search" role="search" action="#">' +
+    '<svg class="archive-search__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="22" height="22">' +
+    '<circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/>' +
+    '<path d="M15.4 15.4 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>' +
+    '<input type="search" id="query" class="archive-search__input" value="' + h(query) + '" placeholder="' +
+    h(searchPlaceholder()) + '" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" ' +
+    'aria-describedby="query-hint query-count">' +
+    '<button type="button" class="archive-search__clear" data-search-action="clear" aria-label="' +
+    h(t('검색어 지우기', 'Clear search')) + '">×</button>' +
+    '<button type="submit" class="archive-search__submit">' + t('검색', 'Search') + '</button></form>' +
+    '<p id="query-hint" class="archive-search-hint">' + searchHint() + '</p></div>';
+  const kindSelect = '<label>' + t('분류', 'Filter') +
     '<select id="kind"><option value="all">' + t('전체', 'All') + '</option><option value="owned"' +
     (kind === 'owned' ? ' selected' : '') + '>' + t('소장 작품', 'Owned works') +
     '</option><option value="wishlist"' + (kind === 'wishlist' ? ' selected' : '') + '>' +
     t('소장 희망 작품', 'Wishlist') +
     '</option><option value="interest"' + (kind === 'interest' ? ' selected' : '') + '>' +
-    t('관심 작품', 'Works of interest') + '</option></select></label></div>');
+    t('관심 작품', 'Works of interest') + '</option></select></label>';
+  return '<div class="form-grid collector-search">' + box +
+    (searchOnly ? '' : '<div class="cs-selects">' + (active === 'collection' && localMode ? collectionScopeSelect() : '') +
+      kindSelect + '</div>') + '</div>' +
+    '<div class="cs-status"><p id="query-count" class="cs-count"></p>' +
+    '<button type="button" class="cs-reset" data-search-action="reset" hidden>' + t('검색 초기화', 'Reset search') + '</button></div>' +
+    '<div id="collection-matches" class="cs-matches"></div>';
 }
 const feedTypes = {
   works: ['작품', 'Works'], artists: ['예술가', 'Artists'],
@@ -7513,16 +8072,20 @@ function updateResults() {
     refreshPdfOrder();
     return;
   }
-  const normalize = str => str.normalize('NFKC').toLocaleLowerCase();
-  const value = normalize(query.trim());
   const eligible = !localMode || (active === 'cosmos' && (serverWorkspace || feedType !== 'works' || feedScope))
     ? [] : state.works.filter(item => !item.trashedAt && (active !== 'cosmos' || isPublished(item)));
-  const localCards = eligible.filter(item => (kind === 'all' || item.kind === kind) &&
-    normalize([item.title.kr, item.title.en, item.artist.kr, item.artist.en, item.country].join(' ')).includes(value))
-    .map(item => card(item, active === 'collection')).join('');
+  // ELSOL 2026-12-15: Artist Edition search engine (collector-search.js). Private collection names and the collection
+  // scope apply only on the private Collection screen; COSMOS searches public fields only. One card per work.
+  const privateScope = active === 'collection';
+  const collections = privateScope ? privateCollections() : [];
+  const matched = window.CollectorSearch ? window.CollectorSearch.search(eligible, {query, kind,
+    scope: privateScope ? collectionScope : 'all', collections, audience: privateScope ? 'private' : 'public'}) : eligible;
+  const localCards = matched.map(item => card(item, active === 'collection')).join('');
+  if (privateScope) searchStatus(matched.length, eligible.length, collections);
   const publicCards = active === 'cosmos' && !['interest', 'wishlist'].includes(kind)
     ? feedItems.filter(item => !isCosmosCreatorHidden(item)).map(feedType === 'works' ? remoteCard : directoryCard).join('') : '';
   if (active === 'cosmos') {
+    Promise.resolve().then(() => searchStatus(byId('results')?.querySelectorAll('.art-card').length || 0, null, []));
     const localPreview = localMode && !serverWorkspace && feedType === 'works' && !feedScope;
     const publicSection = feedAvailable() ? '<section class="panel"><h3>' +
       t('Collector 공개 피드', 'Collector public feed') + '</h3><div class="card-grid feed-grid">' +
@@ -7805,6 +8368,7 @@ function navigate(page, focus = true) {
   active = page;
   query = '';
   kind = 'all';
+  collectionScope = 'all';
   if (page === 'add') { editId = null; uploadFields.clear(); }
   if (page === 'cosmos') { feedType = 'works'; feedScope = null; }
   render(focus);
@@ -7977,6 +8541,7 @@ function renderFailure(error) {
 }
 
 document.addEventListener('click', async event => {
+  if (searchClick(event)) return;
   const lang = event.target.closest('[data-lang]');
   if (lang) {
     if (busy) return;
@@ -8484,23 +9049,114 @@ function jumpViewer(jump) {
   if (jump.dataset.viewerJump === 'up') viewer.scrollTo?.({top: 0, behavior: reduce ? 'auto' : 'smooth'});
   else byId('viewer-title')?.scrollIntoView?.({block: 'start', behavior: reduce ? 'auto' : 'smooth'});
 }
-document.addEventListener('input', event => {
-  if (event.target.id !== 'query') return;
-  query = event.target.value;
+// ELSOL 2026-12-15 (Artist Edition bindEvents, apsearch1·apsearch2): real-time search 150 ms after typing stops,
+// never while a Hangul syllable is being composed; Enter / the search button search at once; × and Esc clear and
+// restore the full list. The result count is shown and spoken once typing pauses.
+let searchComposing = false;
+const runSearchSoon = (window.CollectorSearch?.debounce || ((fn) => fn))(() => runSearch(false),
+  window.CollectorSearch?.DEBOUNCE_MS ?? 150);
+function runSearch(now) {
+  const field = byId('query');
+  if (!field) return;
+  query = field.value;
   if (active === 'cosmos' && feedAvailable()) {
     resetFeed();
-    feedTimer = setTimeout(loadFeed, 220);
+    clearTimeout(feedTimer);
+    feedTimer = setTimeout(loadFeed, now ? 0 : 220);
   }
   updateResults();
+  announceSearchCount(field, now ? 250 : 700);
+}
+function announceSearchCount(field, delay) {
   // ELSOL 2026-12-13 VoiceOver: speak the result count once typing pauses (never the whole card list).
   clearTimeout(window.collectorSrCountTimer);
-  const searchField = event.target;
   window.collectorSrCountTimer = setTimeout(() => {
-    if (searchField !== byId('query')) return;
+    if (field !== byId('query')) return;
     const count = byId('results')?.querySelectorAll('.art-card').length || 0;
-    srAnnounce(t('검색 결과 ' + count + '건', count + (count === 1 ? ' result' : ' results')));
-  }, 700);
+    srAnnounce(t('검색 결과 ' + count + '점', count + (count === 1 ? ' result' : ' results')));
+  }, delay);
+}
+function searchStatus(count, total, collections) {
+  const status = byId('query-count');
+  if (!status) return;
+  const filtered = Boolean(query.trim()) || kind !== 'all' || (active === 'collection' && collectionScope !== 'all');
+  const loadedOnly = total === null && /^[\u3131-\u314e\s]+$/.test(query.trim());
+  status.textContent = total === null
+    ? (query.trim() ? t('검색 결과 ' + count + '점', count + (count === 1 ? ' result' : ' results')) +
+      (loadedOnly ? t(' · 초성은 이 화면에 불러온 공개 작품 안에서 찾습니다', ' · Initials search the public works already loaded here') : '') : '')
+    : filtered ? t('검색 결과 ' + count + '점 · 전체 ' + total + '점', count + ' of ' + total + ' works')
+      : t('전체 ' + total + '점', total + (total === 1 ? ' work' : ' works'));
+  const reset = main.querySelector('[data-search-action="reset"]');
+  if (reset) reset.hidden = !filtered;
+  const box = byId('collection-matches');
+  if (!box) return;
+  const hits = active === 'collection' && query.trim() && window.CollectorSearch
+    ? window.CollectorSearch.matchingCollections(state.works.filter(item => !item.trashedAt), collections, query)
+      .filter(entry => entry.id !== collectionScope) : [];
+  box.innerHTML = hits.length ? '<p class="cs-matches-title">' + t('이름이 일치하는 컬렉션', 'Matching collections') + '</p>' +
+    hits.slice(0, 12).map(entry => '<button type="button" class="cs-chip" data-search-action="scope" data-scope="' +
+      h(entry.id) + '">' + h(plainPair(entry.label) || entry.names[0] || '') + ' · ' +
+      t(entry.count + '점', entry.count + (entry.count === 1 ? ' work' : ' works')) + '</button>').join('') : '';
+}
+document.addEventListener('compositionstart', event => { if (event.target.id === 'query') searchComposing = true; });
+document.addEventListener('compositionend', event => {
+  if (event.target.id !== 'query') return;
+  searchComposing = false;
+  runSearchSoon();
 });
+document.addEventListener('input', event => {
+  if (event.target.id !== 'query') return;
+  if (searchComposing || event.isComposing) return;
+  runSearchSoon();
+});
+document.addEventListener('keydown', event => {
+  if (event.target.id !== 'query') return;
+  if (event.key === 'Escape' && event.target.value) {
+    event.preventDefault();
+    event.stopPropagation();
+    event.target.value = '';
+    runSearchSoon.cancel?.();
+    runSearch(true);
+  }
+});
+document.addEventListener('submit', event => {
+  if (event.target.id !== 'collector-search-form') return;
+  event.preventDefault();
+  searchComposing = false;
+  runSearchSoon.cancel?.();
+  runSearch(true);
+});
+// Called first by the main click listener, so the page keeps one click listener.
+function searchClick(event) {
+  const control = event.target.closest?.('[data-search-action]');
+  if (!control || !main.contains(control)) return false;
+  const field = byId('query');
+  const action = control.dataset.searchAction;
+  if (action === 'clear' && field) {
+    field.value = '';
+    runSearchSoon.cancel?.();
+    runSearch(true);
+    field.focus({preventScroll: true});
+  }
+  if (action === 'reset') {
+    query = '';
+    kind = 'all';
+    collectionScope = 'all';
+    runSearchSoon.cancel?.();
+    render(false);
+    if (active === 'cosmos') void loadFeed();
+    byId('query')?.focus({preventScroll: true});
+    announceSearchCount(byId('query'), 250);
+  }
+  if (action === 'scope' && active === 'collection') {
+    collectionScope = control.dataset.scope || 'all';
+    query = '';
+    render(false);
+    byId('collection-scope')?.focus({preventScroll: true});
+    announceSearchCount(byId('query'), 250);
+  }
+  return true;
+}
 document.addEventListener('dragover', event => {
   if (event.target.closest('[data-artwork-drop]') && Array.from(event.dataTransfer?.types || []).includes('Files')) {
     event.preventDefault();
@@ -8619,7 +9275,12 @@ async function useArtworkDraft(action) {
 
 document.addEventListener('change', event => {
   const control = event.target;
-  if (control.id === 'kind') { kind = control.value; updateResults(); }
+  if (control.id === 'kind') { kind = control.value; updateResults(); announceSearchCount(byId('query'), 250); }
+  if (control.id === 'collection-scope') {
+    collectionScope = control.value || 'all';
+    updateResults();
+    announceSearchCount(byId('query'), 250);
+  }
   if (active === 'pdf' && localMode && control.dataset.pick) {
     const id = control.dataset.pick;
     if (!control.checked) pdfSelection.delete(id);

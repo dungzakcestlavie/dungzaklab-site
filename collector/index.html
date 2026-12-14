@@ -7315,6 +7315,25 @@ if (window.CollectorNative?.enabled) {
     });
   }
 
+  // Move works from one collection to another in one step: only collectionIds and the two collections' order and cover
+  // change. Image, captions, code / QR address, ownership and private records of each work stay exactly as they were.
+  function moveWorks(collections, works, workIds, fromId, toId) {
+    if (!fromId || !toId || fromId === toId || !collections.some(item => item.id === toId)) return {collections, works};
+    const targets = new Set(workIds);
+    const moved = new Set();
+    const nextWorks = works.map(work => {
+      if (!targets.has(work.id) || work.trashedAt) return work;
+      const current = hasIds(work) ? work.collectionIds : [];
+      if (!current.includes(fromId)) return work;
+      moved.add(work.id);
+      return {...work, collectionIds: [...new Set([...current.filter(id => id !== fromId), toId])]};
+    });
+    const nextCollections = collections.map(item => item.id !== fromId ? item : {...item,
+      workOrder: (item.workOrder || []).filter(id => !moved.has(id)),
+      coverWorkId: moved.has(item.coverWorkId) ? '' : item.coverWorkId});
+    return {collections: nextCollections, works: nextWorks, moved: moved.size};
+  }
+
   // Converting legacy collection names into id-based collections. Pure: returns the plan and the new state.
   // The legacy `collection` text on each work is left untouched (lossless, reversible by dropping collectionIds).
   function planLegacyMigration(collections, works, makeId, now) {
@@ -7380,7 +7399,7 @@ if (window.CollectorNative?.enabled) {
     REGISTRY_KEY, ONLY_KEY, PDF_LIMIT, NAME_LIMIT, INTRO_LIMIT, ID,
     normalizeCollection, normalizeCollections, unpackProfile, packProfile, idsOf, hasIds, legacyName,
     worksIn, counts, legacyGroups, unassigned, search, create, update, remove, moveCollection, moveWork,
-    setMembership, planLegacyMigration, verifyMigration, catalogueSelection, collectionCount, readRecent, pushRecent
+    setMembership, moveWorks, planLegacyMigration, verifyMigration, catalogueSelection, collectionCount, readRecent, pushRecent
   });
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.CollectorCollections = api;
@@ -7786,7 +7805,7 @@ function clearWorkspace() {
   migrationCount = 0;
   state = {profile: null, works: [], collections: []};
   pdfSelection.clear();
-  collectionView = {id: '', query: '', page: 1, workPage: 1, select: false, picked: new Set()};
+  collectionView = {id: '', query: '', page: 1, select: false, picked: new Set()};
   shareableCatalogue = undefined;
   previewItem = viewerEntry = viewerTrigger = undefined;
   if (window.DZ_CAPTION_READER?.isOpen?.()) {
@@ -7826,7 +7845,7 @@ const toStored = value => {
   return {...rest, profile: CC.packProfile(value?.profile ?? null, collections || [])};
 };
 let pdfCollection = '';
-let collectionView = {id: '', query: '', page: 1, workPage: 1, select: false, picked: new Set()};
+let collectionView = {id: '', query: '', page: 1, select: false, picked: new Set()};
 
 const t = (kr, en) => mode === 'KREN' ? kr + ' · ' + en : mode === 'EN' ? en : kr;
 const h = value => String(value ?? '').replace(/[&<>"']/g, char =>
@@ -9484,7 +9503,6 @@ async function saveReferenceEdit(id, data) {
 // A collection is a section with a permanent id (collections.js). Selecting it shows its works in the same
 // artwork grid and viewer as everywhere else. Renaming, reordering and adding or removing works keep the id.
 const COLLECTION_PAGE = 24;
-const WORK_PAGE = 48;
 const collectionName = item => bilingual(item?.name) || t('이름 없는 컬렉션', 'Untitled collection');
 const collectionPlain = item => plainText(collectionName(item));
 function findCollection(id) { return (state.collections || []).find(item => item.id === id); }
@@ -9517,12 +9535,16 @@ function selectionBar() {
   const list = state.collections || [];
   if (!collectionView.select) return '';
   const picked = collectionView.picked.size;
+  const inside = findCollection(collectionView.id);
+  // Inside a collection the target starts at another collection, so "move" is one step.
+  const bulkDefault = inside ? (list.find(item => item.id !== inside.id) || inside).id : collectionView.id;
   return '<div class="collection-bulk" role="group" aria-label="' + h(t('여러 작품 컬렉션 변경', 'Change collections for several works')) + '">' +
     '<p role="status" id="collection-picked">' + t('선택한 작품', 'Selected works') + ' ' + picked + '</p>' +
     (list.length ? '<label>' + t('컬렉션', 'Collection') + '<select id="collection-bulk-target">' +
-      list.map(item => '<option value="' + h(item.id) + '"' + (item.id === collectionView.id ? ' selected' : '') + '>' +
+      list.map(item => '<option value="' + h(item.id) + '"' + (item.id === bulkDefault ? ' selected' : '') + '>' +
         h(collectionPlain(item)) + '</option>').join('') + '</select></label>' +
-      actions(button('collection-bulk-add', t('선택한 작품을 컬렉션에 추가', 'Add selected works')),
+      actions((inside && list.length > 1 ? button('collection-bulk-move', t('선택한 작품을 이 컬렉션으로 옮기기', 'Move selected works there')) : ''),
+        button('collection-bulk-add', t('선택한 작품을 컬렉션에 추가', 'Add selected works')),
         button('collection-bulk-remove', t('선택한 작품을 컬렉션에서 빼기', 'Remove selected works')))
       : notice(t('먼저 컬렉션을 만들어 주세요.', 'Create a collection first.'))) +
     actions(button('collection-select', t('선택 끝내기', 'Finish selecting'))) + '</div>';
@@ -9554,7 +9576,7 @@ function collection() {
         selectToggle, button('collection-delete', t('컬렉션 삭제', 'Delete collection'), open.id)) +
       (open.public ? notice(t('컬렉션을 공개해도 각 작품은 작품별 공개 승인과 이미지 사용 권한이 있을 때만 공개됩니다. 구입가·구입처·메모·소장 이력·문서는 공개되지 않습니다.',
         'Even in a public collection, each work appears only with its own publication approval and image permission. Prices, places, notes, history and documents are never public.')) : '') +
-      selectionBar() + filters() + '<div id="results" class="card-grid feed-grid"></div><div id="collection-more"></div>' +
+      selectionBar() + filters() + '<div id="results" class="card-grid feed-grid"></div>' +
       (works.length > 1 ? '<details class="collection-reorder"><summary>' + t('작품 순서 바꾸기', 'Reorder works') + '</summary><ol>' +
         works.map((work, index) => '<li>' + titleOf(work) + actions(
           '<button type="button" data-action="collection-work-up" data-id="' + h(work.id) + '"' + (index === 0 ? ' disabled' : '') +
@@ -9568,7 +9590,7 @@ function collection() {
       actions(button('collection-back', '← ' + t('모든 컬렉션', 'All collections'))) +
       '<header class="collection-head"><h3>' + h(legacyOpen) + '</h3><p class="collection-meta">' +
       t('이전 방식으로 저장된 컬렉션 이름입니다.', 'A collection name saved the earlier way.') + '</p></header>' +
-      filters() + '<div id="results" class="card-grid feed-grid"></div><div id="collection-more"></div></section>';
+      filters() + '<div id="results" class="card-grid feed-grid"></div></section>';
   }
   const found = CC.search(list, collectionView.query);
   const shown = found.slice(0, COLLECTION_PAGE * collectionView.page);
@@ -9596,7 +9618,7 @@ function collection() {
       actions(button('collection-migrate', t('고유 ID 컬렉션으로 바꾸기', 'Convert to collections with IDs'))) + '</section>' : '') +
     '<section aria-labelledby="all-works-title"><h3 id="all-works-title">' + t('모든 작품', 'All works') + '</h3>' +
     actions(selectToggle) + selectionBar() + filters() +
-    '<div id="results" class="card-grid feed-grid"></div><div id="collection-more"></div></section>' + trash + '</section>';
+    '<div id="results" class="card-grid feed-grid"></div></section>' + trash + '</section>';
 }
 // Works shown in the Collection page grid (all works, one collection or one legacy name).
 function collectionPageWorks() {
@@ -9695,14 +9717,13 @@ async function collectionAction(action, id, target) {
   if (action === 'collection-open' || action === 'collection-back' || action === 'collection-open-legacy') {
     const legacy = action === 'collection-open-legacy' ? CC.legacyGroups(state.works)[Number(id)] : null;
     collectionView = {...collectionView, id: action === 'collection-back' ? '' : legacy ? 'legacy:' + legacy.name : id,
-      select: false, picked: new Set(), workPage: 1};
+      select: false, picked: new Set()};
     query = '';
     render(true);
     if (action === 'collection-open') CC.pushRecent(window.localStorage, [id]);
     return;
   }
   if (action === 'collection-more') { collectionView.page += 1; render(); return focusAfter('#collection-grid li:last-child .collection-open'); }
-  if (action === 'collection-more-works') { collectionView.workPage += 1; updateResults(); return; }
   if (action === 'collection-select') {
     collectionView = {...collectionView, select: !collectionView.select, picked: new Set()};
     render();
@@ -9746,6 +9767,26 @@ async function collectionAction(action, id, target) {
     collectionView = {...collectionView, id: '', select: false, picked: new Set()};
     render(true);
     return report(t('컬렉션을 삭제했습니다. 작품은 그대로 있습니다.', 'Collection deleted. The works are kept.'));
+  }
+  if (action === 'collection-bulk-move') {
+    const fromId = collectionView.id;
+    const targetId = byId('collection-bulk-target')?.value;
+    const ids = [...collectionView.picked];
+    if (!findCollection(fromId) || !findCollection(targetId) || targetId === fromId) {
+      return report(t('옮길 다른 컬렉션을 골라 주세요.', 'Choose another collection to move to.'));
+    }
+    if (!ids.length) return report(t('작품을 선택해 주세요.', 'Select at least one work.'));
+    let moved = 0;
+    await commit(current => {
+      const next = CC.moveWorks(current.collections || [], current.works, ids, fromId, targetId);
+      moved = next.moved || 0;
+      return {...current, collections: next.collections, works: next.works};
+    });
+    CC.pushRecent(window.localStorage, [targetId]);
+    collectionView = {...collectionView, select: false, picked: new Set()};
+    render();
+    return report(t('작품 ' + moved + '점을 ' + collectionPlain(findCollection(targetId)) + '(으)로 옮겼습니다.',
+      moved + ' works moved to ' + collectionPlain(findCollection(targetId)) + '.'));
   }
   if (action === 'collection-bulk-add' || action === 'collection-bulk-remove') {
     const targetId = byId('collection-bulk-target')?.value;
@@ -10082,23 +10123,18 @@ function updateResults() {
     return;
   }
   if (active === 'collection' && localMode) {
-    // ELSOL 2026-12-15 final integration: collection pages (collections.js) searched with the Artist Edition search
-    // engine (collector-search.js). Inside an open collection the search runs over that collection's works only;
-    // on the all-works page the collection scope select applies. Private collection names stay private.
-    const base = collectionPageWorks();
+    // ELSOL 2026-12-15: the collection pages use the same search engine (collector-search.js) with the owner's private
+    // collection names. Inside one collection the pool is that collection in its own order; the overview keeps the
+    // scope selector. Every match is shown, as in the Artist search (one card per work); select mode adds a checkbox.
     const collections = privateCollections();
-    const matches = window.CollectorSearch ? window.CollectorSearch.search(base, {query, kind,
-      scope: collectionView.id ? 'all' : collectionScope, collections, audience: 'private'})
-      : base.filter(item => kind === 'all' || item.kind === kind);
-    searchStatus(matches.length, base.length, collections);
-    const shown = matches.slice(0, WORK_PAGE * collectionView.workPage);
-    result.innerHTML = shown.map(item => collectionView.select
+    const pool = collectionPageWorks();
+    const matches = window.CollectorSearch ? window.CollectorSearch.search(pool, {query, kind,
+      scope: collectionView.id ? 'all' : collectionScope, collections, audience: 'private'}) : pool;
+    result.innerHTML = matches.map(item => collectionView.select
       ? card(item, true).replace(/<\/article>$/, '<label class="collection-pick"><input type="checkbox" data-collection-pick="' +
         h(item.id) + '"' + (collectionView.picked.has(item.id) ? ' checked' : '') + '> ' + t('선택', 'Select') + '</label></article>')
       : card(item, true)).join('') || empty();
-    const more = byId('collection-more');
-    if (more) more.innerHTML = matches.length > shown.length ? actions(button('collection-more-works',
-      t('작품 더 보기', 'Show more works') + ' (' + (matches.length - shown.length) + ')')) : '';
+    searchStatus(matches.length, pool.length, collections);
     return;
   }
   const eligible = !localMode || (active === 'cosmos' && (serverWorkspace || feedType !== 'works' || feedScope))
@@ -10697,7 +10733,7 @@ document.addEventListener('click', async event => {
       window.scrollTo?.({top: 0, left: 0, behavior: 'instant'});
       return;
     }
-    if (action === 'navigate' && id === 'collection') collectionView = {...collectionView, id: '', select: false, picked: new Set(), workPage: 1};
+    if (action === 'navigate' && id === 'collection') collectionView = {...collectionView, id: '', select: false, picked: new Set()};
     if (action === 'navigate' && Object.hasOwn(pages, id) && (id !== 'settings' || serverWorkspace) && (id !== 'admin' || isAdminRole())) {
       if (publicEntry && !localMode && ['profile', 'collection', 'add', 'pdf'].includes(id)) {
         await enterLocal(id);
@@ -11265,7 +11301,7 @@ function searchStatus(count, total, collections) {
   if (reset) reset.hidden = !filtered;
   const box = byId('collection-matches');
   if (!box) return;
-  const hits = active === 'collection' && query.trim() && window.CollectorSearch
+  const hits = active === 'collection' && !collectionView.id && query.trim() && window.CollectorSearch
     ? window.CollectorSearch.matchingCollections(state.works.filter(item => !item.trashedAt), collections, query)
       .filter(entry => entry.id !== collectionScope) : [];
   box.innerHTML = hits.length ? '<p class="cs-matches-title">' + t('이름이 일치하는 컬렉션', 'Matching collections') + '</p>' +
@@ -11657,7 +11693,7 @@ document.addEventListener('submit', async event => {
       const savedId = await saveCollectionForm(form);
       form.dataset.dirty = 'false';
       viewer.close();
-      collectionView = {...collectionView, id: savedId, select: false, picked: new Set(), workPage: 1};
+      collectionView = {...collectionView, id: savedId, select: false, picked: new Set()};
       navigate('collection');
       report(t('컬렉션을 저장했습니다.', 'Collection saved.'));
     } catch (error) {

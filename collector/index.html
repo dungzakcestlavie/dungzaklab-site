@@ -5184,13 +5184,18 @@ module.exports = QRCode;
     });
   } catch (_) { return; }
 
-  // ELSOL 2026-12-14 hotfix: Collector accounts are paused until the independent Collector Firebase
-  // (archivepro-collector) is verified. This page must not create or use Collector sessions in the Artist
-  // project. Only the Collector named app is signed out; Artist Edition sessions are untouched.
-  var PAUSED = ['signIn', 'register', 'verifyEmail', 'requestPasswordReset', 'finishPasswordReset',
+  // ELSOL 2026-12-15: sign-in button and sheet restored (standby). Collector accounts open only on the independent
+  // Collector Firebase (archivepro-collector) once it is verified; until then every account action answers with a
+  // clear notice and never signs in, signs up or sends mail through the Artist project. A leftover Collector session
+  // on this page is signed out; Artist Edition sessions (a separate app) are untouched.
+  var STANDBY = ['signIn', 'register', 'verifyEmail', 'requestPasswordReset', 'finishPasswordReset',
     'updateAccount', 'deleteAccount', 'socialSignIn', 'appleSignIn'];
-  var paused = {};
-  Object.keys(engine).forEach(function (k) { if (PAUSED.indexOf(k) === -1) paused[k] = engine[k]; });
+  var standby = {};
+  Object.keys(engine).forEach(function (k) {
+    standby[k] = STANDBY.indexOf(k) === -1 ? engine[k]
+      : function () { return Promise.reject(Object.assign(new Error('Collector sign-in is on standby.'), { code: 'collector/standby' })); };
+  });
+  standby.standby = true;
   Promise.resolve(engine.ready()).then(function () { if (engine.currentUid()) return engine.signOut(); }).catch(function () {});
 
   window.archiveProAuthUi = Object.freeze({
@@ -5199,7 +5204,7 @@ module.exports = QRCode;
     uid: function () { return engine.currentUid(); },
     idToken: function (force) { return engine.idToken(force); },
     claims: function (force) { return engine.claims(force); },
-    engine: paused // ELSOL 2026-12-14 hotfix: account actions paused
+    engine: standby // ELSOL 2026-12-15: sheet restored, account actions on standby
   });
 
 
@@ -5259,13 +5264,13 @@ module.exports = QRCode;
   } catch (_) {}
 
   var last = '';
-  integration.configure(Object.assign({ authDriver: paused }, cosmos));
+  integration.configure(Object.assign({ authDriver: standby }, cosmos));
   engine.onChange(function (state) {
     if (state.user && state.user.uid) { Promise.resolve(engine.signOut()).catch(function () {}); } // hotfix: no Collector session in the Artist project
     var key = state.status + ':' + ((state.user && state.user.uid) || '');
     if (key === last) return;
     last = key;
-    integration.configure({ authDriver: paused }); // dispatches collector:services-changed → app refresh
+    integration.configure({ authDriver: standby }); // dispatches collector:services-changed → app refresh
   });
 })();
 
@@ -5363,6 +5368,7 @@ html.ap-sheet-open { overflow: hidden; }
 .ap-sheet-link { color: var(--sheet-gold-strong); text-underline-offset: 3px; display: inline-block; min-height: 44px; line-height: 44px; padding: 0 4px; }
 .ap-sheet-msg { margin: 0; min-height: 1.5em; font-size: 1rem; line-height: 1.5; color: var(--sheet-ink); overflow-wrap: anywhere; }
 .ap-sheet-msg-error { color: var(--sheet-error); font-weight: 700; }
+.ap-sheet-standby { color: var(--sheet-ink); font-weight: 700; padding: .6em .75em; border: 1px solid currentColor; border-radius: 8px; } /* ELSOL 2026-12-15 standby notice */
 .ap-sheet :focus-visible { outline: 3px solid #F6DC94; outline-offset: 3px; }
 
 /* High contrast (Aa 보기 설정 · 고대비) */
@@ -5473,7 +5479,9 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-btn.ap-sheet-apple:hover:not
     otherAccount: { kr: '다른 계정으로 로그인', en: 'Use another account' },
     connecting: { kr: '연결 중...', en: 'Connecting...' },
     signingIn: { kr: '로그인 중...', en: 'Signing in...' },
-    signingUp: { kr: '가입 중...', en: 'Signing up...' }
+    signingUp: { kr: '가입 중...', en: 'Signing up...' },
+    standby: { kr: 'Collector 전용 로그인을 준비하고 있습니다. 준비가 끝나면 이 화면에서 바로 로그인·회원가입하실 수 있습니다. 작품 보기, COSMOS, 이 브라우저의 작업 공간은 지금도 이용하실 수 있습니다.',
+      en: 'Collector sign-in is being set up on its own server. You can sign in or sign up here as soon as it is ready. Viewing works, COSMOS and this browser\'s workspace are available now.' }
   };
   var ERR = {
     'auth/invalid-email': { kr: '이메일 형식이 올바르지 않습니다.', en: 'The email address is not valid.' },
@@ -5489,7 +5497,8 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-btn.ap-sheet-apple:hover:not
     'auth/cancelled-popup-request': { kr: '로그인 창이 닫혔습니다.', en: 'The sign-in window was closed.' },
     'auth/popup-blocked': { kr: '팝업이 차단되었습니다. 팝업 허용 후 다시 시도해 주세요.', en: 'The pop-up was blocked. Allow pop-ups and try again.' },
     'auth/account-exists-with-different-credential': { kr: '같은 이메일로 다른 방법(Google 또는 이메일)으로 가입한 계정이 있습니다. 원래 방법으로 로그인해 주세요. 계정은 자동으로 합치지 않습니다.', en: 'An account with this email uses a different sign-in method (Google or email). Please use that method. Accounts are never merged automatically.' },
-    'auth/unauthorized-domain': { kr: '이 주소에서는 로그인을 사용할 수 없습니다.', en: 'Sign-in is not available on this address.' }
+    'auth/unauthorized-domain': { kr: '이 주소에서는 로그인을 사용할 수 없습니다.', en: 'Sign-in is not available on this address.' },
+    'collector/standby': T.standby
   };
   var GENERIC = { kr: '요청을 처리할 수 없습니다. 잠시 후 다시 시도해 주세요.', en: 'The request could not be completed. Please try again.' };
 
@@ -5634,7 +5643,7 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-btn.ap-sheet-apple:hover:not
       busy(btn, true);
       engine.requestPasswordReset({ email: f.email.value }).then(function (r) {
         msg(r.status === 'ok' ? t('resetSent') : t('x', { x: ERR['auth/invalid-email'] }), r.status !== 'ok');
-      }).then(function () { busy(btn, false); });
+      }, function (err) { msg(errText(err), true); }).then(function () { busy(btn, false); }); // 2026-12-15: standby notice
     });
     panel.querySelector('.ap-sheet-back').addEventListener('click', function () { show('login'); });
   }
@@ -5651,8 +5660,8 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-btn.ap-sheet-apple:hover:not
       '<p class="ap-sheet-msg" role="status" aria-live="polite"></p>';
     panel.querySelector('.ap-sheet-verify').addEventListener('click', function (e) {
       var btn = e.currentTarget; busy(btn, true);
-      engine.verifyEmail().then(function (s) { if (s.status === 'authenticated') after(s); else msg(t('verifyStill')); })
-        .then(function () { busy(btn, false); });
+      engine.verifyEmail().then(function (s) { if (s.status === 'authenticated') after(s); else msg(t('verifyStill')); },
+        function (err) { msg(errText(err), true); }).then(function () { busy(btn, false); });
     });
     panel.querySelector('.ap-sheet-other').addEventListener('click', function () { engine.signOut().then(function () { show('login'); }); });
   }
@@ -5665,6 +5674,13 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-btn.ap-sheet-apple:hover:not
   function render() {
     closeBtn.setAttribute('aria-label', t('close'));
     ({ login: renderLogin, signup: renderSignup, reset: renderReset, verify: renderVerify }[view] || renderLogin)();
+    if (engine.standby) {   // ELSOL 2026-12-15: clear status while Collector sign-in is on standby
+      var note = document.createElement('p');
+      note.className = 'ap-sheet-note ap-sheet-standby';
+      note.setAttribute('role', 'status');
+      note.textContent = t('standby');
+      panel.insertBefore(note, panel.firstChild);
+    }
     panel.scrollTop = 0;
   }
   function show(v) { view = v; render(); var first = panel.querySelector('input, button:not([disabled])'); if (first) first.focus(); }

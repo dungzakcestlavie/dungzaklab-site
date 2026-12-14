@@ -1275,6 +1275,13 @@
   #viewer[data-caption-large="true"] .fsv-description { font-size: calc(1.5rem * max(1, var(--caption-scale, 1) / var(--ui-scale, 1))); line-height: 1.7; }
   #viewer[data-caption-large="true"] #viewer-title { font-size: calc(2.2rem * max(1, var(--caption-scale, 1) / var(--ui-scale, 1))); }
   #viewer[data-caption-large="true"] .viewer-zoom { display: none; }
+  /* ELSOL 2026-12-15 접근성: 확대 중에만 보이는 작품 이동 버튼 (제스처 대체). 44px 터치 영역, 확대 그룹과 같은 결. */
+  #viewer .viewer-pan:not([hidden]) { display: inline-flex; align-items: center; gap: 4px; padding: 2px; border-radius: 24px; border: 1px solid rgba(212, 180, 109, .3); }
+  #viewer .viewer-pan button:not(#elsol-specificity) {
+    inline-size: 44px; min-inline-size: 44px; block-size: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 999px;
+    background: transparent; color: var(--fsv-gold-bright); font-size: 18px; box-shadow: none;
+  }
+  #viewer[data-caption-large="true"] .viewer-pan { display: none; }
   #viewer .viewer-jump-bar { display: none; }
   /* Artist phone lightbox-stage gutters (6/8 px). Keep both arrows in the
      close control band so even a panoramic work retains the full width. */
@@ -1314,6 +1321,11 @@
       position: absolute !important; inline-size: 1px !important; min-inline-size: 0 !important; block-size: 1px !important;
       min-height: 0 !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important;
       clip: rect(0 0 0 0) !important; clip-path: inset(50%) !important; border: 0 !important; opacity: 1 !important; }
+    /* ELSOL 2026-12-15 접근성: 외부 키보드로 초점이 오면 화살표를 44px로 다시 보여 줍니다 (WCAG 2.4.7, 보이지 않는 초점 방지). */
+    html #viewer .fsv-nav:not(#elsol-specificity):focus-visible {
+      inline-size: 44px !important; min-inline-size: 44px !important; block-size: 44px !important; min-height: 44px !important;
+      margin: 0 !important; overflow: visible !important; clip: auto !important; clip-path: none !important;
+      border: 1px solid rgba(240, 201, 110, .45) !important; top: calc(env(safe-area-inset-top) + 2px) !important; }
     html #viewer .fsv-stage:not(#elsol-specificity) {
       padding: max(46px, calc(env(safe-area-inset-top) + 46px)) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
     html #viewer .image-viewport:not(#elsol-specificity) {
@@ -2352,9 +2364,9 @@
     <div class="aa-group" role="group" aria-labelledby="aa-text-label">
       <span class="aa-group-title" id="aa-text-label" data-aa-label="text">글자 크기</span>
       <div class="aa-stepper">
-        <button id="aa-text-minus" type="button" data-aa-name="textDown" aria-label="글자 작게">Aa−</button>
+        <button id="aa-text-minus" type="button" data-aa-name="textDown" aria-label="글자 작게 Aa−">Aa−</button>
         <output id="aa-text-value" aria-labelledby="aa-text-label" for="aa-text-minus aa-text-plus">100%</output>
-        <button id="aa-text-plus" type="button" data-aa-name="textUp" aria-label="글자 크게">Aa+</button>
+        <button id="aa-text-plus" type="button" data-aa-name="textUp" aria-label="글자 크게 Aa+">Aa+</button>
       </div>
     </div>
     <div class="aa-group" role="group" aria-labelledby="aa-image-label">
@@ -2366,9 +2378,9 @@
       </div>
     </div>
     <div class="aa-group">
-      <button class="aa-switch" id="aa-contrast" type="button" aria-pressed="false" aria-labelledby="aa-contrast-label">
+      <button class="aa-switch" id="aa-contrast" type="button" aria-pressed="false" aria-labelledby="aa-contrast-label aa-contrast-state">
         <span data-aa-label="contrast" id="aa-contrast-label">고대비</span>
-        <span id="aa-contrast-state" aria-hidden="true">OFF</span>
+        <span id="aa-contrast-state">OFF</span>
       </button>
     </div>
     <div class="aa-group">
@@ -2447,6 +2459,14 @@
     else status.replaceChildren();
   }
 
+  // ELSOL 2026-12-15 접근성: Aa 버튼으로 바꾼 크기를 한 번 말합니다 (예: "글자 크기 150%").
+  function speakValue(type) {
+    const [kr, en] = labels[type];
+    const text = (language === 'EN' ? en : language === 'KREN' ? kr + ' · ' + en : kr) + ' ' + values[type] + '%';
+    if (window.ArchiveProA11y) window.ArchiveProA11y.announce(text, { key: 'aa-' + type });
+    else if (!statusKey) status.textContent = text;   // a storage warning already in the status stays readable
+  }
+
   function apply() {
     root.dataset.textScale = String(values.text); // ELSOL 2026-12-13: read-only mirror for responsive grids
     for (const type of ['ui', 'card', 'caption', 'bio']) {
@@ -2513,7 +2533,9 @@
     const output = document.getElementById('aa-' + type + '-value');
     fieldControls[type] = { decrease, increase, output };
     function adjust(control, direction) {
+      const before = values[type];
       setScale(type, steps[steps.indexOf(values[type]) + direction]);
+      if (values[type] !== before) speakValue(type);
       if (typeof requestAnimationFrame !== 'function') return;
       requestAnimationFrame(() => {
         if (!settings.open || !control.isConnected) return;
@@ -2562,7 +2584,10 @@
     if (summaryTitle) markAa(summaryTitle);
     for (const button of settings.querySelectorAll('[data-aa-name]')) {
       const [kr, en] = labels[button.dataset.aaName];
-      button.setAttribute('aria-label', language === 'KREN' ? kr + ' · ' + en : language === 'EN' ? en : kr);
+      const name = language === 'KREN' ? kr + ' · ' + en : language === 'EN' ? en : kr;
+      // 보이는 글자(Aa−·Aa+)를 이름에 포함해 음성 제어로도 누를 수 있게 합니다 (WCAG 2.5.3).
+      const visible = String(button.textContent || '').trim();
+      button.setAttribute('aria-label', /[A-Za-z가-힣]/.test(visible) && !name.includes(visible) ? name + ' ' + visible : name);
     }
     if (statusKey) setLabel(status, statusKey);
   };
@@ -2586,6 +2611,306 @@
 <main class="shell" id="main" tabindex="-1"></main>
 <!-- ELSOL 2026-12-13 VoiceOver: one persistent polite live region (outside the re-rendered main) -->
 <div id="collector-sr-live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+<script>
+/* ARCHIVE PRO common accessibility engine (ELSOL 2026-12-15 · VoiceOver · TalkBack · keyboard).
+ * Principles reused from Artist Edition a11y/screenreader-core.js (read only, not changed):
+ *   one polite live region, never announce whole result lists, focus moves into a modal and returns to its opener,
+ *   the content behind a modal is not reachable, visible text stays the accessible name.
+ * Edition-neutral: no Collector selectors. Collector, COSMOS and a future Gallery Edition call the same API:
+ *   ArchiveProA11y.announce(text, {key, delay})   — spoken once (duplicates within 1.5 s dropped), inside an open modal too
+ *   ArchiveProA11y.keepFocus(container, render)   — re-render without losing the reader's place
+ *   ArchiveProA11y.openModal(node, {opener, onClose, label, initial, remove}) — non-native overlays: focus in, background inert, focus back
+ *   Automatic: any visible [role=dialog][aria-modal=true] makes the rest of the page inert until it hides again;
+ *   unnamed close buttons get a localized name; focus lost by a re-render, a rotation or a fold change is restored.
+ * It never reads, changes or sends artwork, account or payment data. */
+(function () {
+  'use strict';
+  if (window.ArchiveProA11y) return;
+  var doc = document, root = doc.documentElement;
+  var DEDUPE_MS = 1500;
+
+  function language() {
+    var mode = root.dataset ? root.dataset.mode : '';
+    if (mode === 'KREN') return 'kren';
+    return root.lang === 'en' ? 'en' : 'ko';
+  }
+  function T(ko, en) {
+    var l = language();
+    return l === 'kren' ? ko + ' · ' + en : l === 'en' ? en : ko;
+  }
+  function visible(node) {
+    if (!node || !node.isConnected || node.hidden) return false;
+    if (node.closest && node.closest('[hidden], [inert]')) return false;
+    var style = window.getComputedStyle ? getComputedStyle(node) : null;
+    return !style || (style.display !== 'none' && style.visibility !== 'hidden');
+  }
+  function focusables(scope) {
+    return Array.prototype.filter.call(scope.querySelectorAll(
+      'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), ' +
+      'textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])'), function (node) {
+      return visible(node) && node.getClientRects().length > 0;
+    });
+  }
+  function focus(node) {
+    if (!node || !node.isConnected) return false;
+    try { node.focus({preventScroll: true}); } catch (e) { try { node.focus(); } catch (e2) { return false; } }
+    return doc.activeElement === node;
+  }
+
+  // ---- 1 · Announcements: one region per layer, the newest open modal first (outside text is inert there) ----
+  var regions = new WeakMap();
+  var last = {text: '', at: 0};
+  var timers = {};
+  function topModal() {
+    var open = Array.prototype.filter.call(doc.querySelectorAll('dialog[open], [role="dialog"][aria-modal="true"], ' +
+      '[role="alertdialog"][aria-modal="true"]'), function (node) {
+      return node.tagName === 'DIALOG' ? (node.matches(':modal') || node.hasAttribute('open')) && visible(node) : visible(node);
+    });
+    return open.length ? open[open.length - 1] : null;
+  }
+  function regionFor(layer) {
+    if (!layer) return doc.getElementById('collector-sr-live') || doc.querySelector('[data-a11y-live]') || pageRegion();
+    var region = regions.get(layer);
+    if (region && region.isConnected && layer.contains(region)) return region;
+    region = doc.createElement('div');
+    region.className = 'sr-only';
+    region.setAttribute('role', 'status');
+    region.setAttribute('aria-live', 'polite');
+    region.setAttribute('aria-atomic', 'true');
+    region.setAttribute('data-a11y-live', '');
+    layer.appendChild(region);
+    regions.set(layer, region);
+    return region;
+  }
+  function pageRegion() {
+    var region = doc.createElement('div');
+    region.className = 'sr-only';
+    region.setAttribute('role', 'status');
+    region.setAttribute('aria-live', 'polite');
+    region.setAttribute('aria-atomic', 'true');
+    region.setAttribute('data-a11y-live', '');
+    doc.body.appendChild(region);
+    return region;
+  }
+  function speak(text) {
+    text = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!text) return;
+    var now = Date.now();
+    if (text === last.text && now - last.at < DEDUPE_MS) return;   // same words twice in a row: say them once
+    last = {text: text, at: now};
+    var region = regionFor(topModal());
+    // a region that is re-created inside a dialog needs one tick before the text arrives, or it is not spoken
+    region.textContent = '';
+    setTimeout(function () { region.textContent = text; }, 60);
+  }
+  function announce(text, options) {
+    options = options || {};
+    if (!options.key) return speak(text);
+    clearTimeout(timers[options.key]);                        // latest wins for a running control (zoom, search, pan)
+    timers[options.key] = setTimeout(function () { speak(text); }, options.delay == null ? 350 : options.delay);
+  }
+
+  // ---- 2 · Modal layers: background inert while a modal is visible, focus back to the opener afterwards ----
+  var layers = [];   // {node, saved:[{node, inert, hidden}], opener}
+  function lockBehind(node) {
+    var saved = [];
+    var chain = node;
+    while (chain && chain !== doc.body && chain.parentElement) {
+      Array.prototype.forEach.call(chain.parentElement.children, function (sibling) {
+        if (sibling === chain || /^(SCRIPT|STYLE|TEMPLATE|LINK|META)$/.test(sibling.tagName)) return;
+        if (sibling.tagName === 'DIALOG' && sibling.open) return;
+        // a click-to-close backdrop is empty: keep it clickable, it has nothing a screen reader could reach
+        if (!sibling.childElementCount && !String(sibling.textContent || '').trim()) return;
+        if (sibling.hasAttribute('data-a11y-live') || sibling.id === 'collector-sr-live') return;
+        saved.push({node: sibling, inert: sibling.hasAttribute('inert'), hidden: sibling.getAttribute('aria-hidden')});
+        sibling.setAttribute('inert', '');
+        sibling.setAttribute('aria-hidden', 'true');
+      });
+      chain = chain.parentElement;
+    }
+    return saved;
+  }
+  function unlock(saved) {
+    saved.forEach(function (entry) {
+      if (!entry.inert) entry.node.removeAttribute('inert');
+      if (entry.hidden == null) entry.node.removeAttribute('aria-hidden');
+      else entry.node.setAttribute('aria-hidden', entry.hidden);
+    });
+  }
+  function layerOf(node) {
+    for (var i = 0; i < layers.length; i++) if (layers[i].node === node) return layers[i];
+    return null;
+  }
+  function enter(node, opener) {
+    if (layerOf(node)) return;
+    var layer = {node: node, opener: opener || doc.activeElement, saved: lockBehind(node)};
+    layers.push(layer);
+    nameCloseButtons(node);
+    if (!node.contains(doc.activeElement)) {
+      var first = node.querySelector('[autofocus]') || focusables(node)[0];
+      if (!focus(first)) { if (!node.hasAttribute('tabindex')) node.setAttribute('tabindex', '-1'); focus(node); }
+    }
+  }
+  function leave(node) {
+    var layer = layerOf(node);
+    if (!layer) return;
+    layers.splice(layers.indexOf(layer), 1);
+    unlock(layer.saved);
+    var opener = layer.opener;
+    setTimeout(function () {
+      if (doc.activeElement && doc.activeElement !== doc.body && doc.activeElement.isConnected &&
+          !node.contains(doc.activeElement)) return;               // the page already placed focus itself
+      if (opener && opener.isConnected && opener !== doc.body) focus(opener);
+    }, 30);
+  }
+  function syncModals() {
+    Array.prototype.forEach.call(doc.querySelectorAll('[role="dialog"][aria-modal="true"], [role="alertdialog"][aria-modal="true"]'),
+      function (node) {
+        if (node.tagName === 'DIALOG') return;                      // native <dialog> is inert-managed by the browser
+        if (visible(node)) enter(node); else leave(node);
+      });
+    layers.slice().forEach(function (layer) { if (!layer.node.isConnected || !visible(layer.node)) leave(layer.node); });
+  }
+  doc.addEventListener('keydown', function (event) {
+    var layer = layers[layers.length - 1];
+    if (!layer || !layer.trap || event.key !== 'Tab') return;   // automatic layers keep their own Tab handling
+    var items = focusables(layer.node);
+    if (!items.length) { event.preventDefault(); return; }
+    var first = items[0], lastItem = items[items.length - 1], active = doc.activeElement;
+    if (event.shiftKey && (active === first || !layer.node.contains(active))) { event.preventDefault(); focus(lastItem); }
+    else if (!event.shiftKey && (active === lastItem || !layer.node.contains(active))) { event.preventDefault(); focus(first); }
+  }, true);
+  function openModal(node, options) {
+    options = options || {};
+    if (!node.getAttribute('role')) node.setAttribute('role', 'dialog');
+    node.setAttribute('aria-modal', 'true');
+    if (options.label) node.setAttribute('aria-label', options.label);
+    enter(node, options.opener || doc.activeElement);
+    if (layerOf(node)) layerOf(node).trap = true;
+    if (options.initial && node.contains(options.initial)) focus(options.initial);
+    var closed = false;
+    function close() {
+      if (closed) return;
+      closed = true;
+      doc.removeEventListener('keydown', onKey, true);
+      leave(node);
+      if (node.isConnected && options.remove !== false) node.remove();
+      if (options.onClose) options.onClose();
+    }
+    function onKey(event) {
+      if (event.key === 'Escape' && layers[layers.length - 1] && layers[layers.length - 1].node === node) {
+        event.preventDefault();
+        close();
+      }
+    }
+    doc.addEventListener('keydown', onKey, true);
+    return close;
+  }
+
+  // ---- 3 · Names: a close button that shows only an icon still says what it does ----
+  function nameCloseButtons(scope) {
+    Array.prototype.forEach.call((scope || doc).querySelectorAll('button[class*="close"]'), function (button) {
+      if (!button.hasAttribute('data-a11y-named') && (button.getAttribute('aria-label') ||
+          button.getAttribute('aria-labelledby') || String(button.textContent || '').trim())) return;
+      button.setAttribute('aria-label', T('닫기', 'Close'));
+      button.setAttribute('data-a11y-named', '');
+    });
+  }
+
+  // ---- 4 · Focus continuity: re-render, rotation, fold/unfold, keyboard opening ----
+  function descriptor(node) {
+    if (!node || node === doc.body || !node.isConnected) return null;
+    var anchor = node.parentElement && node.parentElement.closest('[id]');
+    var d = {id: node.id || '', action: node.getAttribute('data-action') || '', dataId: node.getAttribute('data-id') || '',
+      name: node.getAttribute('name') || '', tag: node.tagName, aria: node.getAttribute('aria-label') || '',
+      anchor: anchor && anchor !== doc.body ? anchor.id : ''};
+    return d.id || d.action || d.name || d.anchor ? d : null;
+  }
+  function find(scope, d) {
+    if (!d) return null;
+    var esc = window.CSS && CSS.escape ? CSS.escape : function (s) { return String(s).replace(/["\\]/g, '\\$&'); };
+    if (d.id) { var byId = doc.getElementById(d.id); if (byId && scope.contains(byId)) return byId; }
+    var selector = d.action ? '[data-action="' + esc(d.action) + '"]' + (d.dataId ? '[data-id="' + esc(d.dataId) + '"]' : '')
+      : d.name ? d.tag.toLowerCase() + '[name="' + esc(d.name) + '"]' : '';
+    if (!selector) return null;
+    var matches = Array.prototype.filter.call(scope.querySelectorAll(selector), visible);
+    return matches.find(function (m) { return m.getAttribute('aria-label') === d.aria; }) || matches[0] || null;
+  }
+  function keepFocus(container, render) {
+    var active = doc.activeElement;
+    var inside = container && active && container.contains(active) && active !== container;
+    var d = inside ? descriptor(active) : null;
+    var caret = inside && typeof active.selectionStart === 'number' ? [active.selectionStart, active.selectionEnd] : null;
+    render();
+    if (!inside || (doc.activeElement && doc.activeElement !== doc.body && doc.activeElement.isConnected)) return false;
+    var again = find(container, d);
+    if (!again || !focus(again)) return false;
+    if (caret && typeof again.setSelectionRange === 'function') { try { again.setSelectionRange(caret[0], caret[1]); } catch (e) {} }
+    return true;
+  }
+  var lastFocus = null;
+  var lastFocusNode = null;
+  doc.addEventListener('focusin', function (event) {
+    var d = descriptor(event.target);
+    if (d) { lastFocus = d; lastFocusNode = event.target; }
+  });
+  function recoverFocus() {
+    // Only when the element the reader stood on vanished (re-render); a tap on empty space is left alone.
+    if (doc.activeElement && doc.activeElement !== doc.body) return;
+    if (!lastFocusNode || lastFocusNode.isConnected) return;
+    var scope = layers.length ? layers[layers.length - 1].node : topModal() || doc.body;
+    var again = find(scope, lastFocus);
+    if (again) { focus(again); return; }
+    // the control is gone (for example "Load more" while loading): stay in its own area instead of jumping to the top
+    var area = lastFocus && lastFocus.anchor ? doc.getElementById(lastFocus.anchor) : null;
+    if (area && scope.contains(area) && visible(area)) {
+      if (!area.hasAttribute('tabindex')) area.setAttribute('tabindex', '-1');
+      if (focus(area)) return;
+    }
+    var heading = scope.querySelector('main h2, h2, h1');
+    if (heading) { if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1'); focus(heading); }
+  }
+  var viewportTimer = 0;
+  function keepPlace() {
+    clearTimeout(viewportTimer);
+    viewportTimer = setTimeout(function () {
+      recoverFocus();
+      var active = doc.activeElement;
+      if (!active || active === doc.body || !active.getBoundingClientRect) return;
+      var box = active.getBoundingClientRect();
+      if (box.bottom < 0 || box.top > innerHeight || box.right < 0 || box.left > innerWidth) {
+        try { active.scrollIntoView({block: 'center', inline: 'nearest'}); } catch (e) { active.scrollIntoView(); }
+      }
+    }, 180);
+  }
+  window.addEventListener('resize', keepPlace);
+  window.addEventListener('orientationchange', keepPlace);
+  if (window.screen && screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', keepPlace);
+
+  var pending = 0;
+  function observe() {
+    if (pending) return;
+    pending = requestAnimationFrame(function () {
+      pending = 0;
+      syncModals();
+      recoverFocus();
+    });
+  }
+  function boot() {
+    new MutationObserver(observe).observe(doc.body, {childList: true, subtree: true, attributes: true,
+      attributeFilter: ['hidden', 'aria-modal', 'open']});
+    nameCloseButtons(doc);
+    syncModals();
+  }
+  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', boot); else boot();
+
+  window.ArchiveProA11y = Object.freeze({
+    announce: announce, keepFocus: keepFocus, openModal: openModal, focusables: focusables,
+    nameCloseButtons: nameCloseButtons, language: language, T: T, version: '2026-12-15'
+  });
+})();
+
+</script>
 <!-- ELSOL 2026-12-11: no install button on the web (subscriptions and app install happen in the iOS/Android apps); manifest, icons and service worker stay. -->
 <script data-collector-pwa>
 (() => {
@@ -8241,6 +8566,21 @@ function render(focus = false) {
   window.setAaLanguage(mode);
   byId('collector-home-reset')?.setAttribute('aria-label',
     'Collector Edition · ' + t('홈 화면 초기화', 'Reset and return home'));
+  // ELSOL 2026-12-15 a11y: a re-render that is not a page change keeps the focused control (VoiceOver/TalkBack place).
+  const keep = !focus && window.ArchiveProA11y ? window.ArchiveProA11y.keepFocus : (_, paint) => paint();
+  keep(document.body, () => paintScreen());
+  if (focus) {
+    const name = plainText(Object.hasOwn(pages, active) ? label(active) : '');
+    document.title = (name ? name + ' · ' : '') + 'Collector Edition | DUNGZAK LAB';
+    const heading = main.querySelector('h2');
+    if (heading) {
+      heading.setAttribute('tabindex', '-1');
+      heading.setAttribute('data-sr-focus', '');
+      try { heading.focus({preventScroll: true}); } catch { heading.focus(); }
+    } else main.focus();
+  }
+}
+function paintScreen() {
   accountBar();
   collectorIdentity();
   collectorNameBar();
@@ -8264,16 +8604,6 @@ function render(focus = false) {
   if (active === 'profile' || active === 'preview') setQR();
   if (active === 'mypage' || active === 'publicpage') afterPublicRender();
   if (viewer.open && previewItem) drawViewer(previewItem);
-  if (focus) {
-    const name = plainText(Object.hasOwn(pages, active) ? label(active) : '');
-    document.title = (name ? name + ' · ' : '') + 'Collector Edition | DUNGZAK LAB';
-    const heading = main.querySelector('h2');
-    if (heading) {
-      heading.setAttribute('tabindex', '-1');
-      heading.setAttribute('data-sr-focus', '');
-      try { heading.focus({preventScroll: true}); } catch { heading.focus(); }
-    } else main.focus();
-  }
 }
 
 // ELSOL 2026-12-13: the collector's own web link as an independent button directly below the main menu.
@@ -8878,11 +9208,20 @@ function openQrZoom() {
   const img = document.createElement('img'); img.src = canvas.toDataURL('image/png'); img.alt = currentPublicAddress();
   const close = document.createElement('button'); close.type = 'button'; close.textContent = t('닫기', 'Close');
   const caption = document.createElement('p'); caption.textContent = currentPublicAddress();
-  const done = () => { overlay.remove(); document.removeEventListener('keydown', onKey); byId('pubqr-canvas')?.focus?.(); };
+  overlay.append(img, caption, close); document.body.append(overlay);
+  // ELSOL 2026-12-15 접근성: 공통 엔진이 배경을 막고 초점을 가두며, 닫으면 누른 버튼으로 초점을 돌려줍니다.
+  const engine = window.ArchiveProA11y;
+  const opener = document.activeElement && document.activeElement !== document.body ? document.activeElement : byId('pubqr-canvas');
+  if (engine) {
+    const shut = engine.openModal(overlay, {opener, remove: true, initial: close});
+    close.addEventListener('click', shut); overlay.addEventListener('click', e => { if (e.target === overlay) shut(); });
+    return;
+  }
+  const done = () => { overlay.remove(); document.removeEventListener('keydown', onKey); opener?.focus?.(); };
   const onKey = e => { if (e.key === 'Escape') done(); };
   close.addEventListener('click', done); overlay.addEventListener('click', e => { if (e.target === overlay) done(); });
   document.addEventListener('keydown', onKey);
-  overlay.append(img, caption, close); document.body.append(overlay); close.focus();
+  close.focus();
 }
 async function copyPublicAddress() {
   const url = currentPublicAddress(); if (!url) return;
@@ -9317,11 +9656,37 @@ async function loadFeed(append = false) {
   if (generation !== feedGeneration || active !== 'cosmos') return;
   const items = new Map(feedItems.map(item => [remoteKey(item), item]));
   for (const item of response.items || []) items.set(remoteKey(item), item);
+  const before = feedItems.length;
   feedItems = Array.from(items.values());
   feedCursor = response.nextCursor;
   feedState = response.status;
   updateResults();
+  announceFeed(append, before);
   if (!append) restoreCosmosPosition();
+}
+// ELSOL 2026-12-15 a11y · COSMOS 음성 안내: tab name + count once the feed has loaded; "no results" said plainly;
+// after "Load more" the reader is placed on the first new work instead of losing focus.
+function announceFeed(append, before) {
+  if (feedState === 'error' || feedState === 'unavailable') {
+    srAnnounce(t('COSMOS를 불러오지 못했습니다', 'COSMOS could not be loaded'), {key: 'feed'});
+    return;
+  }
+  const count = byId('results')?.querySelectorAll('.art-card').length || 0;
+  const [kr, en] = feedTypes[feedType] || feedTypes.works;
+  const unit = feedType === 'works' ? ['점', count === 1 ? ' work' : ' works']
+    : feedType === 'collections' ? ['개', count === 1 ? ' collection' : ' collections'] : ['명', count === 1 ? ' person' : ' people'];
+  if (append) {
+    const added = feedItems.length - before;
+    srAnnounce(t(added + unit[0] + ' 더 표시 · 모두 ' + count + unit[0], added + ' more · ' + count + unit[1] + ' shown'), {key: 'feed'});
+    const fresh = byId('results')?.querySelectorAll('.art-card')[before];
+    fresh?.querySelector('button, a[href]')?.focus({preventScroll: false});
+    return;
+  }
+  const searching = Boolean(query.trim());
+  srAnnounce(count
+    ? t(kr + (searching ? ' 검색 결과 ' : ' ') + count + unit[0], en + (searching ? ' search results: ' : ': ') + count + unit[1])
+    : t(kr + (searching ? ' 검색 결과가 없습니다' : ' 표시할 항목이 없습니다'), en + (searching ? ': no results' : ': nothing to show')),
+  {key: 'feed', delay: 400});
 }
 // ELSOL 2026-12-15 · 마지막 감상 위치 복원: the last COSMOS work opened (this tab only, sessionStorage, public id only)
 // is scrolled back into view when the works feed reopens. Focus is not moved; nothing private is stored.
@@ -10364,16 +10729,24 @@ function drawViewer(item) {
   const zoom = image && aa ? '<div class="viewer-zoom" role="group" aria-label="' +
     h(t('작품 확대', 'Artwork zoom')) + '">' +
     zoomStep(-1, '−', t('작품 축소', 'Zoom out')) +
-    '<button type="button" data-viewer-zoom="0" aria-label="' + h(t('작품 확대 초기화', 'Reset artwork zoom')) + '">' +
-    '<output data-viewer-zoom-value aria-live="polite">' + aa.imageZoom + '%</output></button>' +
+    '<button type="button" data-viewer-zoom="0" aria-label="' + h(zoomResetLabel(aa.imageZoom)) + '">' +
+    '<output data-viewer-zoom-value>' + aa.imageZoom + '%</output></button>' +
     zoomStep(1, '+', t('작품 확대', 'Zoom in')) + '</div>' : '';
+  // ELSOL 2026-12-15 접근성: 확대한 작품은 손가락 제스처 없이도 버튼으로 이동할 수 있습니다 (VoiceOver·TalkBack·키보드).
+  const panStep = (direction, glyph, label) => '<button type="button" data-viewer-pan="' + direction + '" aria-label="' +
+    h(label) + '"><span aria-hidden="true">' + glyph + '</span></button>';
+  const pan = zoom ? '<div class="viewer-pan" role="group" aria-label="' + h(t('작품 이동', 'Move artwork')) + '" hidden>' +
+    panStep('left', '←', t('왼쪽으로 이동', 'Move left')) + panStep('up', '↑', t('위로 이동', 'Move up')) +
+    panStep('down', '↓', t('아래로 이동', 'Move down')) + panStep('right', '→', t('오른쪽으로 이동', 'Move right')) + '</div>' : '';
   const hasSteps = index >= 0 && entries.length > 1;
   const arrow = (direction, glyph, caption, disabled) => '<button type="button" class="fsv-nav fsv-' + direction +
     '" data-action="viewer-' + direction + '"' + (disabled ? ' disabled' : '') + ' aria-label="' + h(caption) +
     '"><span aria-hidden="true">' + glyph + '</span></button>';
   const arrows = hasSteps ? arrow('previous', '‹', t('이전 작품', 'Previous work'), index === 0) +
     arrow('next', '›', t('다음 작품', 'Next work'), index === entries.length - 1) : '';
-  const count = hasSteps ? '<p class="viewer-count" aria-live="polite">' + (index + 1) + ' / ' + entries.length + '</p>' : '';
+  // ELSOL 2026-12-15 접근성: 위치는 제목의 설명으로 한 번만 읽습니다 (다시 그릴 때 aria-live 중복 낭독 없음).
+  const count = hasSteps ? '<p class="viewer-count" id="viewer-count"><span aria-hidden="true">' + (index + 1) + ' / ' +
+    entries.length + '</span><span class="sr-only">' + h(viewerPosition(index, entries.length)) + '</span></p>' : '';
   const closeX = '<button type="button" class="viewer-close" data-action="close-view" aria-label="' + h(t('닫기', 'Close')) +
     '"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>';
   const large = viewer.dataset.captionLarge === 'true';
@@ -10388,11 +10761,11 @@ function drawViewer(item) {
     '<path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button></div>';
   viewer.innerHTML = '<div class="fsv">' +
     '<div class="fsv-stage">' + (image ? '<div class="image-viewport" tabindex="0" role="group" aria-label="' +
-      h(t('확대 작품', 'Zoomable artwork') + ' · ' + plainText(titleOf(item))) + '">' + image + '</div>' : '') + arrows + '</div>' +
+      h(t('작품 이미지', 'Artwork image') + ' · ' + plainText(titleOf(item)) + (item.year ? ', ' + item.year : '')) + '">' + image + '</div>' : '') + arrows + '</div>' +
     '<aside class="fsv-side" aria-labelledby="viewer-title">' +
-      '<div class="fsv-tools">' + captionToggle + zoom + '</div>' + referenceStatus +
+      '<div class="fsv-tools">' + captionToggle + zoom + pan + '</div>' + referenceStatus +
       (code ? '<p class="fsv-id">' + h(code) + '</p>' : '') +
-      '<h2 id="viewer-title" tabindex="-1">' + (bilingual(item.title) || seriesTitle(item) || untitled()) + '</h2>' +
+      '<h2 id="viewer-title" tabindex="-1"' + (count ? ' aria-describedby="viewer-count"' : '') + '>' + (bilingual(item.title) || seriesTitle(item) || untitled()) + '</h2>' +
       '<dl class="fsv-meta reader-caption">' +
         row(t('작가', 'Artist'), bilingual(item.artist)) + row(t('연작', 'Series'), bilingual(item.series || {})) +
         row(t('재료', 'Material'), bilingual(item.material)) +
@@ -10435,6 +10808,7 @@ function fitViewerArtwork(viewport) {
     viewport.dataset.centered = 'true';
   }
 }
+let viewerZoomSpoken;   // ELSOL 2026-12-15: last zoom value spoken in the viewer
 function syncViewerZoom() {
   const value = viewer.querySelector('[data-viewer-zoom-value]');
   const aa = window.collectorAa;
@@ -10444,9 +10818,35 @@ function syncViewerZoom() {
   const viewport = viewer.querySelector('.image-viewport');
   if (viewport) fitViewerArtwork(viewport);
   value.textContent = aa.imageZoom + '%';
-  viewer.querySelector('[data-viewer-zoom="-1"]').setAttribute('aria-disabled', String(position <= 0));
-  viewer.querySelector('[data-viewer-zoom="1"]').setAttribute('aria-disabled',
+  value.closest?.('button')?.setAttribute('aria-label', zoomResetLabel(aa.imageZoom));
+  viewer.querySelector('[data-viewer-zoom="-1"]')?.setAttribute('aria-disabled', String(position <= 0));
+  viewer.querySelector('[data-viewer-zoom="1"]')?.setAttribute('aria-disabled',
     String(position >= aa.imageSteps.length - 1));
+  const pan = viewer.querySelector('.viewer-pan');
+  if (pan) pan.hidden = !(aa.imageZoom > 100);
+  // 확대 비율은 바뀐 경우에만 한 번 말합니다 (작품을 새로 그릴 때는 말하지 않음).
+  if (viewer.open && viewerZoomSpoken !== undefined && viewerZoomSpoken !== aa.imageZoom) {
+    srAnnounce(t('작품 ' + aa.imageZoom + '%', 'Artwork ' + aa.imageZoom + '%'), {key: 'viewer-zoom'});
+  }
+  viewerZoomSpoken = aa.imageZoom;
+}
+function zoomResetLabel(value) {
+  return t('작품 ' + value + '% · 원래 크기로', 'Artwork ' + value + '% · reset size');
+}
+function viewerPosition(index, total) {
+  return t('전체 ' + total + '점 중 ' + (index + 1) + '번째 작품', 'Work ' + (index + 1) + ' of ' + total);
+}
+// 확대한 작품을 버튼으로 25%씩 이동합니다. 끝에 닿으면 한 번 알려 줍니다.
+function panViewer(direction) {
+  const viewport = viewer.querySelector('.image-viewport');
+  if (!viewport) return;
+  const horizontal = direction === 'left' || direction === 'right';
+  const sign = direction === 'left' || direction === 'up' ? -1 : 1;
+  const before = horizontal ? viewport.scrollLeft : viewport.scrollTop;
+  const distance = Math.round((horizontal ? viewport.clientWidth : viewport.clientHeight) * .25) * sign;
+  if (horizontal) viewport.scrollLeft = before + distance; else viewport.scrollTop = before + distance;
+  const after = horizontal ? viewport.scrollLeft : viewport.scrollTop;
+  if (after === before) srAnnounce(t('더 이상 이동할 수 없습니다', 'Edge of the artwork'), {key: 'viewer-pan'});
 }
 let viewerZoomBase = 100;
 function restoreViewerZoomBase() {
@@ -10463,6 +10863,7 @@ function stepViewer(direction, focusAction) {
   if (!item) return;
   viewerEntry = entry;
   previewItem = item;
+  viewerZoomSpoken = undefined;   // the new work's size is part of its own announcement, not a zoom change
   restoreViewerZoomBase();   // every work starts at the reader's Aa image size, position centred
   viewer.scrollTop = 0;
   drawViewer(item);
@@ -10470,6 +10871,12 @@ function stepViewer(direction, focusAction) {
   viewer.scrollTop = 0;
   const control = focusAction && viewer.querySelector('[data-action="' + focusAction + '"]:not([disabled])');
   (control || byId('viewer-title')).focus({preventScroll: true});
+  // 이전·다음 버튼에 초점이 남을 때는 새 작품을 한 번 말해 줍니다 (제목으로 옮긴 경우 화면 읽기가 제목을 읽음).
+  if (control) {
+    const entriesNow = visibleViewerEntries();
+    srAnnounce(plainText(titleOf(item)) + ' · ' + viewerPosition(currentViewerIndex(entriesNow), entriesNow.length),
+      {key: 'viewer-step'});
+  }
 }
 
 // ELSOL 2026-12-13 VoiceOver (Artist Edition screen-reader core 원칙 이식): announcements go through one persistent
@@ -10483,7 +10890,8 @@ viewer?.addEventListener('close', () => {
     try { target.focus({preventScroll: true}); } catch { target.focus(); }
   }, 30);
 });
-function srAnnounce(text) {
+function srAnnounce(text, options) {
+  if (window.ArchiveProA11y) return window.ArchiveProA11y.announce(text, options);
   const live = byId('collector-sr-live');
   if (!live || !text) return;
   clearTimeout(srTimer);
@@ -10497,7 +10905,8 @@ function report(text) {
     status = document.createElement('p');
     status.id = 'status';
     status.className = 'notice';
-    status.setAttribute('role', 'status');
+    // ELSOL 2026-12-15 a11y: the common engine already speaks the text; a second live region would say it twice.
+    if (!window.ArchiveProA11y) status.setAttribute('role', 'status');
     main.prepend(status);
   }
   status.textContent = text;
@@ -10821,7 +11230,8 @@ document.addEventListener('click', async event => {
       query = '';
       kind = 'all';
       resetFeed();
-      render(true);
+      render(false);   // ELSOL 2026-12-15 a11y: focus stays on the pressed tab (aria-pressed), the count follows on load
+      main.querySelector('[data-action="feed-type"][aria-pressed="true"]')?.focus({preventScroll: true});
       void loadFeed();
     }
     if (['directory-detail', 'directory-works'].includes(action) && active === 'cosmos' && feedType !== 'works') {
@@ -11062,11 +11472,14 @@ function showViewer(entry, trigger) {
   viewerTrigger = trigger;
   // the reader's Aa image size is the baseline; zooming inside the viewer is temporary for the current work
   if (!viewer.open) viewerZoomBase = window.collectorAa?.imageZoom || 100;
+  viewerZoomSpoken = undefined;
   drawViewer(item);
   viewer.showModal();
   viewer.scrollTop = 0;
   syncViewerJump();
-  (viewer.querySelector('.image-viewport') || viewer.querySelector('button')).focus({preventScroll: true});
+  // ELSOL 2026-12-15 접근성: 열면 작품 제목에서 시작합니다 (제목 → 위치 → 캡션 순으로 읽힘).
+  (viewer.querySelector('#viewer-title') || viewer.querySelector('.image-viewport') || viewer.querySelector('button'))
+    .focus({preventScroll: true});
   void refreshViewerReference(item, entry);
 }
 viewer.addEventListener('close', () => {
@@ -11135,6 +11548,8 @@ viewer.addEventListener('click', event => {
     syncViewerJump();
     return;
   }
+  const panControl = event.target.closest('[data-viewer-pan]');
+  if (panControl?.dataset?.viewerPan) return panViewer(panControl.dataset.viewerPan);
   const control = event.target.closest('[data-viewer-zoom]');
   const aa = window.collectorAa;
   if (!control || !aa || control.getAttribute('aria-disabled') === 'true') return;
@@ -11335,11 +11750,13 @@ function runSearch(now) {
 }
 function announceSearchCount(field, delay) {
   // ELSOL 2026-12-13 VoiceOver: speak the result count once typing pauses (never the whole card list).
+  if (active === 'cosmos' && feedAvailable()) return;   // COSMOS speaks its count when the feed has loaded (loadFeed)
   clearTimeout(window.collectorSrCountTimer);
   window.collectorSrCountTimer = setTimeout(() => {
     if (field !== byId('query')) return;
     const count = byId('results')?.querySelectorAll('.art-card').length || 0;
-    srAnnounce(t('검색 결과 ' + count + '점', count + (count === 1 ? ' result' : ' results')));
+    srAnnounce(count ? t('검색 결과 ' + count + '점', count + (count === 1 ? ' result' : ' results'))
+      : t('검색 결과 0점 · 찾은 작품이 없습니다', '0 results · nothing found'));
   }, delay);
 }
 function searchStatus(count, total, collections) {

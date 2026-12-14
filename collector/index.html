@@ -5534,7 +5534,66 @@ module.exports = QRCode;
     });
   }
 
-  const api = Object.freeze({create, _test: {work, creator, collection, token, words, matchesAllWords, artistName, restFields}});
+  // Cost guard (대표님 2026-12-15: indexing, caching, pagination, debouncing; no unlimited full reads before a cost
+  // estimate). Wraps the directory calls without changing them:
+  // · 초성 and mid-word matching run only over public items this screen already loaded → 0 extra Firestore reads;
+  // · a 초성-only query never reaches the server (no stored searchTokens can match it);
+  // · the same page asked again within 5 minutes comes from memory (withdrawn works drop out after that).
+  // Indexed results stay first; loaded matches only fill the room left on the first page. ELSOL 2026-12-15.
+  const CACHE_MS = 5 * 60 * 1000;
+  const CACHE_MAX = 60;
+  const SEEN_MAX = 1000;
+  const CHOSUNG_ONLY_RE = /^[\u3131-\u314e\s]+$/;
+  const GUARDED = {list: 'artwork', listCreators: 'artist', listCollections: 'collection'};
+  function guard(driver, options) {
+    const engine = () => (options && options.search) || root.CollectorSearch || null;
+    const now = () => ((options && options.now) || Date.now)();
+    const cache = new Map();
+    const out = {...driver};
+    for (const [operation, type] of Object.entries(GUARDED)) {
+      if (typeof driver[operation] !== 'function') continue;
+      const seen = new Map();
+      const remember = items => {
+        for (const item of items) { seen.delete(item.id); seen.set(item.id, item); }
+        while (seen.size > SEEN_MAX) seen.delete(seen.keys().next().value);
+      };
+      const loaded = (query, args) => {
+        const search = engine();
+        if (!search || !search.searchRecords) return [];
+        const pool = Array.from(seen.values()).filter(item => (!args.creatorId || item.creatorId === args.creatorId) &&
+          (!args.collectionId || item.collectionId === args.collectionId));
+        return search.searchRecords(type, pool, {query, audience: 'public'});
+      };
+      out[operation] = async (args = {}) => {
+        const query = text(args.query, 200).trim();
+        const limit = Number.isSafeInteger(args.limit) && args.limit > 0 ? args.limit : 24;
+        if (query && CHOSUNG_ONLY_RE.test(query)) {
+          return {items: args.cursor ? [] : loaded(query, args).slice(0, limit), nextCursor: null};
+        }
+        const key = JSON.stringify([operation, query.toLowerCase(), args.cursor || '', limit, args.creatorId || '',
+          args.collectionId || '', args.edition || '']);
+        const hit = cache.get(key);
+        if (hit && now() - hit.at < CACHE_MS) return hit.result;
+        const result = await driver[operation](args);
+        const items = Array.isArray(result && result.items) ? result.items : [];
+        remember(items);
+        let merged = items;
+        if (query && !args.cursor && items.length < limit) {
+          const known = new Set(items.map(item => item.id));
+          merged = items.concat(loaded(query, args).filter(item => !known.has(item.id)).slice(0, limit - items.length));
+        }
+        const value = {...result, items: merged};
+        cache.delete(key);
+        cache.set(key, {at: now(), result: value});
+        while (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value);
+        return value;
+      };
+    }
+    return Object.freeze(out);
+  }
+
+  const api = Object.freeze({create: (db, options) => guard(create(db, options), options),
+    _test: {work, creator, collection, token, words, matchesAllWords, artistName, restFields, CACHE_MS, SEEN_MAX, guard}});
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.ArchiveProCosmosDriver = api;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -7514,10 +7573,14 @@ if (window.CollectorNative?.enabled) {
     return pair(collection && (collection.name ?? collection.title)).filter(Boolean).map(text);
   }
 
-  // Collections: the explicit list (unique Collection IDs, unlimited) when the workspace has one, plus every legacy
-  // free-text "collection" name on a work, so works saved before the Collection ID system stay searchable and filterable.
-  const LEGACY_PREFIX = 'name:';
-  function legacyId(name) { return LEGACY_PREFIX + compactToken(name); }
+  // Collections: the unlimited collection list (collections.js: unique Collection IDs, works link by collectionIds) plus
+  // every legacy free-text "collection" name on a work saved before Collection IDs, exactly as collections.js groups them
+  // (a work with a collectionIds array has no legacy name), so old works stay searchable and filterable. Legacy ids use
+  // the Collection page's own form, "legacy:" + name.
+  const LEGACY_PREFIX = 'legacy:';
+  const hasIds = work => Array.isArray(work && work.collectionIds);
+  const legacyName = work => (hasIds(work) ? '' : text(work && work.collection).trim());
+  function legacyId(name) { return LEGACY_PREFIX + name; }
   function collectionsOf(workspace) {
     const list = [];
     const seen = new Set();
@@ -7531,25 +7594,18 @@ if (window.CollectorNative?.enabled) {
         : {kr: text(raw).trim(), en: text(raw).trim()};
       list.push({id, names: collectionName(entry), label, source: 'id'});
     }
-    const named = new Set(list.flatMap(entry => entry.names.map(compactToken)));
     for (const work of Array.isArray(workspace && workspace.works) ? workspace.works : []) {
-      const name = text(work && work.collection).trim();
-      if (!name || named.has(compactToken(name))) continue;
-      const id = legacyId(name);
-      if (seen.has(id) || id === LEGACY_PREFIX) continue;
-      seen.add(id);
-      list.push({id, names: [name], label: {kr: name, en: name}, source: 'legacy'});
+      if (!work || work.trashedAt) continue;
+      const name = legacyName(work);
+      if (!name || seen.has(legacyId(name))) continue;
+      seen.add(legacyId(name));
+      list.push({id: legacyId(name), names: [name], label: {kr: name, en: name}, source: 'legacy'});
     }
     return list;
   }
   // Resolves a work's collection ids. Built once per search so thousands of works cost one lookup each.
   function collectionResolver(collections) {
     const known = new Set(collections.map(entry => entry.id));
-    const byName = new Map();
-    for (const entry of collections) for (const name of entry.names) {
-      const key = compactToken(name);
-      if (key && !byName.has(key)) byName.set(key, entry.id);
-    }
     return work => {
       const ids = new Set();
       for (const key of ['collectionIds', 'collections']) {
@@ -7559,11 +7615,8 @@ if (window.CollectorNative?.enabled) {
           if (clean && known.has(clean)) ids.add(clean);
         }
       }
-      const legacy = text(work && work.collection).trim();
-      if (legacy) {
-        const id = byName.get(compactToken(legacy));
-        if (id) ids.add(id);
-      }
+      const legacy = legacyName(work);
+      if (legacy && known.has(legacyId(legacy))) ids.add(legacyId(legacy));
       return Array.from(ids);
     };
   }
@@ -11293,8 +11346,10 @@ function searchStatus(count, total, collections) {
   const status = byId('query-count');
   if (!status) return;
   const filtered = Boolean(query.trim()) || kind !== 'all' || (active === 'collection' && collectionScope !== 'all');
+  const loadedOnly = total === null && /^[\u3131-\u314e\s]+$/.test(query.trim());
   status.textContent = total === null
-    ? (query.trim() ? t('검색 결과 ' + count + '점', count + (count === 1 ? ' result' : ' results')) : '')
+    ? (query.trim() ? t('검색 결과 ' + count + '점', count + (count === 1 ? ' result' : ' results')) +
+      (loadedOnly ? t(' · 초성은 이 화면에 불러온 공개 작품 안에서 찾습니다', ' · Initials search the public works already loaded here') : '') : '')
     : filtered ? t('검색 결과 ' + count + '점 · 전체 ' + total + '점', count + ' of ' + total + ' works')
       : t('전체 ' + total + '점', total + (total === 1 ? ' work' : ' works'));
   const reset = main.querySelector('[data-search-action="reset"]');

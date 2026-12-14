@@ -1642,6 +1642,58 @@
     color: #FFD9A0 !important; border: 1px solid rgba(255, 196, 120, .35); }
   .weblink-page a { color: #F5D77E; overflow-wrap: anywhere; }
   .weblink-page .notice:not(#elsol-specificity) { background: rgba(255, 255, 255, .05); color: #E8ECF2 !important; border-color: #C9A45C; }
+  /* ELSOL 2026-12-15 · COSMOS visual refine (Collector COSMOS page only; aligned with the public COSMOS site:
+     light page, warm gold title, borderless artwork grid). Warm gold stops keep ≥3:1 on the page for the large
+     title (#A8761A 3.3:1 · #9C6B0E 3.8:1 · #8F6410 4.3:1); small gold text uses ≥4.5:1 (#7A5510 5.5:1).
+     High-contrast mode keeps its own black/yellow rules (only layout rules apply there). */
+  main .cosmos-hero:not(#elsol-specificity) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: .5rem 1.25rem; min-height: 0; margin-block: .25rem .5rem; padding: .25rem 0 .35rem; border: 0; border-radius: 0;
+    background: transparent; }
+  main .cosmos-hero > .cosmos-hero-text { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .9rem; min-inline-size: 0; }
+  main .cosmos-hero h2 { margin: 0; font-family: "Cosmos Cormorant", "Iowan Old Style", Georgia, serif; font-weight: 700;
+    font-size: clamp(2rem, calc(1.5rem + 2.2vw), 3rem); line-height: 1.05; letter-spacing: .16em; }
+  main .cosmos-hero .cosmos-tagline { margin: 0; max-width: none; font-family: "Cosmos Cormorant", "Iowan Old Style", Georgia, serif;
+    font-style: italic; font-size: 1.15em; letter-spacing: .04em; }
+  main .cosmos-hero > .notice { flex: 1 0 100%; }
+  :root:not([data-contrast="true"]) main .cosmos-hero h2 { color: #9C6B0E;
+    background: linear-gradient(100deg, #8F6410 0%, #A8761A 38%, #9C6B0E 62%, #8F6410 100%);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  @media (forced-colors: active) { main .cosmos-hero h2 { -webkit-text-fill-color: CanvasText; background: none; } }
+  main a.cosmos-site-link { display: inline-flex; align-items: center; justify-content: center; gap: .45em; min-height: 48px;
+    padding: .55em 1.15em .55em 1.3em; border: 1px solid; border-radius: 999px; font-weight: 750; letter-spacing: .02em;
+    text-decoration: none; overflow-wrap: anywhere; text-align: center; transition: background-color .15s ease, box-shadow .15s ease; }
+  main a.cosmos-site-link > svg { flex: none; }
+  :root:not([data-contrast="true"]) main a.cosmos-site-link { color: #3A2A08; border-color: #B8860B;
+    background: linear-gradient(135deg, #F7D774 0%, #F2C14E 55%, #E9B23A 100%); box-shadow: 0 1px 2px rgba(58, 42, 8, .18); }
+  :root:not([data-contrast="true"]) main a.cosmos-site-link:hover { background: linear-gradient(135deg, #F9DE86, #F4C85E 55%, #EDBA48);
+    box-shadow: 0 2px 6px rgba(58, 42, 8, .22); }
+  :root[data-contrast="true"] main a.cosmos-site-link { color: #000; background: #FFD27A; border-color: #FFD27A; }
+  main a.cosmos-site-link:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+  /* one toolbar: directory tabs + search/filter, no frame around the grid */
+  main .cosmos-panel:not(#elsol-specificity) { padding: 0; border: 0; border-radius: 0; background: transparent; }
+  main .cosmos-panel > * + * { margin-block-start: .6rem; }
+  main .cosmos-toolbar { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); align-items: end; gap: .6rem 1rem;
+    padding-block-end: .6rem; border-block-end: 1px solid var(--line); }
+  main .cosmos-toolbar > :not(.cosmos-tabs) { grid-column: 1 / -1; margin: 0; }
+  main .cosmos-toolbar > .cosmos-tabs + .form-grid { grid-column: auto; }
+  main .cosmos-toolbar .form-grid { margin: 0; }
+  main .cosmos-toolbar .form-grid > label { margin: 0; }
+  main .cosmos-tabs { display: flex; flex-wrap: wrap; gap: .35rem; margin: 0; }
+  main .cosmos-tabs > button { min-height: 44px; border-radius: 999px; padding-inline: 1.05em; }
+  :root:not([data-contrast="true"]) main .cosmos-tabs > button:not([aria-pressed="true"]) { background: transparent; color: #7A5510; }
+  main .cosmos-toolbar .cosmos-scope { margin: 0; }
+  @media (max-width: 899.98px) { main .cosmos-toolbar { grid-template-columns: minmax(0, 1fr); }
+    main .cosmos-toolbar > .cosmos-tabs + .form-grid { grid-column: 1 / -1; } }
+  html:is([data-text-scale="200"], [data-text-scale="300"], [data-text-scale="400"]) main .cosmos-toolbar { grid-template-columns: minmax(0, 1fr); }
+  html:is([data-text-scale="200"], [data-text-scale="300"], [data-text-scale="400"]) main .cosmos-toolbar > .cosmos-tabs + .form-grid { grid-column: 1 / -1; }
+  /* artwork grid: no inner frame, borderless cards — the image box (5:4, Zero-Crop) is the only shape */
+  main #results .cosmos-feed:not(#elsol-specificity) { padding: 0; border: 0; border-radius: 0; background: transparent; }
+  main #results .cosmos-feed > .feed-grid { margin: 0; }
+  main .cosmos-feed .feed-grid > .art-card:not(#elsol-specificity) { border: 0; border-radius: 0; background: transparent; }
+  :root:not([data-contrast="true"]) main .cosmos-feed .feed-grid > .art-card > :is(.art-open, img) { background: var(--surface); border-radius: 2px; }
+  main .cosmos-feed .feed-grid > .art-card > :is(h3, p, .actions) { padding-inline: 2px; }
+  main .cosmos-feed .feed-grid > .art-card > h3 { padding-block-start: 8px; font-size: 1.05em; font-weight: 650; }
+  :root[data-contrast="true"] main .cosmos-feed .feed-grid > .art-card:not(#elsol-specificity) { border: 1px solid var(--line); }
 </style>
 
 <meta name="collector-pwa" content="https://dungzaklab.art/collector/">
@@ -3781,7 +3833,8 @@ module.exports = QRCode;
       year: string(typeof item.year === 'number' ? String(item.year) : item.year, 30),
       size: string(item.size, 120), image: publicURL(item.image, origins),
       zoom: publicURL(item.zoom, origins), sourceUrl: publicURL(item.sourceUrl, origins),
-      code: string(item.code, 60) // ELSOL 2026-12-11: real artwork code (shown only when there is no title)
+      code: string(item.code, 60), // ELSOL 2026-12-11: real artwork code (shown only when there is no title)
+      series: pair(item.series, 300) // ELSOL 2026-12-15: the artist's own public series name (public_series)
     };
   }
 
@@ -3800,6 +3853,8 @@ module.exports = QRCode;
     return {
       id: item.id, edition: item.edition, creatorId: publicId(item.creatorId),
       title: pair(item.title, 300), description: pair(item.description, 4000),
+      artist: pair(item.artist, 300), // ELSOL 2026-12-15: owner name copied by the Artist projection
+      count: Number.isSafeInteger(item.count) && item.count >= 0 ? item.count : null,
       image: item.imageRights === true ? publicURL(item.image, origins) : '',
       sourceUrl: publicURL(item.sourceUrl, origins)
     };
@@ -3856,6 +3911,8 @@ module.exports = QRCode;
       available: typeof driver?.list === 'function',
       creatorsAvailable: typeof driver?.listCreators === 'function',
       collectionsAvailable: typeof driver?.listCollections === 'function',
+      // ELSOL 2026-12-15: Collector-to-COSMOS publishing is not live yet — a driver must declare it before the tab shows.
+      collectorsAvailable: driver?.collectorsAvailable === true && typeof driver?.listCreators === 'function',
       async getWork({edition, id, signal} = {}) {
         if (!getWork || !['artist', 'collector'].includes(edition) || !publicId(id) || signal?.aborted) return null;
         try {
@@ -4648,10 +4705,32 @@ module.exports = QRCode;
   const id = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(value) ? value : '';
   const text = (value, max) => typeof value === 'string' ? value.trim().slice(0, max) : '';
   const pair = (kr, en, max = 300) => ({kr: text(kr, max), en: text(en, max)});
+  // ELSOL 2026-12-15 (COSMOS refine): two more read-only public reads the Firestore surface above does not cover —
+  // the artist's public series label (public_series/{id}) and a public collection's member list
+  // (public_collections/{id}/items). Keyless REST GET on the same Artist public projection (`allow read: if true`),
+  // no token, no write, these two paths only.
+  const PUBLIC_DOCS = 'https://firestore.googleapis.com/v1/projects/dungzak-archivepro/databases/(default)/documents/';
+  function restValue(v) {
+    if (!v || typeof v !== 'object') return null;
+    if ('stringValue' in v) return v.stringValue;
+    if ('integerValue' in v) return Number(v.integerValue);
+    if ('doubleValue' in v) return v.doubleValue;
+    if ('booleanValue' in v) return v.booleanValue;
+    if ('nullValue' in v) return null;
+    if ('timestampValue' in v) return v.timestampValue;
+    return null;
+  }
+  function restFields(doc) {
+    const out = {};
+    for (const [key, value] of Object.entries(doc?.fields || {})) out[key] = restValue(value);
+    out.__id = String(doc?.name || '').split('/').pop();
+    return out;
+  }
 
   function work(doc) {
     const d = doc.data ? doc.data() : doc;
     const workId = id(d.workId || doc.id);
+    // Grid image: list (≈1200px WebP) → standard → 400px thumbnail. Viewer: standard (zoom never leaves Artist).
     const image = d.list || d.image || d.thumbnail || '';
     if (!workId || !image) return null;
     return {
@@ -4663,7 +4742,9 @@ module.exports = QRCode;
       country: '', image, zoom: d.image || image, sourceUrl: SOURCE,
       // Artist Edition COSMOS artist page (discover.js COSMOS_PATH + ?artist=)
       creatorUrl: id(d.artistId) ? ARTIST_PAGE + encodeURIComponent(id(d.artistId)) : '',
-      code: text(d.artworkCode, 60)
+      code: text(d.artworkCode, 60),
+      // ELSOL 2026-12-15: the artist's own public series id (public_series) — label joined in create().
+      seriesId: id(d.section_id), series: pair('', '')
     };
   }
   function creator(doc) {
@@ -4686,6 +4767,9 @@ module.exports = QRCode;
       imageRights: Boolean(d.coverImage || d.image), creatorId: id(d.artistId),
       title: pair(d.title_kr || d.titleKr || d.title, d.title_en || d.titleEn),
       description: pair(d.description_kr || d.descriptionKr, d.description_en || d.descriptionEn, 4000),
+      // ELSOL 2026-12-15: the projection keeps only coverWorkId (no image copy) — cover joined from public_works in create().
+      artist: pair(d.artistNameKr, d.artistNameEn), coverWorkId: id(d.coverWorkId),
+      count: Number.isSafeInteger(d.itemCount) && d.itemCount >= 0 ? d.itemCount : null,
       image: d.coverImage || d.image || '', sourceUrl: SOURCE
     };
   }
@@ -4698,8 +4782,52 @@ module.exports = QRCode;
     const kr = text(d.artistNameKr, 300), en = text(d.artistNameEn, 300), shown = text(d.displayName, 300);
     return kr || en ? { kr: kr || shown, en } : { kr: shown, en: '' };
   }
-  function create(db) {
+  function create(db, {fetch: get = (typeof fetch === 'function' ? fetch.bind(root) : null)} = {}) {
     const artists = new Map();
+    const series = new Map();
+    async function publicRest(path) {
+      if (!get || !/^(public_series\/[A-Za-z0-9_-]{1,128}|public_collections\/[A-Za-z0-9_-]{1,128}\/items\?pageSize=[0-9]{1,3}(&pageToken=[A-Za-z0-9._~-]{1,512})?)$/.test(path)) return null;
+      const response = await get(PUBLIC_DOCS + path, {credentials: 'omit'});
+      if (response.status === 404) return null;
+      if (!response.ok) throw new Error('COSMOS ' + response.status);
+      return response.json();
+    }
+    // Series label = the artist's own published series name (real public data), shown with the artwork code when the
+    // work itself has no title. Nothing is invented: no label → nothing shown.
+    async function withSeries(items) {
+      const missing = [...new Set(items.filter(i => i.seriesId).map(i => i.seriesId))].filter(key => !series.has(key));
+      await Promise.all(missing.map(async key => {
+        try {
+          const doc = await publicRest('public_series/' + key);
+          const d = doc ? restFields(doc) : null;
+          series.set(key, d ? pair(d.labelKr, d.labelEn) : null);
+        } catch (_) { series.set(key, null); }
+      }));
+      return items.map(i => i.seriesId && series.get(i.seriesId) ? {...i, series: series.get(i.seriesId)} : i);
+    }
+    async function enrich(items) { return withSeries(await withArtistNames(items)); }
+    async function withCovers(items) {
+      return Promise.all(items.map(async item => {
+        if (item.image || !item.coverWorkId) return item;
+        try {
+          const doc = await db.collection('public_works').doc(item.coverWorkId).get();
+          const cover = doc.exists ? work(doc) : null;
+          return cover && cover.creatorId === item.creatorId ? {...item, image: cover.image, imageRights: true} : item;
+        } catch (_) { return item; }
+      }));
+    }
+    // Works of ONE public collection, in the artist's order. Members whose work is no longer public are skipped
+    // (public_works is already gated), so a withdrawn work never shows through a collection.
+    async function collectionWorks(collectionId, {cursor, limit = 24} = {}) {
+      const page = await publicRest('public_collections/' + collectionId + '/items?pageSize=300');
+      const members = (page?.documents || []).map(restFields)
+        .filter(m => id(m.workId)).sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
+      const start = cursor ? Math.max(0, members.findIndex(m => m.workId === cursor) + 1) : 0;
+      const slice = members.slice(start, start + limit);
+      const docs = await Promise.all(slice.map(m => db.collection('public_works').doc(m.workId).get().catch(() => null)));
+      const items = docs.map(doc => doc?.exists ? work(doc) : null).filter(Boolean).map(item => ({...item, collectionId}));
+      return {items: await enrich(items), nextCursor: start + limit < members.length && slice.length ? slice[slice.length - 1].workId : null};
+    }
     async function withArtistNames(items) {
       const missing = [...new Set(items.filter(i => !i.artist.kr && !i.artist.en && i.creatorId).map(i => i.creatorId))]
         .filter(id => !artists.has(id));
@@ -4709,8 +4837,10 @@ module.exports = QRCode;
       }));
       return items.map(i => (!i.artist.kr && !i.artist.en && artists.get(i.creatorId)) ? { ...i, artist: artists.get(i.creatorId) } : i);
     }
-    async function page(name, project, {query, cursor, limit = 24, creatorId, edition} = {}) {
+    async function page(name, project, {query, cursor, limit = 24, creatorId, collectionId, edition} = {}) {
       if (edition && edition !== 'artist') return {items: [], nextCursor: null};
+      // ELSOL 2026-12-15: a collection scope used to be ignored (the whole COSMOS feed was shown under a collection).
+      if (name === 'public_works' && id(collectionId)) return collectionWorks(id(collectionId), {cursor, limit});
       let q = db.collection(name);
       const search = token(query);
       if (creatorId && name !== 'public_artists') q = q.where('artistId', '==', creatorId);
@@ -4724,7 +4854,7 @@ module.exports = QRCode;
       const docs = snap.docs.slice(0, limit);
       const items = docs.map(project).filter(Boolean);
       return {
-        items: name === 'public_works' ? await withArtistNames(items) : items,
+        items: name === 'public_works' ? await enrich(items) : name === 'public_collections' ? await withCovers(items) : items,
         nextCursor: snap.docs.length > limit ? docs[docs.length - 1].id : null
       };
     }
@@ -4737,12 +4867,12 @@ module.exports = QRCode;
         if (edition !== 'artist' || !id(workId)) return null;
         const doc = await db.collection('public_works').doc(workId).get();
         const item = doc.exists ? work(doc) : null;
-        return item ? (await withArtistNames([item]))[0] : null;
+        return item ? (await enrich([item]))[0] : null;
       }
     });
   }
 
-  const api = Object.freeze({create, _test: {work, creator, collection, token, artistName}});
+  const api = Object.freeze({create, _test: {work, creator, collection, token, artistName, restFields}});
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.ArchiveProCosmosDriver = api;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -6143,8 +6273,14 @@ const heading = page => '<h2>' + label(page) + '</h2>';
 const notice = txt => '<p class="notice">' + txt + '</p>';
 const empty = () => notice(t('표시할 작품이 없습니다.', 'No works to display.'));
 const untitled = () => t('제목 미상', 'Untitled');
+// ELSOL 2026-12-15 COSMOS: a public work without a title is named by its artist's own public series (real data,
+// public_series) — "시간 연작 · TIM004" instead of "제목 미상 · TIM004". Nothing is invented: no series → 제목 미상.
+const seriesTitle = item => {
+  const kr = item?.series?.kr?.trim(), en = item?.series?.en?.trim();
+  return kr || en ? bilingual({kr: kr ? kr + ' 연작' : '', en: en ? en + ' series' : ''}) : '';
+};
 const titleOf = item => bilingual(item.title) ||
-  (item.code ? untitled() + ' <span class="art-code">· ' + h(item.code) + '</span>' : untitled());
+  (item.code ? (seriesTitle(item) || untitled()) + ' <span class="art-code">· ' + h(item.code) + '</span>' : seriesTitle(item) || untitled());
 const plainText = markup => markup.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
 // ELSOL 2026-12-11: the artwork image itself opens the viewer (no separate "View work" button when an image exists).
 const openableImage = (imageHtml, action, id, title) => imageHtml
@@ -7081,10 +7217,13 @@ function filters(searchOnly = false) {
     '</option><option value="interest"' + (kind === 'interest' ? ' selected' : '') + '>' +
     t('관심 작품', 'Works of interest') + '</option></select></label></div>');
 }
+// ELSOL 2026-12-15: only directories that are really connected get a tab. The 'collectors' directory stays in the
+// model and driver contract; its tab shows only when the connected COSMOS declares Collector publishing live.
 const feedTypes = {
   works: ['작품', 'Works'], artists: ['예술가', 'Artists'],
   collectors: ['소장자', 'Collectors'], collections: ['공개 컬렉션', 'Public collections']
 };
+const shownFeedType = type => type !== 'collectors' || connectedCosmos.collectorsAvailable === true || feedType === type;
 const hiddenCreatorsStorageKey = 'collector.cosmos.hidden-creators.v1';
 const cosmosCreatorIdPattern = /^(artist|collector):[A-Za-z0-9_-]{1,128}$/;
 const hiddenCosmosCreators = new Set();
@@ -7119,19 +7258,25 @@ function feedAvailable() {
   return connectedCosmos.available;
 }
 function cosmos() {
-  const tabs = Object.entries(feedTypes).map(([type, [kr, en]]) =>
+  const tabs = Object.entries(feedTypes).filter(([type]) => shownFeedType(type)).map(([type, [kr, en]]) =>
     '<button type="button" data-action="feed-type" data-id="' + type + '" aria-pressed="' +
     String(feedType === type) + '">' + t(kr, en) + '</button>').join('');
   const scopeTitle = feedScope ? bilingual(feedScope.title || feedScope.name) : '';
-  return '<section class="hero"><h2>COSMOS</h2><p class="cosmos-tagline">We Are the Cosmos</p>' +
-    actions('<a class="button" href="https://dungzaklab.art/discover" target="_blank" rel="noopener noreferrer">' +
-      t('COSMOS 공개 사이트 열기', 'Open the public COSMOS website') + '</a>') +
+  // ELSOL 2026-12-15 COSMOS refine: one compact header (title · tagline · public-site link), then a single toolbar
+  // (directory tabs + search/filter) and the artwork grid — no second panel around the grid.
+  return '<section class="hero cosmos-hero"><div class="cosmos-hero-text"><h2>COSMOS</h2>' +
+    '<p class="cosmos-tagline">We Are the Cosmos</p></div>' +
+    '<a class="cosmos-site-link" href="https://dungzaklab.art/discover" target="_blank" rel="noopener noreferrer">' +
+      '<span>' + t('COSMOS 공개 사이트', 'Public COSMOS website') + '</span>' +
+      '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M9 6h9v9M18 6L7 17" ' +
+      'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+      '<span class="sr-only">' + t(' (새 창)', ' (opens in a new window)') + '</span></a>' +
     (feedAvailable() ? '' : notice(t('Collector 안의 공개 피드는 연결 대기 중입니다.',
-      'The public feed inside Collector is pending.'))) + '</section><section class="panel">' +
-    '<div class="actions" aria-label="COSMOS">' + tabs + '</div>' +
-    (feedScope ? '<h3>' + scopeTitle + '</h3>' +
+      'The public feed inside Collector is pending.'))) + '</section><section class="panel cosmos-panel">' +
+    '<div class="cosmos-toolbar"><div class="actions cosmos-tabs" role="group" aria-label="COSMOS">' + tabs + '</div>' +
+    (feedScope ? '<h3 class="cosmos-scope">' + scopeTitle + '</h3>' +
       actions(button('feed-type', t('전체 작품', 'All works'), 'works')) : '') +
-    filters(feedType !== 'works' || !!feedScope) +
+    filters(feedType !== 'works' || !!feedScope) + '</div>' +
     (hiddenCosmosCreators.size ? actions(button('show-cosmos-creators',
       t('숨긴 작성자 다시 표시', 'Show hidden creators'))) : '') + '<div id="results"></div>' +
     '<div id="feed-controls" class="actions"></div></section>';
@@ -7173,6 +7318,23 @@ async function loadFeed(append = false) {
   feedCursor = response.nextCursor;
   feedState = response.status;
   updateResults();
+  if (!append) restoreCosmosPosition();
+}
+// ELSOL 2026-12-15 · 마지막 감상 위치 복원: the last COSMOS work opened (this tab only, sessionStorage, public id only)
+// is scrolled back into view when the works feed reopens. Focus is not moved; nothing private is stored.
+const cosmosPositionKey = 'collector.cosmos.last-viewed.v1';
+function rememberCosmosPosition(key) {
+  if (feedType !== 'works' || feedScope) return;
+  try { sessionStorage.setItem(cosmosPositionKey, key); } catch {}
+}
+function restoreCosmosPosition() {
+  if (active !== 'cosmos' || feedType !== 'works' || feedScope || viewer.open) return;
+  let key = '';
+  try { key = sessionStorage.getItem(cosmosPositionKey) || ''; } catch {}
+  if (!/^artist:[A-Za-z0-9_-]{1,128}$/.test(key)) return;
+  const open = [...(byId('results')?.querySelectorAll('[data-action="view-remote"]') || [])].find(node => node.dataset.id === key);
+  const card = open?.closest('.art-card');
+  if (card && (window.scrollY || 0) < 8) card.scrollIntoView?.({block: 'center', behavior: 'instant'});
 }
 
 const remoteKey = item => item.edition + ':' + item.id;
@@ -7187,8 +7349,10 @@ function remoteCard(item) {
 }
 function directoryCard(item) {
   const title = bilingual(item.name || item.title);
+  const owner = bilingual(item.artist || {}) || h(item.country || '');
+  const count = Number.isSafeInteger(item.count) && item.count > 0 ? t(item.count + '점', item.count + ' works') : '';
   return '<article class="art-card">' + remoteImage(item.image) + '<h3>' + (title || untitled()) + '</h3>' +
-    '<p>' + h(item.country || '') + '</p>' + actions(
+    (owner || count ? '<p>' + [owner, count].filter(Boolean).join(' · ') + '</p>' : '') + actions(
       button('directory-detail', t('자세히 보기', 'View details'), remoteKey(item)),
       ...(connectedCosmos.available ? [button('directory-works', t('공개 작품 보기', 'View public works'), remoteKey(item))] : [])) +
     '</article>';
@@ -7214,7 +7378,8 @@ function directoryDetail(item, trigger) {
 const referenceKinds = {
   interest: ['관심 작품', 'Interested'],
   wishlist: ['소장 희망 작품', 'Wishlist'],
-  owned: ['소장 작품', 'Owned Artwork']
+  // ELSOL 2026-12-15: a COSMOS work marked owned is the collector's own record — never shown as verified ownership.
+  owned: ['소장 작품 (본인 기록)', 'Owned Artwork (self-recorded)']
 };
 
 function referenceDetails(data) {
@@ -7249,7 +7414,7 @@ function artworkSummary(item) {
     (item?.sourceCode && item.sourceCode !== item.code ? '<p class="cf-code">' + t('원본 작품번호', 'Original artwork ID') + ' · ' + h(item.sourceCode) + '</p>' : '');
   return '<div class="cf-artwork">' + (image ? '<div class="cf-thumb-wrap">' + image + '</div>' : '') +
     '<div class="cf-artwork-text"><p class="cf-eyebrow">' + t('기본 작품 정보', 'Artwork') + '</p>' +
-    '<p class="cf-work-title">' + (bilingual(item?.title) || untitled()) + '</p>' +
+    '<p class="cf-work-title">' + (bilingual(item?.title) || seriesTitle(item) || untitled()) + '</p>' +
     '<p class="cf-work-artist">' + (bilingual(item?.artist) || '') + '</p>' + code + '</div></div>';
 }
 function referenceRecordForm(record, isEdit, item = record) {
@@ -7524,8 +7689,8 @@ function updateResults() {
     ? feedItems.filter(item => !isCosmosCreatorHidden(item)).map(feedType === 'works' ? remoteCard : directoryCard).join('') : '';
   if (active === 'cosmos') {
     const localPreview = localMode && !serverWorkspace && feedType === 'works' && !feedScope;
-    const publicSection = feedAvailable() ? '<section class="panel"><h3>' +
-      t('Collector 공개 피드', 'Collector public feed') + '</h3><div class="card-grid feed-grid">' +
+    const publicSection = feedAvailable() ? '<section class="panel cosmos-feed"><h3 class="sr-only">' +
+      t('COSMOS 공개 작품', 'COSMOS public works') + '</h3><div class="card-grid feed-grid">' +
       (publicCards || empty()) + '</div></section>' : '';
     const localSection = localPreview ? '<section class="panel"><h3>' +
       t('이 브라우저의 공개 미리보기', 'Local publication preview') + '</h3><p>' +
@@ -7556,6 +7721,10 @@ function openArtistCaptionReader(trigger) {
     const item = workForViewer(entry);
     if (!item) return null;
     const title = pair(item.title), artist = pair(item.artist), material = pair(item.material), description = pair(item.description);
+    const series = item.series || {}, untitledWork = !title.kr?.trim() && !title.en?.trim();
+    if (untitledWork && (series.kr?.trim() || series.en?.trim())) {   // ELSOL 2026-12-15: artist's own series name
+      title.kr = series.kr?.trim() ? series.kr.trim() + ' 연작' : ''; title.en = series.en?.trim() ? series.en.trim() + ' series' : '';
+    }
     return {code: item.code || '', titleKr: title.kr, titleEn: title.en, artistKr: artist.kr, artistEn: artist.en,
       materialKr: material.kr, materialEn: material.en, sizeKr: item.size || '', sizeEn: item.size || '', year: item.year || '',
       noteKr: description.kr, noteEn: description.en};
@@ -7696,9 +7865,10 @@ function drawViewer(item) {
     '<aside class="fsv-side" aria-labelledby="viewer-title">' +
       '<div class="fsv-tools">' + captionToggle + zoom + '</div>' + referenceStatus +
       (code ? '<p class="fsv-id">' + h(code) + '</p>' : '') +
-      '<h2 id="viewer-title" tabindex="-1">' + (bilingual(item.title) || untitled()) + '</h2>' +
+      '<h2 id="viewer-title" tabindex="-1">' + (bilingual(item.title) || seriesTitle(item) || untitled()) + '</h2>' +
       '<dl class="fsv-meta reader-caption">' +
-        row(t('작가', 'Artist'), bilingual(item.artist)) + row(t('재료', 'Material'), bilingual(item.material)) +
+        row(t('작가', 'Artist'), bilingual(item.artist)) + row(t('연작', 'Series'), bilingual(item.series || {})) +
+        row(t('재료', 'Material'), bilingual(item.material)) +
         row(t('크기', 'Size'), h(item.size || '')) + row(t('연도', 'Year'), h(item.year || '')) +
         row(t('국가', 'Country'), h(item.country || '')) +
         (item.sourceCode && item.sourceCode !== code ? row(t('원본 작품번호', 'Original artwork ID'), h(item.sourceCode)) : '') + '</dl>' +
@@ -8102,7 +8272,7 @@ document.addEventListener('click', async event => {
       const item = source.find(work => remoteKey(work) === id && (active !== 'cosmos' || !isCosmosCreatorHidden(work)));
       if (!item) return;
       if (action === 'add-remote' && localMode) showReferenceForm(item, target);
-      if (action === 'view-remote') showViewer({action, id}, target);
+      if (action === 'view-remote') { if (active === 'cosmos') rememberCosmosPosition(id); showViewer({action, id}, target); }
     }
     if (action === 'enter-local') await enterLocal(id);
     if (action === 'leave-local') {

@@ -138,7 +138,12 @@ function error(message){
 }
 var id=new URLSearchParams(location.search).get('report')||'';
 var m=/^(DCAO|DCAP)-\d{2}$/.exec(id);
-if(!m){error('리포트 주소가 올바르지 않습니다. / Invalid report address.');return;}
+if(!m){
+  error('리포트 주소가 올바르지 않습니다. / Invalid report address.');
+  // 2026-12-14 (seo-gsc): 빈·잘못된 report 주소(예: ?report=)는 소프트 404 대신 해당 리포트 목록으로 이동한다.
+  try{location.replace('/?view='+(/^DCAO/i.test(id)?'ocean':'archive'));}catch(e){}
+  return;
+}
 var series=m[1].toLowerCase();
 var folder=series==='dcao'?'ocean':'archive';
 var entry=null;

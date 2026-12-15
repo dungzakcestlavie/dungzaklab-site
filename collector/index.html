@@ -10042,7 +10042,7 @@ function paintAdmin() {
   const yes = v => v ? t('예', 'Yes') : t('아니요', 'No');
   const q = adminSearch.trim().toLowerCase();
   const search = '<form id="admin-search-form" class="admin-search" role="search"><label for="admin-q">' + t('검색', 'Search') + '</label>' +
-    '<input id="admin-q" name="q" type="search" value="' + h(adminSearch) + '" placeholder="' + h(t('이메일 · 이름 · Collector ID', 'Email · name · Collector ID')) + '">' +
+    '<input id="admin-q" name="q" type="search" value="' + h(adminSearch) + '" placeholder="' + h(t('이메일 · 이름 · 컬렉터 ID', 'Email · name · Collector ID')) + '">' +
     '<button type="submit">' + t('검색', 'Search') + '</button></form>';
   const members = (d?.members || []).filter(m => !q || [m.email, m.name, m.workspace?.collectorId, m.workspace?.name?.kr, m.workspace?.name?.en]
     .some(v => String(v || '').toLowerCase().includes(q)));

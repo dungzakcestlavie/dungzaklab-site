@@ -1865,6 +1865,89 @@
   html:is([data-text-scale="200"], [data-text-scale="300"], [data-text-scale="400"])[data-identity="signed-in"] .masthead-top > :is(.edition-title, .collector-name) { flex-basis: 100%; }
   /* the sign-in area waits for the first session check instead of flashing SIGN IN */
   :root[data-auth-pending] :is(#account, #collector-name) { visibility: hidden; }
+  /* ── ELSOL 2026-12-16 내 QR 코드 · My QR Code: Artist Edition QR screen layout, Collector deep blue-green #14545B & bright gold #FFE8A3 (7.1:1), shared with the manage drawer ──
+     Geometry = the sign-in sheet (Artist drawer): phone inset sheet, ≥768px right drawer. Aa + 48px round X top-right.
+     The QR always sits on white with black modules; the address field is dark ink on white (never white on white). */
+  html.cq-open { overflow: hidden; }
+  .cq-shade { position: fixed; inset: 0; z-index: 69; background: rgba(2, 20, 24, .6); }
+  .cq-sheet {
+    --cq-surface: #14545B; --cq-raised: #0E4248; --cq-gold: #FFE8A3; --cq-gold-soft: #FFE8A3; --cq-ink: #F4EEDF;
+    --cq-line: rgba(255, 232, 163, .55);
+    position: fixed; z-index: 70;
+    inset: calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 10px);
+    display: flex; flex-direction: column; overflow: hidden; box-sizing: border-box;
+    background: var(--cq-surface); color: var(--cq-gold);
+    border: 1px solid var(--cq-line); border-radius: 1.618rem .618rem;
+    box-shadow: 0 12px 32px rgba(2, 20, 24, .3); font-family: inherit; text-align: start;
+  }
+  @media (min-width: 768px) {
+    .cq-sheet { inset: 0 0 0 auto; width: 58%; min-width: 420px; max-width: 720px; border-radius: min(1.618rem, 36px) 0 0 min(.618rem, 18px);
+      border-width: 0 0 0 1px; box-shadow: -24px 0 60px rgba(2, 20, 24, .3); }
+  }
+  @media (min-width: 768px) and (orientation: landscape) { .cq-sheet { width: 52%; } }
+  @media (min-width: 1024px) { .cq-sheet { width: 64%; max-width: 920px; } }
+  .cq-header {
+    flex: none; display: flex; align-items: flex-start; justify-content: flex-end; gap: 12px;
+    padding: 8px 16px; border-bottom: 1px solid var(--cq-line); max-height: 55%; overflow-y: auto; background: var(--cq-surface);
+  }
+  @media (min-width: 768px) {
+    .cq-header { padding: max(8px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left)); }
+  }
+  .cq-aa { min-width: 0; flex: 0 1 auto; margin-left: auto; }
+  .cq-aa .aa-settings { margin: 0; }
+  .cq-aa .aa-settings summary { min-height: 48px; border-radius: 22px; padding: 4px 14px; width: auto; display: inline-flex; }
+  .cq-panel {
+    position: relative; flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch; padding: 20px 20px 24px; box-sizing: border-box;
+    display: flex; flex-direction: column; align-items: stretch; gap: 14px; text-align: center;
+  }
+  .cq-panel > * { flex: none; min-width: 0; }
+  @media (min-width: 768px) {
+    .cq-panel { padding: 24px max(28px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(28px, env(safe-area-inset-left)); }
+  }
+  .cq-title { margin: 0; font-size: 1.6rem; line-height: 1.3; color: var(--cq-gold); overflow-wrap: anywhere; outline: none; }
+  .cq-intro { margin: 0 auto; max-width: 34em; font-size: 1.0625rem; line-height: 1.6; color: var(--cq-ink); overflow-wrap: anywhere; }
+  .cq-note { margin: 0 auto; max-width: 34em; font-size: 1rem; line-height: 1.55; color: var(--cq-gold-soft);
+    padding: .55em .8em; border: 1px solid var(--cq-line); border-radius: .618rem; overflow-wrap: anywhere; }
+  .cq-url-label { display: block; margin: 4px 0 0; font-size: 1rem; font-weight: 700; color: var(--cq-gold); overflow-wrap: anywhere; }
+  .cq-qr { align-self: center; width: min(300px, 100%); box-sizing: border-box; padding: 12px; background: #fff; border-radius: 12px; line-height: 0; }
+  .cq-qr figure { margin: 0; }
+  .cq-qr :is(figcaption, figure > p) { display: none; }   /* the address and title already stand above the QR */
+  .cq-qr canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; image-rendering: crisp-edges; }
+  .cq-actions { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 520px; align-self: center; }
+  .cq-sub { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  html:is([data-text-scale="200"], [data-text-scale="300"], [data-text-scale="400"]) .cq-sub { grid-template-columns: minmax(0, 1fr); }
+  @media (max-width: 359px) { .cq-sub { grid-template-columns: minmax(0, 1fr); } }
+  .cq-msg { margin: 0; min-height: 1.5em; font-size: 1rem; line-height: 1.5; color: var(--cq-ink); overflow-wrap: anywhere; }
+  .cq-msg-error { color: #FFC2B5; font-weight: 700; }
+  /* id + classes so the page-wide button/input skin never wins inside the sheet */
+  html:root #collector-my-qr.cq-sheet .cq-url {
+    display: block; width: 100%; max-width: 520px; align-self: center; box-sizing: border-box; min-height: 52px; margin: 0;
+    padding: 12px 14px; border-radius: .618rem; border: 2px solid var(--cq-gold); background: #FFFFFF; color: #102326;
+    -webkit-text-fill-color: #102326; font: inherit; font-size: 1rem; font-weight: 600; text-align: center; text-overflow: ellipsis;
+  }
+  html:root #collector-my-qr.cq-sheet :is(.cq-btn, .cq-back) {
+    display: block; width: 100%; box-sizing: border-box; min-height: 56px; margin: 0; padding: 14px 16px;
+    border-radius: 1.35rem .55rem; cursor: pointer; letter-spacing: .02em; font: inherit; font-size: 1.125rem; font-weight: 700;
+    line-height: 1.3; text-align: center; overflow-wrap: anywhere; white-space: normal; text-transform: none;
+    background: var(--cq-raised); color: var(--cq-gold); border: 1.5px solid var(--cq-gold); background-image: none; box-shadow: none;
+  }
+  html:root #collector-my-qr.cq-sheet .cq-btn-main { background: var(--cq-gold); color: #0B3A40; border-color: var(--cq-gold); }
+  html:root #collector-my-qr.cq-sheet .cq-btn-main:hover:not(:disabled) { background: #FFF0C4; }
+  html:root #collector-my-qr.cq-sheet :is(.cq-btn:not(.cq-btn-main), .cq-back):hover:not(:disabled) { background: #1B6870; }
+  html:root #collector-my-qr.cq-sheet .cq-back { max-width: 520px; align-self: center; background: transparent; border-color: var(--cq-line); color: var(--cq-gold-soft); }
+  html:root #collector-my-qr.cq-sheet .cq-btn:disabled { opacity: .6; cursor: progress; border-style: solid; }
+  html:root #collector-my-qr.cq-sheet .cq-close {
+    flex: none; width: 48px; height: 48px; min-width: 48px; min-height: 48px; padding: 0; margin: 0;
+    display: inline-flex; align-items: center; justify-content: center; cursor: pointer; border-radius: 50%;
+    border: 1px solid var(--cq-line); background: rgba(255, 232, 163, .12); color: var(--cq-gold); background-image: none;
+  }
+  .cq-sheet :focus-visible { outline: 3px solid #FFE8A3; outline-offset: 3px; }
+  html[data-contrast="true"] .cq-sheet { --cq-surface: #000; --cq-raised: #000; --cq-gold: #ffdc70; --cq-gold-soft: #ffdc70; --cq-ink: #fff; --cq-line: #fff; }
+  html[data-contrast="true"]:root #collector-my-qr.cq-sheet .cq-btn-main { background: #ffdc70; color: #000; border-color: #ffdc70; }
+  html[data-contrast="true"]:root #collector-my-qr.cq-sheet .cq-url { color: #000; -webkit-text-fill-color: #000; border-color: #fff; }
+  html[data-contrast="true"] .cq-shade { background: rgba(0, 0, 0, .7); }
+  @media print { .cq-shade, .cq-sheet { display: none !important; } }
 </style>
 
 <style>
@@ -8878,7 +8961,7 @@ const pages = {
   collection: ['컬렉션', 'Collection'], add: ['작품 등록', 'Add work'],
   pdf: ['PDF 도록', 'PDF catalogue'], profile: ['내 컬렉터 이야기', 'My Collector Story'],
   settings: ['설정', 'Settings'], manage: ['관리 메뉴', 'Manage'], admin: ['관리자 대시보드', 'Admin dashboard'],
-  mypage: ['내 공개 페이지 · QR', 'My public page · QR'], publicpage: ['컬렉터 공개 페이지', 'Collector page'],
+  mypage: ['공개 페이지 관리', 'Public page settings'], publicpage: ['컬렉터 공개 페이지', 'Collector page'],
   weblink: ['컬렉터 지정 웹 링크', 'Collector web link']
 };
 const label = page => page === 'cosmos' ? 'COSMOS' : t(...pages[page]);
@@ -9100,6 +9183,7 @@ function paintScreen() {
   if (active === 'cosmos' || active === 'collection' || active === 'pdf') updateResults();
   if (active === 'profile' || active === 'preview') setQR();
   if (active === 'mypage' || active === 'publicpage') afterPublicRender();
+  if (active === 'mypage') void paintPermanentUrl();
   if (viewer.open && previewItem) drawViewer(previewItem);
 }
 
@@ -9365,7 +9449,8 @@ async function refreshAdminRole(generation) {
   if (generation !== authGeneration) return;
   const before = adminRole, uid = window.archiveProAuthUi?.uid?.();
   adminRole = null; ownAccess = undefined; adminData = null; adminLoading = false;
-  myPage = undefined; myPageLoading = false;
+  myPage = undefined; myPageLoading = false; myPageError = false; myPagePromise = null;
+  if (qrSheet) qrSheet.close();
   let role = null, access;
   if (commonAccount() && authState === 'authenticated' && window.archiveProAdmin) {
     try { role = await window.archiveProAdmin.role(true); } catch { role = null; }
@@ -9411,8 +9496,9 @@ function paintManage() {
     tile('collection', '컬렉션 관리', 'Manage collections', '') +
     tile('pdf', 'PDF 도록 생성', 'Create PDF catalogue', '') +
     tile('cosmos', 'COSMOS', 'COSMOS', 'We Are the Cosmos') +
-    tile('mypage', '내 QR 코드', 'My QR code', t('공개 페이지 · 다운로드 · 공유', 'Public page · download · share')) +
-    tile('mypage', '공개 페이지 관리', 'Public page settings', 'dungzaklab.art/collector/…') +
+    '<button type="button" class="manage-tile" data-action="my-qr" data-id=""><span class="manage-tile-title">' + t('내 QR 코드', 'My QR code') +
+      '</span><span class="manage-tile-hint">' + t('주소 복사 · 다운로드 · 공유', 'Copy link · download · share') + '</span></button>' +
+    tile('mypage', '공개 페이지 관리', 'Public page settings', t('공개 여부 · 공개 작품', 'Visibility · public works')) +
     tile('weblink', '컬렉터 지정 웹 링크', 'Collector web link', ownPrimaryLink()
       ? h(ownPrimaryLink().display) : t('홈페이지 · 갤러리 · SNS 링크 1개', 'One website, gallery or social link')) +
     '<a class="manage-tile" href="https://dungzaklab.art/"><span class="manage-tile-title">' + h(labHomeLabel()) +
@@ -9438,16 +9524,50 @@ const slugSuggestion = () => {
     .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30);
   return /^[a-z0-9][a-z0-9-]{1,29}$/.test(source) ? source : '';
 };
-async function loadMyPage(force = false) {
-  if (!window.archiveProAdmin || myPageLoading || (myPage !== undefined && !force)) return;
+var myPageError = false;      // ELSOL 2026-12-16: a failed read never falls back to a new address
+var myPagePromise = null;
+function loadMyPage(force = false) {
+  if (!window.archiveProAdmin) return Promise.resolve();
+  if (myPagePromise) return myPagePromise;
+  if (myPage !== undefined && !force) return Promise.resolve();
   const generation = authGeneration, uid = window.archiveProAuthUi?.uid?.();
-  myPageLoading = true;
-  let result;
-  try { result = await window.archiveProAdmin.findOwnPublicPage(); } catch { result = null; }
-  if (generation !== authGeneration || uid !== window.archiveProAuthUi?.uid?.()) return;
-  myPage = result;
-  myPageLoading = false;
-  if (active === 'mypage') render();
+  myPageLoading = true; myPageError = false;
+  const run = myPagePromise = (async () => {
+    let result = null, failed = false;
+    try { result = await window.archiveProAdmin.findOwnPublicPage(); } catch { failed = true; }
+    if (myPagePromise === run) { myPagePromise = null; myPageLoading = false; }
+    if (generation !== authGeneration || uid !== window.archiveProAuthUi?.uid?.()) return;
+    myPage = failed ? undefined : result; myPageError = failed;
+    if (active === 'mypage') render();
+  })();
+  return run;
+}
+// ---- ELSOL 2026-12-16: 개인 영구 QR 주소 (PERMANENT PERSONAL QR · ONCE COLLECTOR, ALWAYS COLLECTOR) ----
+// One address per account, made without any input: an address issued before (a chosen slug) stays; otherwise
+// 'c-' + 10 base32 characters of SHA-256('archivepro-collector-personal-qr:v1:' + uid). The server (privacy.cjs
+// personalSlug) uses the same formula and refuses a rename or another account's address. NEVER change the formula.
+const PERSONAL_SLUG = /^c-[a-z2-7]{10}$/;
+async function personalSlug(uid) {
+  if (typeof uid !== 'string' || !uid || uid.length > 128 || !crypto?.subtle) return '';
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256',
+    new TextEncoder().encode('archivepro-collector-personal-qr:v1:' + uid)));
+  const alphabet = 'abcdefghijklmnopqrstuvwxyz234567';
+  let bits = 0, value = 0, out = '';
+  for (const byte of digest) {
+    value = ((value << 8) | byte) & 0xffff; bits += 8;
+    while (bits >= 5 && out.length < 10) { out += alphabet[(value >>> (bits - 5)) & 31]; bits -= 5; }
+    if (out.length >= 10) break;
+  }
+  return 'c-' + out;
+}
+// The account's own permanent address. '' when it cannot be known for sure (signed out, read failed).
+async function ownPermanentSlug() {
+  if (!(commonAccount() && authState === 'authenticated' && window.archiveProAdmin)) return '';
+  const uid = window.archiveProAuthUi?.uid?.();
+  if (myPage === undefined && !myPageError) await loadMyPage();
+  if (myPageError || myPage === undefined || uid !== window.archiveProAuthUi?.uid?.()) return '';
+  if (myPage?.slug) return myPage.uid === undefined || myPage.uid === uid ? myPage.slug : '';
+  return personalSlug(uid);
 }
 // Never use a workspace id, collection name or private record to generate an artwork URL.
 // Only the gateway's current, rights-checked public thumbnail qualifies.
@@ -9473,35 +9593,41 @@ function qrBlock(slug, code = '', group = '') {
     '<a class="button" id="pubqr-download" download="collector-' + h(slug) + (group ? '-group-' + h(group) : code ? '-' + h(code) : '') + '-qr.png" href="#">' + t('PNG 다운로드', 'Download PNG') + '</a>' +
     button('qr-share', t('공유', 'Share')) + button('qr-copy', t('주소 복사', 'Copy address')) + '</div></div>';
 }
+// ELSOL 2026-12-16: 공개 페이지 관리 = 공개 여부와 공개 작품만. 주소 입력은 없고(영구 주소), 이름·소개는 Collector Bio를 씁니다.
+function publicProfileFrom(page) {
+  const own = state.profile || {};
+  const filled = v => Boolean(String(v?.kr || '').trim() || String(v?.en || '').trim());
+  return {name: pairOf(filled(own.name) ? own.name : page?.profile?.name), bio: {kr: String((filled(own.bio) ? own.bio : page?.profile?.bio)?.kr || '').slice(0, 600),
+    en: String((filled(own.bio) ? own.bio : page?.profile?.bio)?.en || '').slice(0, 600)}};
+}
 function myPageScreen() {
   if (!(commonAccount() && authState === 'authenticated' && window.archiveProAdmin)) {
-    return '<section class="panel">' + heading('mypage') + notice(t('로그인하면 나만의 공개 페이지와 QR 코드를 만들 수 있습니다.',
-      'Sign in to create your public page and QR code.')) +
+    return '<section class="panel">' + heading('mypage') + notice(t('로그인하면 공개 페이지를 관리할 수 있습니다.',
+      'Sign in to manage your public page.')) +
       (canSignIn() ? actions(button('auth', t('로그인', 'SIGN IN'), 'login')) : '') + '</section>';
+  }
+  if (myPageError) {
+    return '<section class="manage-page pub-manage"><h2>' + label('mypage') + '</h2>' +
+      notice(t('공개 페이지 정보를 불러오지 못했습니다. 연결을 확인한 뒤 다시 시도해 주세요.', 'Could not load your public page. Check your connection and try again.')) +
+      actions(button('mypage-retry', t('다시 시도', 'Try again')), button('navigate', t('관리 메뉴', 'Manage'), 'manage')) + '</section>';
   }
   if (myPage === undefined) { loadMyPage(); return '<section class="panel">' + heading('mypage') + notice(t('불러오는 중…', 'Loading…')) + '</section>'; }
   const page = myPage || {};
   const chosen = new Set((page.works || []).map(w => w.code).filter(Boolean));
   const works = (state.works || []).filter(item => !item.trashedAt && item.code);
-  const name = page.profile?.name || state.profile?.name || {kr: '', en: ''};
-  const bio = page.profile?.bio || {kr: '', en: ''};
+  const shown = publicProfileFrom(page);
   const list = works.length ? works.slice(0, 200).map(item => '<label class="pub-work"><input type="checkbox" name="work" value="' + h(item.code) + '"' +
       (chosen.has(item.code) ? ' checked' : '') + '> <span class="art-code">' + h(item.code) + '</span> ' + titleOf(item) + '</label>').join('')
     : notice(t('공개할 수 있는 작품이 아직 없습니다. 작품을 등록하면 작품번호가 생깁니다.', 'No works yet. Registered works receive an ID.'));
+  const status = page.slug && page.published ? t('공개 중', 'Published') : t('비공개', 'Not published');
   return '<section class="manage-page pub-manage"><h2>' + label('mypage') + '</h2>' +
-    notice(t('공개 중지 시 QR로 작품을 볼 수 없습니다. 메모·구입처·구입가·소장 이력·문서는 공개 목록에서 제외됩니다.',
-      'Unpublishing stops visitors from viewing works through the QR code. The public list excludes notes, sources, prices, provenance and documents.')) +
-    (page.slug ? qrBlock(page.slug) + '<p class="form-hint">' + (page.published ? t('공개 중', 'Published') : t('비공개 · QR을 스캔하면 "공개되지 않은 페이지"로 표시됩니다', 'Not published · the QR shows a not-published notice')) + '</p>' : '') +
+    '<dl class="manage-kv pub-summary"><div><dt>' + t('현재 상태', 'Status') + '</dt><dd>' + status + '</dd></div>' +
+    '<div><dt>' + t('공개 아카이브 주소', 'Public archive address') + '</dt><dd><span id="pub-permanent-url">' + t('확인 중…', 'Checking…') + '</span></dd></div>' +
+    '<div><dt>' + t('공개 이름', 'Public name') + '</dt><dd>' + (bilingual(shown.name) || t('(Collector Bio에서 입력)', '(add it in Collector bio)')) + '</dd></div></dl>' +
+    actions(button('my-qr', t('내 QR 코드 보기', 'Show my QR code')), button('navigate', t('Collector Bio 수정', 'Edit Collector bio'), 'profile')) +
+    notice(t('주소와 QR은 영구히 같습니다. 공개를 중지하면 작품만 볼 수 없고, 다시 공개하면 같은 QR로 이어집니다. 메모·구입처·구입가·소장 이력·문서는 공개되지 않습니다.',
+      'Your address and QR never change. Unpublishing hides the works only; publishing again uses the same QR. Notes, sources, prices, provenance and documents are never public.')) +
     '<form id="mypage-form" class="cform form-grid">' +
-    '<label>' + t('공개 주소', 'Public address') + ' <span class="form-hint">dungzaklab.art/collector/</span>' +
-    '<input name="slug" required pattern="[a-z0-9][a-z0-9\\-]{1,29}" maxlength="30" autocomplete="off" autocapitalize="off" spellcheck="false" value="' +
-    h(page.slug || slugSuggestion()) + '"></label>' +
-    '<p class="form-hint">' + t('영문 소문자·숫자·하이픈 2~30자. 한 번 정한 주소는 바꾸지 않는 것을 권장합니다(QR이 바뀝니다).',
-      '2–30 lowercase letters, digits or hyphens. Keep it unchanged once printed — changing it changes the QR.') + '</p>' +
-    '<label>' + t('공개 이름 (국문)', 'Public name (Korean)') + '<input name="namekr" maxlength="80" value="' + h(name.kr || '') + '"></label>' +
-    '<label>' + t('공개 이름 (영문)', 'Public name (English)') + '<input name="nameen" maxlength="80" value="' + h(name.en || '') + '"></label>' +
-    '<label>' + t('짧은 소개 (국문)', 'Short bio (Korean)') + '<textarea name="biokr" maxlength="600">' + h(bio.kr || '') + '</textarea></label>' +
-    '<label>' + t('짧은 소개 (영문)', 'Short bio (English)') + '<textarea name="bioen" maxlength="600">' + h(bio.en || '') + '</textarea></label>' +
     '<fieldset class="pub-works"><legend>' + t('공개할 작품 (최대 36점, 선택한 것만 공개)', 'Works to show (up to 36, only those selected)') + '</legend>' + list + '</fieldset>' +
     (window.CollectorNative?.enabled ? '<label><input type="checkbox" name="groupPublicWorks"' +
       (page.groupPublicWorks === true ? ' checked' : '') + '> ' +
@@ -9510,10 +9636,189 @@ function myPageScreen() {
     notice(t('이미지 공개 권한을 확인한 소장품만 썸네일을 표시합니다. 나머지는 작품 정보만 공개됩니다.',
       'Only owned works with confirmed image rights include a thumbnail. Other selections show artwork details only.')) +
     '<label><input type="checkbox" name="published"' + (page.published ? ' checked' : '') + '> ' +
-    t('이 페이지를 공개합니다', 'Publish this page') + '</label>' +
+    t('내 공개 아카이브를 공개합니다', 'Publish my public archive') + '</label>' +
     '<div class="actions"><button type="submit">' + t('저장', 'Save') + '</button>' +
     (page.slug && page.published ? button('mypage-unpublish', t('공개 중지', 'Unpublish')) : '') +
     button('navigate', t('관리 메뉴', 'Manage'), 'manage') + '</div></form></section>';
+}
+async function paintPermanentUrl() {
+  const box = byId('pub-permanent-url');
+  if (!box) return;
+  const slug = await ownPermanentSlug();
+  if (byId('pub-permanent-url') === box) box.textContent = slug ? publicAddress(slug) : t('확인할 수 없습니다', 'Unavailable');
+}
+// ---- ELSOL 2026-12-16: 내 QR 코드 — Artist Edition "My QR Code" 화면과 같은 구성의 독립 모달 ----
+// Order (Artist renderMyQrReady): Aa · X / title / short guide / public archive address / QR / copy / download / share / back.
+// The QR encodes only the permanent public address. It grants nothing: management always needs the owner's sign-in.
+const QR_SHEET_TEXT = {
+  title: ['내 QR 코드', 'My QR Code'],
+  intro: ['이 QR 코드를 스캔하거나 아래 주소를 공유하면 누구나 내 공개 아카이브를 바로 감상할 수 있습니다.',
+    'Scan this QR code or share the link below to let anyone open your public archive instantly.'],
+  hidden: ['지금은 비공개입니다. 공개 페이지 관리에서 공개하면 이 QR로 작품을 볼 수 있습니다. 주소와 QR은 바뀌지 않습니다.',
+    'Not published yet. Publish in Public page settings and visitors can view your works with this QR. The address and QR stay the same.'],
+  url: ['공개 아카이브 주소', 'Public Archive URL'],
+  copy: ['QR 주소 복사', 'Copy QR Link'], download: ['QR 다운로드', 'Download QR'], share: ['QR 공유', 'Share QR Code'],
+  back: ['관리 메뉴로 돌아가기', 'Back to Manage'], close: ['닫기', 'Close'],
+  loading: ['QR 코드를 준비하고 있습니다…', 'Preparing your QR code…'],
+  failed: ['QR 코드를 불러오지 못했습니다. 연결을 확인한 뒤 다시 열어 주세요.', 'Could not load your QR code. Check your connection and open it again.'],
+  signin: ['로그인하면 내 QR 코드를 볼 수 있습니다.', 'Sign in to see your QR code.'],
+  copyOk: ['QR 주소가 복사되었습니다.', 'QR link copied.'], copyFail: ['주소를 복사하지 못했습니다. 다시 시도해 주세요.', 'The link could not be copied. Please try again.'],
+  dlStarted: ['QR 다운로드를 시작했습니다.', 'QR download started.'], dlFail: ['QR 다운로드에 실패했습니다.', 'QR download failed.'],
+  dlHold: ['이 화면에서는 바로 저장할 수 없습니다. 위 QR 이미지를 길게 눌러 저장하세요.', 'Direct download is not available here. Press and hold the QR image above to save it.'],
+  shareFail: ['QR 이미지를 공유할 수 없습니다.', 'Could not share the QR image.'],
+  shareNo: ['이 브라우저는 이미지 파일 공유를 지원하지 않습니다. QR 다운로드로 저장한 뒤 공유하세요.', 'This browser cannot share image files. Download the QR, then share the saved file.'],
+  image: ['내 공개 아카이브 QR 코드', 'QR code for my public archive']
+};
+const qrSheetText = key => t(...QR_SHEET_TEXT[key]);
+var qrSheet = null;
+function qrIsIosStandalone() {
+  try {
+    const ios = /iPad|iPhone|iPod/.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    return ios && (navigator.standalone === true || Boolean(window.matchMedia?.('(display-mode: standalone)').matches));
+  } catch { return false; }
+}
+// Print-quality copy of the on-screen QR: same modules, white quiet zone, no smoothing.
+function qrPngBlob(canvas) {
+  const big = document.createElement('canvas');
+  const scale = Math.max(1, Math.floor(1200 / canvas.width));
+  big.width = big.height = canvas.width * scale;
+  const ctx = big.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(canvas, 0, 0, big.width, big.height);
+  return new Promise((resolve, reject) => big.toBlob(blob => blob ? resolve(blob) : reject(new Error('png')), 'image/png'));
+}
+function openMyQr(opener) {
+  if (qrSheet) return;
+  // One layer holds the shade and the sheet, so the background turns inert while the shade still takes a tap to close.
+  const layer = document.createElement('div');
+  layer.className = 'cq-layer';
+  const shade = document.createElement('div');
+  shade.className = 'cq-shade';
+  const sheet = document.createElement('div');
+  sheet.className = 'cq-sheet';
+  sheet.id = 'collector-my-qr';
+  sheet.setAttribute('role', 'dialog');
+  sheet.setAttribute('aria-modal', 'true');
+  sheet.setAttribute('aria-labelledby', 'cq-title');
+  sheet.innerHTML = '<header class="cq-header"><div class="cq-aa"></div>' +
+    '<button type="button" class="cq-close" aria-label="' + h(qrSheetText('close')) + '"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">' +
+    '<path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></header>' +
+    '<div class="cq-panel"><h2 class="cq-title" id="cq-title" tabindex="-1">' + h(qrSheetText('title')) + '</h2>' +
+    '<p class="cq-intro" id="cq-intro">' + h(qrSheetText('loading')) + '</p></div>';
+  layer.append(shade, sheet);
+  document.body.append(layer);
+  document.documentElement.classList.add('cq-open');
+  const aa = byId('aa-settings');
+  const aaHome = aa ? {parent: aa.parentNode, next: aa.nextSibling} : null;
+  if (aa) sheet.querySelector('.cq-aa').append(aa);
+  const from = opener && opener.isConnected ? opener : document.activeElement;
+  let shut = null;
+  const restore = () => {
+    if (aa && aaHome?.parent?.isConnected) aaHome.parent.insertBefore(aa, aaHome.next && aaHome.next.parentNode === aaHome.parent ? aaHome.next : null);
+    if (aa) aa.open = false;
+    layer.remove();
+    document.documentElement.classList.remove('cq-open');
+    qrSheet = null;
+  };
+  const close = () => { if (shut) shut(); else { restore(); from?.focus?.(); } };
+  qrSheet = {close, sheet, opener: from};
+  sheet.querySelector('.cq-close').addEventListener('click', close);
+  shade.addEventListener('click', close);
+  const engine = window.ArchiveProA11y;
+  const title = sheet.querySelector('#cq-title');
+  if (engine) shut = engine.openModal(layer, {opener: from, remove: true, initial: title, onClose: restore});
+  else {
+    const onKey = event => { if (event.key === 'Escape') { document.removeEventListener('keydown', onKey); close(); } };
+    document.addEventListener('keydown', onKey);
+    title.focus();
+  }
+  void fillMyQr(sheet);
+}
+async function fillMyQr(sheet) {
+  const panel = sheet.querySelector('.cq-panel');
+  const say = (text, error = false) => {
+    const box = panel.querySelector('.cq-msg');
+    if (!box) return;
+    box.textContent = text; box.classList.toggle('cq-msg-error', error);
+    clearTimeout(box.hideTimer);
+    box.hideTimer = setTimeout(() => { if (box.textContent === text) box.textContent = ''; }, error ? 6000 : 3500);
+  };
+  if (!(commonAccount() && authState === 'authenticated')) {
+    panel.querySelector('#cq-intro').textContent = qrSheetText('signin');
+    panel.insertAdjacentHTML('beforeend', '<button type="button" class="cq-back">' + h(qrSheetText('back')) + '</button>');
+    panel.querySelector('.cq-back').addEventListener('click', () => { qrSheet?.close(); navigate('manage'); });
+    return;
+  }
+  let slug = '';
+  try { slug = await ownPermanentSlug(); } catch { slug = ''; }
+  if (!sheet.isConnected) return;
+  if (!slug) {
+    panel.querySelector('#cq-intro').textContent = qrSheetText('failed');
+    panel.insertAdjacentHTML('beforeend', '<button type="button" class="cq-back">' + h(qrSheetText('back')) + '</button>');
+    panel.querySelector('.cq-back').addEventListener('click', () => { qrSheet?.close(); navigate('manage'); });
+    return;
+  }
+  const url = publicAddress(slug);
+  const published = Boolean(myPage?.slug === slug && myPage.published);
+  panel.innerHTML = '<h2 class="cq-title" id="cq-title" tabindex="-1">' + h(qrSheetText('title')) + '</h2>' +
+    '<p class="cq-intro">' + h(qrSheetText('intro')) + '</p>' +
+    (published ? '' : '<p class="cq-note">' + h(qrSheetText('hidden')) + '</p>') +
+    '<label class="cq-url-label" for="cq-url">' + h(qrSheetText('url')) + '</label>' +
+    '<input id="cq-url" class="cq-url" type="text" readonly value="' + h(url) + '" autocomplete="off" autocapitalize="off" spellcheck="false">' +
+    '<div class="cq-qr" id="cq-qr"></div>' +
+    '<div class="cq-actions"><button type="button" class="cq-btn cq-btn-main" data-cq="copy">' + h(qrSheetText('copy')) + '</button>' +
+    '<div class="cq-sub"><button type="button" class="cq-btn" data-cq="download">' + h(qrSheetText('download')) + '</button>' +
+    '<button type="button" class="cq-btn" data-cq="share">' + h(qrSheetText('share')) + '</button></div></div>' +
+    '<button type="button" class="cq-back">' + h(qrSheetText('back')) + '</button>' +
+    '<p class="cq-msg" role="status" aria-live="polite"></p>';
+  const box = panel.querySelector('#cq-qr');
+  let canvas = null;
+  try {
+    canvas = window.renderCollectorQR(box, url, {publicationConfirmed: true, mode, compact: true});
+    canvas?.setAttribute('aria-label', qrSheetText('image') + ' · ' + url);
+  } catch { box.textContent = t('QR을 표시할 수 없습니다.', 'The QR code is unavailable.'); }
+  const filename = 'collector-qr-' + slug + '.png';
+  const png = canvas ? qrPngBlob(canvas) : Promise.reject(new Error('qr'));
+  png.catch(() => {});
+  panel.querySelector('[data-cq="copy"]').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(url); say(qrSheetText('copyOk')); }
+    catch {
+      const input = panel.querySelector('#cq-url');
+      try { input.select(); if (document.execCommand('copy')) { say(qrSheetText('copyOk')); return; } } catch {}
+      say(qrSheetText('copyFail'), true);
+    }
+  });
+  panel.querySelector('[data-cq="download"]').addEventListener('click', async () => {
+    try {
+      const blob = await png;
+      const file = new File([blob], filename, {type: 'image/png'});
+      if (window.CollectorNative?.savesFiles === true) { triggerDocumentDownload(file); return; }
+      if (qrIsIosStandalone()) { say(qrSheetText('dlHold'), false); return; }
+      triggerDocumentDownload(file);
+      say(qrSheetText('dlStarted'));
+    } catch { say(qrSheetText('dlFail'), true); }
+  });
+  panel.querySelector('[data-cq="share"]').addEventListener('click', async event => {
+    const control = event.currentTarget;
+    let file;
+    try { file = new File([await png], filename, {type: 'image/png'}); } catch { say(qrSheetText('shareFail'), true); return; }
+    let ok = false;
+    try { ok = Boolean(navigator.share && navigator.canShare && navigator.canShare({files: [file]})); } catch { ok = false; }
+    if (!ok) { say(qrSheetText('shareNo'), true); return; } // never silently switch to a link share (Artist rule)
+    control.disabled = true;
+    try { await navigator.share({files: [file], title: 'ARCHIVE PRO Collector'}); }
+    catch (error) { if (error?.name !== 'AbortError') say(qrSheetText('shareFail'), true); }
+    finally { control.disabled = false; }
+  });
+  panel.querySelector('.cq-back').addEventListener('click', () => {
+    const opener = qrSheet?.opener;
+    qrSheet?.close();
+    // Opened from a manage menu that is still on screen: closing returns focus there. Otherwise go to the manage menu.
+    if (opener?.isConnected && opener.closest?.('.manage-grid, #manage-drawer')) return;
+    navigate('manage');
+  });
+  const heading = panel.querySelector('#cq-title');
+  try { heading.focus({preventScroll: true}); } catch { heading.focus(); }
 }
 // ---- ELSOL 2026-12-13: 컬렉터 지정 웹 링크 (등록 · 수정 · 삭제) — Artist Edition 대표 링크와 같은 {label, url} ----
 function weblinkScreen() {
@@ -9590,7 +9895,9 @@ async function thumbOf(dataUrl) {
 const pairOf = v => ({kr: String(v?.kr || '').slice(0, 200), en: String(v?.en || '').slice(0, 200)});
 async function saveMyPage(formEl) {
   const data = new FormData(formEl);
-  const slug = String(data.get('slug') || '').trim().toLowerCase();
+  // ELSOL 2026-12-16: the address is the account's permanent one — never typed, never renamed, never re-issued.
+  const slug = await ownPermanentSlug();
+  if (!slug) { report(t('공개 페이지 정보를 확인하지 못했습니다. 다시 시도해 주세요.', 'Could not confirm your public page. Please try again.')); return; }
   const codes = new Set(data.getAll('work').map(String));
   if (codes.size > 36) { report(t('공개 작품은 최대 36점입니다.', 'Up to 36 works can be shown.')); return; }
   const works = [];
@@ -9603,23 +9910,23 @@ async function saveMyPage(formEl) {
     if (thumb) entry.thumb = thumb;
     works.push(entry);
   }
+  const shown = publicProfileFrom(myPage);
   const page = {published: data.get('published') === 'on',
-    profile: {name: {kr: String(data.get('namekr') || '').slice(0, 80), en: String(data.get('nameen') || '').slice(0, 80)},
-      title: '', bio: {kr: String(data.get('biokr') || '').slice(0, 600), en: String(data.get('bioen') || '').slice(0, 600)}, country: ''},
+    profile: {name: {kr: shown.name.kr.slice(0, 80), en: shown.name.en.slice(0, 80)}, title: '', bio: shown.bio, country: ''},
     works};
   try {
     if (window.CollectorNative?.enabled) {
-      await window.CollectorNative.gateway('publish',{slug,previousSlug:myPage?.slug || '',
+      await window.CollectorNative.gateway('publish',{slug,previousSlug:'',
         page:{published:page.published,groupPublicWorks:data.get('groupPublicWorks') === 'on',
           profile:page.profile,works:works.map(({code})=>({code}))}});
-    } else await window.archiveProAdmin.savePublicPage(slug, page, myPage?.slug || '');
+    } else await window.archiveProAdmin.savePublicPage(slug, page, '');
     await loadMyPage(true);
-    report(page.published ? t('공개 페이지를 저장했습니다. 주소를 바꾸면 QR 코드도 바뀝니다.', 'Saved. Changing this address changes the QR code.')
-      : t('비공개로 저장했습니다.', 'Saved as not published.'));
+    report(page.published ? t('공개 페이지를 저장했습니다. 주소와 QR은 그대로입니다.', 'Saved. Your address and QR stay the same.')
+      : t('비공개로 저장했습니다. 주소와 QR은 그대로 보관됩니다.', 'Saved as not published. Your address and QR are kept.'));
   } catch (error) {
-    report(error?.code === 'slug-taken' ? t('이미 사용 중인 주소입니다. 다른 주소를 입력해 주세요.', 'That address is taken. Please choose another.')
-      : error?.code === 'invalid-slug' ? t('주소 형식을 확인해 주세요(영문 소문자·숫자·하이픈 2~30자).', 'Check the address format.')
-        : t('저장하지 못했습니다. 잠시 후 다시 시도해 주세요.', 'Could not save. Please try again.'));
+    report(window.CollectorNative?.enabled && /permission|subscription|manage/i.test(String(error?.code || error?.message || ''))
+      ? t('공개하려면 이용 중인 Collector 구독이 필요합니다. 주소와 QR은 그대로 보관됩니다.', 'Publishing needs an active Collector subscription. Your address and QR are kept.')
+      : t('저장하지 못했습니다. 잠시 후 다시 시도해 주세요.', 'Could not save. Please try again.'));
   }
 }
 async function unpublishMyPage() {
@@ -9936,7 +10243,7 @@ function profile() {
     '</label><div class="actions"><button type="submit">' + t('저장', 'Save') + '</button></div></form>' +
     (p.public ? actions('<a class="button" href="' + h(serverWorkspace ? publicURL(p.id) : localPreviewURL(p.id)) + '">' +
        t('컬렉터 이야기 미리보기', 'Preview Collector Story') + '</a>') + '<div id="qr"></div>' : '') +
-    (commonAccount() && authState === 'authenticated' ? actions('<button type="button" class="story-qr" data-action="navigate" data-id="mypage">' +
+    (commonAccount() && authState === 'authenticated' ? actions('<button type="button" class="story-qr" data-action="my-qr" data-id="">' +
       t('내 QR 코드', 'My QR code') + '</button>') : '') +
     actions(go('collection'), go('add'), go('cosmos'), go('pdf'), ...(serverWorkspace ? [go('settings')] : [])) + '</section>';
 }
@@ -11757,7 +12064,7 @@ document.addEventListener('click', async event => {
     }
     if (action === 'navigate' && id === 'collection') collectionView = {...collectionView, id: '', select: false, picked: new Set()};
     if (action === 'navigate' && Object.hasOwn(pages, id) && (id !== 'settings' || serverWorkspace) && (id !== 'admin' || isAdminRole())) {
-      if (!localMode && ['profile', 'collection', 'add', 'pdf'].includes(id) && !accountOnlySignedOut() && (publicEntry || identityReady())) {
+      if (!localMode && ['profile', 'collection', 'add', 'pdf', 'mypage'].includes(id) && !accountOnlySignedOut() && (publicEntry || identityReady())) {
         await enterLocal(id);
       } else navigate(id);
     }
@@ -11777,6 +12084,8 @@ document.addEventListener('click', async event => {
     if (action === 'qr-copy') await copyPublicAddress();
     if (action === 'qr-share') await sharePublicAddress();
     if (action === 'mypage-unpublish') await unpublishMyPage();
+    if (action === 'my-qr') openMyQr(target);
+    if (action === 'mypage-retry') { myPage = undefined; myPageError = false; await loadMyPage(true); render(); }
     if (action === 'weblink-delete' && byId('weblink-form') &&
       window.confirm(t('등록한 웹 링크를 삭제할까요? 메뉴의 링크 버튼도 사라집니다.', 'Delete your web link? The link button in the menu will be removed too.'))) {
       await saveWeblink(byId('weblink-form'), true);

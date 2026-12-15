@@ -1167,7 +1167,7 @@
      Frame sizes are in px/vw/dvh so Aa 100–400% enlarges the text, never the frame around the artwork. */
   dialog#viewer {
     --fsv-black: #060a0e; --fsv-navy: #092332; --fsv-gold: #D4B46D; --fsv-gold-bright: #F0C96E; --fsv-text: #F2EAD8; --fsv-dim: #C9CED6;
-    position: fixed; inset: 0; inline-size: 100vw; block-size: 100dvh; max-inline-size: none; max-block-size: none;
+    position: fixed; inset: 0; inline-size: 100%; block-size: 100dvh; max-inline-size: none; max-block-size: none;
     margin: 0; padding: 0; border: 0; border-radius: 0; background: var(--fsv-black); color: var(--fsv-text);
     overflow: hidden; overscroll-behavior: contain;
   }
@@ -1176,11 +1176,13 @@
   #viewer .fsv { display: grid; grid-template-columns: minmax(0, 1fr) clamp(280px, 26vw, 388px); grid-template-rows: minmax(0, 1fr); block-size: 100%; }
   #viewer .fsv-stage {
     position: relative; min-inline-size: 0; min-block-size: 0; display: flex; align-items: center; justify-content: center;
-    --rail: 8px;
-    padding: max(8px, env(safe-area-inset-top)) var(--rail) max(8px, env(safe-area-inset-bottom)) calc(var(--rail) + env(safe-area-inset-left));
+    /* ELSOL 2026-12-15 RESPONSIVE VIEWER: even breathing room on every side of the artwork, scaled to the screen */
+    --pad: clamp(16px, 3.2vmin, 40px);
+    --rail: var(--pad);
+    padding: max(var(--pad), env(safe-area-inset-top)) var(--rail) max(var(--pad), env(safe-area-inset-bottom)) calc(var(--rail) + env(safe-area-inset-left));
     background: var(--fsv-black);
   }
-  #viewer .fsv-stage:has(.fsv-nav) { --rail: 60px; }
+  #viewer .fsv-stage:has(.fsv-nav) { --rail: max(var(--pad), 64px); }
   #viewer .image-viewport {
     display: flex; flex-direction: column;
     inline-size: 100%; block-size: 100%; max-inline-size: 100%; border: 0; border-radius: 0; background: transparent;
@@ -1225,7 +1227,7 @@
   /* caption panel: deep navy, independent scroll */
   #viewer .fsv-side {
     min-block-size: 0; min-inline-size: 0; block-size: 100%; overflow-y: auto; overscroll-behavior: contain;
-    background: var(--fsv-navy); border-inline-start: 1px solid rgba(212, 180, 109, .14);
+    background: var(--fsv-navy); border-inline-start: 0;
     padding: max(62px, calc(env(safe-area-inset-top) + 56px)) clamp(18px, 2.2vw, 30px) max(28px, env(safe-area-inset-bottom));
     padding-inline-end: max(clamp(18px, 2.2vw, 30px), env(safe-area-inset-right)); scroll-padding-block-start: calc(env(safe-area-inset-top) + 64px);
     color: var(--fsv-text); line-height: 1.6;
@@ -1285,6 +1287,19 @@
     background: transparent; color: var(--fsv-gold-bright); font-size: 18px; box-shadow: none;
   }
   #viewer[data-caption-large="true"] .viewer-pan { display: none; }
+  /* ===== ELSOL 2026-12-15 RESPONSIVE ARTWORK VIEWER · ZERO-CROP · NO SCROLLBAR =====
+     1) While the viewer is open the page behind it does not scroll, so its scrollbar no longer shows over the caption.
+     2) At 100% the artwork is fitted inside its box (viewer-geometry.js) and the box itself never scrolls: no bar,
+        no white strip between artwork and caption. Zoomed (150–400%) the box scrolls for drag, pinch, the move buttons
+        and the keyboard, with the bar itself kept out of sight. 3) The caption panel keeps its own quiet scrollbar
+        for large Aa text, separate from the artwork. */
+  html[data-viewer-open], html:has(dialog#viewer[open]) { overflow: hidden; }
+  #viewer .image-viewport:not(#elsol-specificity) { overflow: hidden; scrollbar-width: none; -ms-overflow-style: none; }
+  #viewer .image-viewport::-webkit-scrollbar { display: none; inline-size: 0; block-size: 0; }
+  #viewer[data-viewer-zoomed="true"] .image-viewport:not(#elsol-specificity) { overflow: auto; cursor: grab; }
+  #viewer[data-viewer-zoomed="true"] .image-viewport.dragging:not(#elsol-specificity) { cursor: grabbing; }
+  dialog#viewer, #viewer .fsv-side { scrollbar-width: thin; scrollbar-color: rgba(212, 180, 109, .45) transparent; }
+  dialog#viewer[data-mode="form"] { scrollbar-width: auto; scrollbar-color: var(--scroll-thumb) var(--scroll-track); }
   #viewer .viewer-jump-bar { display: none; }
   /* Artist phone lightbox-stage gutters (6/8 px). Keep both arrows in the
      close control band so even a panoramic work retains the full width. */
@@ -1305,7 +1320,7 @@
     #viewer .fsv-next:not(#elsol-specificity) { right: calc(50% - 54px); }
     #viewer .viewer-close:not(#elsol-specificity) { right: max(2px, env(safe-area-inset-right)); }
     #viewer .fsv-side {
-      block-size: auto; overflow: visible; border-inline-start: 0; border-top: 1px solid rgba(212, 180, 109, .14);
+      block-size: auto; overflow: visible; border-inline-start: 0; border-top: 0;
       padding: 12px max(14px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
     }
     #viewer[data-caption-large="true"] .fsv-side { padding-top: max(56px, calc(env(safe-area-inset-top) + 52px)); }
@@ -7125,14 +7140,19 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-btn.ap-sheet-apple:hover:not
   }
 
   // Scale the contained artwork itself. Scaling a letterboxed rectangle can
+  // ELSOL 2026-12-15 RESPONSIVE VIEWER: fit inside the box the artwork really gets (clientWidth/clientHeight, never the
+  // scrollbar or border) and round down, so at 100% the whole work always fits and nothing overflows by a fraction
+  // of a pixel (that fraction was what brought the scrollbars back on laptops and desktops).
   // otherwise leave the entire visible area empty at 400% on portrait works.
   function fitArtwork(viewport, percent) {
     const image = viewport.querySelector?.('img');
-    if (!image?.naturalWidth || !image.naturalHeight || !viewport.offsetWidth || !viewport.offsetHeight) return;
-    const fit = Math.min(viewport.offsetWidth / image.naturalWidth, viewport.offsetHeight / image.naturalHeight);
+    const width = viewport.clientWidth;
+    const height = viewport.clientHeight;
+    if (!image?.naturalWidth || !image.naturalHeight || !width || !height) return;
+    const fit = Math.min(width / image.naturalWidth, height / image.naturalHeight);
     const scale = fit * percent / 100;
-    image.style.inlineSize = image.naturalWidth * scale + 'px';
-    image.style.blockSize = image.naturalHeight * scale + 'px';
+    image.style.inlineSize = Math.max(1, Math.floor(image.naturalWidth * scale + .001)) + 'px';
+    image.style.blockSize = Math.max(1, Math.floor(image.naturalHeight * scale + .001)) + 'px';
   }
 
   function artworkBounds(viewport) {
@@ -12101,6 +12121,11 @@ function syncViewerJump() {
   jump.setAttribute('aria-label', atCaption ? t('작품 이미지로 이동', 'Back to artwork') : t('캡션으로 이동', 'Go to caption'));
 }
 viewer.addEventListener('scroll', syncViewerJump, {passive: true});
+// ELSOL 2026-12-15 RESPONSIVE VIEWER: mark the page while the viewer is open (style.html stops the page scrolling, so
+// no page scrollbar shows beside the artwork; :has() does the same in newer browsers) and refit the artwork whenever
+// the window's size changes, so every work is fitted to the screen it is shown on.
+if (typeof MutationObserver === 'function') new MutationObserver(() => document.documentElement.toggleAttribute('data-viewer-open', viewer.open))
+  .observe(viewer, {attributes: true, attributeFilter: ['open']});
 // Safari's address bar showing/hiding changes only the height a little: keep the artwork box as it is (rotation and
 // real size changes still recalculate).
 let viewerResizeBase = {w: window.innerWidth, h: window.innerHeight};
@@ -12109,6 +12134,7 @@ window.addEventListener('resize', () => {
   const barOnly = w === viewerResizeBase.w && Math.abs(hgt - viewerResizeBase.h) < 140;
   viewerResizeBase = {w, h: hgt};
   if (viewer.open && !barOnly) syncViewerJump();
+  else if (viewer.open) { const viewport = viewer.querySelector('.image-viewport'); if (viewport) fitViewerArtwork(viewport); }
 });
 function jumpViewer(jump) {
   const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;

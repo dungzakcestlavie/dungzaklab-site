@@ -2711,7 +2711,7 @@ main .pdf-pick { content-visibility: auto; contain-intrinsic-size: auto 84px; }
 
   function language() {
     var mode = root.dataset ? root.dataset.mode : '';
-    if (mode === 'KREN') return 'kren';
+    if (mode === 'KREN') return 'en'; // ELSOL 2026-12-15: KR+EN mode shows English only
     return root.lang === 'en' ? 'en' : 'ko';
   }
   function T(ko, en) {
@@ -3079,6 +3079,15 @@ main .pdf-pick { content-visibility: auto; contain-intrinsic-size: auto 84px; }
     const [kr, en] = Array.isArray(pair) ? pair : [pair?.kr, pair?.en];
     const values = [{lang: "ko", text: kr}, {lang: "en", text: en}].filter(entry => entry.text);
     if (mode === "KREN") return values;
+    return pick(values, mode);
+  }
+  // ELSOL 2026-12-15 language unification: buttons and messages show one language (KR+EN mode English);
+  // the catalogue document itself keeps its KR+EN pairing through localized().
+  function uiLocalized(pair, mode) {
+    const [kr, en] = Array.isArray(pair) ? pair : [pair?.kr, pair?.en];
+    return pick([{lang: "ko", text: kr}, {lang: "en", text: en}].filter(entry => entry.text), mode === "KREN" ? "EN" : mode);
+  }
+  function pick(values, mode) {
     const preferred = values.find(entry => entry.lang === (mode === "EN" ? "en" : "ko"));
     return preferred ? [preferred] : values.slice(0, 1);
   }
@@ -3148,11 +3157,11 @@ main .pdf-pick { content-visibility: auto; contain-intrinsic-size: auto 84px; }
     publicUrl, publicationConfirmed = false, resolvePublicUrl
   } = {}) {
     if (!Array.isArray(items) || !items.length || items.length > 50) {
-      throw new RangeError(localized(copy.empty, mode).map(entry => entry.text).join(" · "));
+      throw new RangeError(uiLocalized(copy.empty, mode).map(entry => entry.text).join(" · "));
     }
 
     const preview = window.open("about:blank", "_blank");
-    if (!preview) throw new Error(localized(copy.blocked, mode).map(entry => entry.text).join(" · "));
+    if (!preview) throw new Error(uiLocalized(copy.blocked, mode).map(entry => entry.text).join(" · "));
     preview.opener = null;
     const doc = preview.document;
     doc.documentElement.lang = mode === "EN" ? "en" : "ko";
@@ -3171,7 +3180,7 @@ main .pdf-pick { content-visibility: auto; contain-intrinsic-size: auto 84px; }
 
     const header = append(doc, doc.body, "header");
     const print = append(doc, header, "button");
-    appendLocalized(doc, print, "span", localized(copy.print, mode).map(entry => entry.text).join(" · "), mode);
+    appendLocalized(doc, print, "span", uiLocalized(copy.print, mode).map(entry => entry.text).join(" · "), mode === "KREN" ? "EN" : mode);
     print.disabled = true;
     print.addEventListener("click", () => preview.print());
 
@@ -4576,6 +4585,8 @@ module.exports = QRCode;
 
   function qrText(key, mode) {
     const [kr, en] = qrCopy[key];
+    // ELSOL 2026-12-15: QR buttons and messages show one language; the printed QR title and description stay paired.
+    if (mode === "KREN" && !["published", "story", "storyDescription", "artwork", "development", "devDescription"].includes(key)) return en;
     return mode === "KREN" ? kr + " · " + en : mode === "EN" ? en : kr;
   }
 
@@ -6946,7 +6957,7 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-link-btn { min-height: 48px;
   function mode() {
     var active = document.querySelector('[data-lang][aria-pressed="true"]');
     var m = active && active.getAttribute('data-lang');
-    return m === 'EN' ? 'en' : m === 'KREN' ? 'kren' : 'kr';
+    return m === 'EN' || m === 'KREN' ? 'en' : 'kr'; // ELSOL 2026-12-15: KR+EN mode shows English only
   }
   function t(key, map) {
     var v = (map || T)[key] || GENERIC;
@@ -7266,10 +7277,10 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-link-btn { min-height: 48px;
   }
 
   // Scale the contained artwork itself. Scaling a letterboxed rectangle can
+  // otherwise leave the entire visible area empty at 400% on portrait works.
   // ELSOL 2026-12-15 RESPONSIVE VIEWER: fit inside the box the artwork really gets (clientWidth/clientHeight, never the
   // scrollbar or border) and round down, so at 100% the whole work always fits and nothing overflows by a fraction
   // of a pixel (that fraction was what brought the scrollbars back on laptops and desktops).
-  // otherwise leave the entire visible area empty at 400% on portrait works.
   function fitArtwork(viewport, percent) {
     const image = viewport.querySelector?.('img');
     const width = viewport.clientWidth;
@@ -8613,11 +8624,12 @@ const toStored = value => {
 let pdfCollection = '';
 let collectionView = {id: '', query: '', page: 1, select: false, picked: new Set()};
 
-// ELSOL 2026-12-15 (FINAL LOGIN & NAVIGATION 02): the header, the collector name, the move buttons and the manage menu
-// use two display systems only — KR mode Korean, EN and KR+EN modes English. Work titles, captions, the collector
-// story and PDF keep their KR+EN pairing (t() outside chrome()).
+// ELSOL 2026-12-15 (LANGUAGE UNIFICATION, final): every menu, button, label and message uses one language —
+// KR mode Korean, EN and KR+EN modes English (t()). Artwork and story content keeps its KR+EN pairing through
+// bilingual()/plainPair() (data) and pairT() (caption field labels); the PDF catalogue document keeps its own pairing.
 let chromeOnly = false;
-const t = (kr, en) => mode === 'KREN' ? (chromeOnly ? en : kr + ' · ' + en) : mode === 'EN' ? en : kr;
+const t = (kr, en) => mode === 'KR' ? kr : en;
+const pairT = (kr, en) => mode === 'KREN' ? kr + ' · ' + en : t(kr, en);
 const chrome = paint => { const was = chromeOnly; chromeOnly = true; try { return paint(); } finally { chromeOnly = was; } };
 // The collector's own name in the header: KR mode Korean (else English), EN and KR+EN modes English (else Korean).
 const headerName = (pair = {}) => {
@@ -8869,8 +8881,7 @@ const pages = {
   mypage: ['내 공개 페이지 · QR', 'My public page · QR'], publicpage: ['컬렉터 공개 페이지', 'Collector page'],
   weblink: ['컬렉터 지정 웹 링크', 'Collector web link']
 };
-const label = page => page === 'cosmos' ? 'COSMOS' : page === 'profile' && mode === 'KREN'
-  ? pages.profile.join(' / ') : t(...pages[page]);
+const label = page => page === 'cosmos' ? 'COSMOS' : t(...pages[page]);
 const button = (action, content, id = '') => '<button type="button" data-action="' + action +
   '" data-id="' + h(id) + '">' + content + '</button>';
 const go = page => button('navigate', label(page), page);
@@ -9039,6 +9050,10 @@ function render(focus = false) {
     control.setAttribute('aria-pressed', String(control.dataset.lang === mode));
   }
   window.setAaLanguage(mode === 'KREN' ? 'EN' : mode); // header control: KR or EN only (FINAL 02)
+  // ELSOL 2026-12-15 language unification: the static skip link and language group follow the same one-language rule.
+  const skip = document.querySelector?.('a.skip');
+  if (skip) skip.textContent = t('본문으로 이동', 'Skip to content');
+  document.querySelector?.('.languages')?.setAttribute?.('aria-label', t('언어', 'Language'));
   brandLabel();
   // ELSOL 2026-12-15 a11y: a re-render that is not a page change keeps the focused control (VoiceOver/TalkBack place).
   const keep = !focus && window.ArchiveProA11y ? window.ArchiveProA11y.keepFocus : (_, paint) => paint();
@@ -9102,7 +9117,7 @@ function collectorLinkButton() {
     h(link.display + ' · ' + t('새 창에서 열기', 'opens in a new window')) + '"><span class="collector-link-text">' +
     h(link.display) + '</span><span class="collector-link-mark" aria-hidden="true">↗</span></a>';
 }
-const labHomeLabel = () => mode === 'KREN' && !chromeOnly ? 'DUNGZAK LAB 홈 · HOME' : mode === 'KREN' ? 'DUNGZAK LAB HOME' : mode === 'EN' ? 'DUNGZAK LAB HOME' : 'DUNGZAK LAB 홈';
+const labHomeLabel = () => mode === 'KR' ? 'DUNGZAK LAB 홈' : 'DUNGZAK LAB HOME';
 
 function home() {
   const page = localMode && state.profile;
@@ -11294,11 +11309,11 @@ function drawViewer(item) {
       (code ? '<p class="fsv-id">' + h(code) + '</p>' : '') +
       '<h2 id="viewer-title" tabindex="-1"' + (count ? ' aria-describedby="viewer-count"' : '') + '>' + (bilingual(item.title) || seriesTitle(item) || untitled()) + '</h2>' +
       '<dl class="fsv-meta reader-caption">' +
-        row(t('작가', 'Artist'), bilingual(item.artist)) + row(t('연작', 'Series'), bilingual(item.series || {})) +
-        row(t('재료', 'Material'), bilingual(item.material)) +
-        row(t('크기', 'Size'), h(item.size || '')) + row(t('연도', 'Year'), h(item.year || '')) +
-        row(t('국가', 'Country'), h(item.country || '')) +
-        (item.sourceCode && item.sourceCode !== code ? row(t('원본 작품번호', 'Original artwork ID'), h(item.sourceCode)) : '') + '</dl>' +
+        row(pairT('작가', 'Artist'), bilingual(item.artist)) + row(pairT('연작', 'Series'), bilingual(item.series || {})) +
+        row(pairT('재료', 'Material'), bilingual(item.material)) +
+        row(pairT('크기', 'Size'), h(item.size || '')) + row(pairT('연도', 'Year'), h(item.year || '')) +
+        row(pairT('국가', 'Country'), h(item.country || '')) +
+        (item.sourceCode && item.sourceCode !== code ? row(pairT('원본 작품번호', 'Original artwork ID'), h(item.sourceCode)) : '') + '</dl>' +
       (remote?.creatorUrl ? '<p class="viewer-artist-link"><a href="' + h(remote.creatorUrl) + '" rel="noreferrer">' +
         t('공개 작가 페이지', 'Public artist page') + '</a></p>' : '') +
       (bilingual(item.description) ? '<p class="fsv-description">' + bilingual(item.description) + '</p>' : '') + count +
@@ -12967,7 +12982,12 @@ if (connectedAuth.capabilities.session) {
   }
 
   // el 안에 UI 문구를 언어 모드대로 넣는다(KR+EN이면 두 언어를 각각 lang을 붙여 나란히)
+  // ELSOL 2026-12-15 (Collector language unification): in KR+EN only the caption's own field names stay paired;
+  // buttons, settings and messages show English.
+  var CAPTION_KEYS = { section: 1, code: 1, artist: 1, material: 1, size: 1, year: 1, status: 1, series: 1, note: 1, untitled: 1 };
+  function uiMode(key, mode) { return mode === "both" && !CAPTION_KEYS[key] ? "en" : mode; }
   function putUi(el, key, mode, vars, stacked) {
+    mode = uiMode(key, mode);
     el.textContent = "";
     if (mode === "both") {
       var a = document.createElement("span");
@@ -12987,6 +13007,7 @@ if (connectedAuth.capabilities.session) {
     }
   }
   function uiText(key, mode, vars) {
+    mode = uiMode(key, mode);
     if (mode === "both") return fmt(UI.kr[key], vars) + " · " + fmt(UI.en[key], vars);
     return fmt(UI[mode === "en" ? "en" : "kr"][key], vars);
   }
@@ -13651,6 +13672,7 @@ if (connectedAuth.capabilities.session) {
     var lab = b.querySelector(".dzcr-trigger-label");
     if (b.getAttribute("data-dzcr-mode") === mode && lab.childNodes.length) return;
     b.setAttribute("data-dzcr-mode", mode);
+    mode = uiMode(key, mode);
     lab.textContent = "";
     if (mode === "both") {
       var a = el("span", "dzcr-tl", { lang: "ko" }); a.textContent = UI.kr[key];

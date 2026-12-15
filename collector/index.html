@@ -10,7 +10,8 @@
 (function(){try{if(location.search.replace(/^\?/,'')){document.querySelector('meta[name="robots"]').setAttribute('content','noindex,follow');}}catch(e){}})();</script>
 <meta name="collector-public-entry" content="enabled">
 <meta name="archivepro-collector-cloud" content="enabled">
-<meta name="archivepro-apple-web" content="enabled">
+<meta name="collector-gateway" content="enabled">
+<meta name="archivepro-apple-web" content="disabled">
 <title>Collector Edition | DUNGZAK LAB</title>
 <link rel="icon" type="image/png" sizes="16x16" href="./brand/favicon-16.png" data-collector-relative>
 <link rel="icon" type="image/png" sizes="32x32" href="./brand/favicon-32.png" data-collector-relative>
@@ -1348,7 +1349,10 @@
     html #viewer .image-viewport:not(#elsol-specificity) {
       block-size: calc(100svh - var(--fsv-close-top) - var(--fsv-close-size) - 72px); }
     /* compact caption: no wide empty bands between the lines */
-    html #viewer .fsv-side:not(#elsol-specificity) { padding: 10px 18px max(20px, env(safe-area-inset-bottom)); }
+    /* ELSOL 2026-12-15 Safe Area: in phone landscape the notch side band covered the caption / zoom row (−, 100%, +);
+       the sides keep 18px and grow only by the device's own inset (unchanged where the inset is 0, e.g. portrait). */
+    html #viewer .fsv-side:not(#elsol-specificity) {
+      padding: 10px max(18px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left)); }
     #viewer .fsv-tools:not(#elsol-specificity) { margin-block-end: 14px; gap: 8px; }
     #viewer #viewer-title:not(#elsol-specificity) { margin-block-end: 12px; }
     #viewer .fsv-meta:not(#elsol-specificity) { gap: 6px; }
@@ -1904,6 +1908,18 @@
 :root[data-contrast="true"] :is(.detail-card > summary, .cpick-label, .collection-name, .collection-meta, .collection-intro, .detail-card-hint) { color: #fff; }
 :root[data-contrast="true"] :is(.cpick-chip, .collection-badge[data-public="true"]) { background: #ffdc70; color: #02151e; border-color: #ffdc70; }
 :root[data-contrast="true"] .detail-card-no, :root[data-contrast="true"] .collections-page h3 { color: #ffdc70; }
+
+</style>
+<style>
+/* ELSOL 2026-12-15 · Collector ULTRA PERFORMANCE (대표 지시 §01·§04): the browser skips layout and painting of PDF pick
+   rows that are far off screen and keeps the last measured size, so long collections scroll and re-render without
+   work for hidden cards. Cards on screen are unchanged (Zero-Crop, 5:4 contain box, focus, screen readers, find-in-page).
+   Printing renders everything. */
+/* ELSOL 2026-12-15 integration: artwork cards are always laid out. A skipped card is sized from an estimate, and on
+   long lists the page height then changed as rows came on screen, so returning from the viewer landed rows away
+   (qa-viewer-restore). Images still attach near the screen (perf-images.js), which is where most of the time went. */
+main .pdf-pick { content-visibility: auto; contain-intrinsic-size: auto 84px; }
+@media print { main .pdf-pick { content-visibility: visible; } }
 
 </style>
 <style>
@@ -4760,6 +4776,10 @@ module.exports = QRCode;
     return origins;
   }
 
+  // ELSOL 2026-12-15 COSMOS image restore: every public_works image lives in the Artist Edition public bucket, so that
+  // bucket is fixed here and is never rewritten by the build. The build (firebase_target.configure) may add the Collector
+  // project's own bucket for Collector-published works; a demo/standby build adds nothing.
+  const COSMOS_IMAGE_BUCKETS = ['dungzak-archivepro.firebasestorage.app'].concat(["archivepro-collector.firebasestorage.app"]);
   function publicURL(value, origins) {
     if (typeof value !== 'string' || value.length > 2048) return '';
     try {
@@ -4771,9 +4791,9 @@ module.exports = QRCode;
         !url.username && !url.password && [...url.searchParams.keys()].join() === 'artist' &&
         /^[A-Za-z0-9_-]{1,128}$/.test(url.searchParams.get('artist'))) return url.href;
       // ELSOL 2026-12-11: Artist public projection images are Firebase Storage download URLs
-      // (?alt=media[&token=…][&v=cache-version]). Accept them only for the ARCHIVE PRO bucket and only with those parameters.
+      // (?alt=media[&token=…][&v=cache-version]). Accept them only for COSMOS_IMAGE_BUCKETS and only with those parameters.
       if (url.origin === 'https://firebasestorage.googleapis.com' && origins.has(url.origin) &&
-        url.pathname.startsWith('/v0/b/demo-collector-qa.firebasestorage.app/o/') && !url.hash &&
+        COSMOS_IMAGE_BUCKETS.some(bucket => url.pathname.startsWith('/v0/b/' + bucket + '/o/')) && !url.hash &&
         [...url.searchParams.keys()].every(key => ['alt', 'token', 'v'].includes(key)) &&
         url.searchParams.get('alt') === 'media') return url.href;
     } catch {}
@@ -5480,7 +5500,7 @@ module.exports = QRCode;
 (function (global) {
   'use strict';
 
-  var PROJECT = 'demo-collector-qa';
+  var PROJECT = 'archivepro-collector';
   var STATES = { AUTH: 'authenticated', VERIFY: 'verification-required', OUT: 'signed-out', OK: 'ok', ERROR: 'error', UNAVAILABLE: 'unavailable' };
 
   function isIosStandalone() {
@@ -6376,7 +6396,7 @@ module.exports = QRCode;
     integration.configure(Object.assign({ authDriver: driver }, standbyCosmos));
   }
 
-  var config = {"apiKey": "demo-local-only", "appId": "1:123456789:web:0000000000000000", "authDomain": "demo-collector-qa.firebaseapp.com", "messagingSenderId": "123456789", "projectId": "demo-collector-qa", "storageBucket": "demo-collector-qa.firebasestorage.app"};
+  var config = {"apiKey": "AIzaSyDk9POcerLKUKUIiQXkOdwguSxqyIaxnCI", "appId": "1:922508595649:web:98df59b83f441ec29a1f40", "authDomain": "archivepro-collector.firebaseapp.com", "messagingSenderId": "922508595649", "projectId": "archivepro-collector", "storageBucket": "archivepro-collector.firebasestorage.app"};
   if (!config || (local !== config.projectId.startsWith('demo-'))) return standbyMode();
   if (!local && !document.querySelector('meta[name="collector-gateway"][content="enabled"]')) return standbyMode();
   var appleMeta = document.querySelector('meta[name="archivepro-apple-web"]');
@@ -6703,10 +6723,6 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-btn.ap-sheet-apple:hover:not
     ageNeeded: { kr: '계정을 만들려면 만 14세 이상임을 확인해 주세요.', en: 'Confirm that you are at least 14 to create an account.' },
     google: { kr: 'Google로 계속하기', en: 'Continue with Google' },
     apple: { kr: 'Apple로 계속하기', en: 'Continue with Apple' },
-    preview: {
-      kr: '공개 프리뷰: 로그인은 ARCHIVE PRO 공통 계정으로 이루어지며, 작품 데이터는 아직 이 브라우저에만 저장됩니다. 기기 간 동기화는 준비 중입니다.',
-      en: 'Public preview: you sign in with your ARCHIVE PRO account, but artwork data is stored only in this browser for now. Sync across devices is in preparation.'
-    },
     appleSoon: { kr: 'Apple 로그인은 Apple 웹 로그인 설정이 완료된 후 사용할 수 있습니다. 지금은 Google 또는 이메일로 로그인해 주세요.',
       en: 'Sign in with Apple will be available once Apple web sign-in is configured. Please use Google or email for now.' },
     idHint: { kr: '아이디는 가입하신 이메일 주소입니다.', en: 'Your ID is the email address you signed up with.' },
@@ -6856,6 +6872,12 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-btn.ap-sheet-apple:hover:not
         if (google.disabled) google.style.display = 'none';
         if (apple.disabled) apple.style.display = 'none';
       }).catch(() => { google.style.display = apple.style.display = 'none'; });
+    }
+    else if (!appleEnabled()) {
+      // ELSOL 2026-12-15 (대표 지시 03): a sign-in the web cannot complete is not shown. Apple appears on the web once the
+      // Collector project has Apple sign-in enabled (build meta archivepro-apple-web=enabled); the app shows it natively.
+      var appleButton = panel.querySelector('.ap-sheet-apple');
+      appleButton.hidden = true; appleButton.style.display = 'none';
     }
     panel.querySelector('.ap-sheet-google').addEventListener('click', function (e) { social('socialSignIn', e.currentTarget); });
     panel.querySelector('.ap-sheet-apple').addEventListener('click', function (e) {
@@ -8006,7 +8028,9 @@ if (window.CollectorNative?.enabled) {
   }
   const named = item => [...pair(item.name), ...pair(item.title), item.displayName];
   registerType('artwork', {label: {kr: '작품', en: 'Artworks'}, enabled: true,
-    public: work => [...pair(work.title), ...pair(work.artist), ...pair(work.material), work.year, work.size,
+    // ELSOL 2026-12-15: + the artist's own public series name (public_series), which COSMOS shows as the title of an
+    // untitled work ("사랑 연작 · LOV062"): what the card shows can be searched. Real public data only.
+    public: work => [...pair(work.title), ...pair(work.series), ...pair(work.artist), ...pair(work.material), work.year, work.size,
       work.country, ...pair(work.description), work.code],
     private: (work, ctx) => [...pair(work.title), ...pair(work.artist), ...((ctx && ctx.collectionNames) || []),
       ...pair(work.material), work.year, work.size, work.country, ...pair(work.description), work.code]});
@@ -8162,6 +8186,108 @@ if (window.CollectorNative?.enabled) {
 </script>
 <script>
 'use strict';
+// ELSOL 2026-12-15 · Collector ULTRA PERFORMANCE (대표 지시 2026.12.15 §01·§04·§08).
+// Grid artwork images (collection cards, PDF picks) are written without their data: address. The HTML of a page with
+// hundreds of works then parses in milliseconds instead of copying every 0.5 MB image string through the HTML parser.
+// Each image receives its address only when it comes near the screen (1.5 screens ahead), and decodes off the main
+// thread. Same image data, same quality: nothing is resized or re-encoded. The full-screen viewer, PDF catalogue and
+// every other image keep their direct src. Without IntersectionObserver every image is attached at once (old behaviour).
+(() => {
+  const IMAGE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+  const checked = new WeakMap(); // work object → {field: [url, ok]} so a 0.5 MB address is validated once, not per render
+  const EAGER = 16; // first cards of every new list get their image in the same task (no blank first screen)
+  let lookup = () => undefined;
+  const pending = new Map(); // markup key → work, handed to the <img> element when it is inserted (then forgotten)
+  let sequence = 0;
+
+  function urlOf(work, field) {
+    const url = work?.[field];
+    if (typeof url !== 'string' || !url) return '';
+    let cache = checked.get(work);
+    if (!cache) checked.set(work, cache = {});
+    const hit = cache[field];
+    if (hit && hit[0] === url) return hit[1] ? url : '';
+    const ok = IMAGE.test(url);
+    cache[field] = [url, ok];
+    return ok ? url : '';
+  }
+
+  // Same markup as imageMarkup(work[field], css) except the address: '' when the work has no valid image.
+  function markup(work, field = 'image', css = '') {
+    if (!urlOf(work, field)) return '';
+    const key = String(++sequence);
+    pending.set(key, work);
+    return '<img class="' + css + '" alt="" decoding="async" data-ci="' + key + '" data-ci-id="' +
+      String(work.id ?? '').replace(/[&<>"']/g, '') + '" data-ci-field="' + field + '">';
+  }
+
+  function attach(img) {
+    if (!img.isConnected || img.getAttribute('src')) return;
+    const url = urlOf(img.ciWork || lookup(img.dataset.ciId), img.dataset.ciField || 'image');
+    img.ciWork = undefined;
+    img.removeAttribute('data-ci');
+    img.removeAttribute('data-ci-field');
+    img.removeAttribute('data-ci-id');
+    if (url) img.src = url;
+  }
+
+  const watched = new Set(); // images waiting for the screen; removed ones are released so long sessions do not leak
+  const near = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      near.unobserve(entry.target);
+      watched.delete(entry.target);
+      attach(entry.target);
+    }
+  }, {rootMargin: '150% 0px 150% 0px'}) : null;
+
+  // Runs at the end of the task that inserted the cards, before the next paint and before any test reads the page.
+  new MutationObserver(records => {
+    let index = 0;
+    for (const record of records) for (const node of record.addedNodes) {
+      if (node.nodeType !== 1) continue;
+      const images = node.matches('img[data-ci-id]') ? [node] : node.querySelectorAll('img[data-ci-id]');
+      for (const img of images) {
+        img.ciWork ||= pending.get(img.dataset.ci);
+        if (!near || index++ < EAGER) attach(img);
+        else { near.observe(img); watched.add(img); }
+      }
+    }
+    pending.clear();
+    if (records.some(record => record.removedNodes.length)) {
+      for (const img of watched) if (!img.isConnected) { near.unobserve(img); watched.delete(img); img.ciWork = undefined; }
+    }
+  }).observe(document.documentElement, {childList: true, subtree: true});
+  window.addEventListener('beforeprint', () => window.CollectorImages.attachAll());
+
+  // Viewer §05: decode the next artwork while the current one is being looked at, so next/previous shows at once.
+  // Only one image is held (about 19 MB decoded at 2500 px), released when the viewer moves on or closes.
+  let ahead = null;
+  function preload(url) {
+    if (typeof url !== 'string' || !IMAGE.test(url.slice(0, 64) + 'A')) { ahead = null; return; }
+    if (ahead?.src === url) return;
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = url;
+    img.decode?.().catch(() => {});
+    ahead = img;
+  }
+
+  window.CollectorImages = Object.freeze({
+    markup,
+    preload,
+    releasePreload() { ahead = null; },
+    has: (work, field = 'image') => Boolean(urlOf(work, field)),
+    setLookup(fn) { if (typeof fn === 'function') lookup = fn; },
+    get waiting() { return watched.size; },
+    // Attach everything at once (printing, screenshots); harmless when all images already have an address.
+    attachAll(root = document) { for (const img of root.querySelectorAll('img[data-ci-id]')) { near?.unobserve(img); watched.delete(img); attach(img); } }
+  });
+})();
+
+</script>
+<script>
+'use strict';
 const SERVICE = window.collectorIntegration.service;
 const byId = id => document.getElementById(id);
 const main = byId('main');
@@ -8260,6 +8386,13 @@ const bilingual = (pair = {}) => {
 };
 const imageMarkup = (url, css = '') => /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(url ?? '')
   ? '<img class="' + css + '" src="' + h(url) + '" alt="">' : '';
+// ELSOL 2026-12-15 perf: grid cards get their image address only near the screen (perf-images.js); same data, same quality.
+const gridImage = (item, css = '') => window.CollectorImages ? window.CollectorImages.markup(item, 'image', css) : imageMarkup(item.image, css);
+let gridIndex = {works: null, byId: null};
+window.CollectorImages?.setLookup(id => {
+  if (gridIndex.works !== state.works) gridIndex = {works: state.works, byId: new Map((state.works || []).map(work => [work.id, work]))};
+  return gridIndex.byId.get(id);
+});
 const publicURL = id => new URL('p/' + encodeURIComponent(id) + '/',
   serverWorkspace ? new URL('/collector/', location.origin) : SERVICE).href;
 const localPreviewURL = id => {
@@ -8334,7 +8467,11 @@ function commitLocal(update) {
 
 async function commit(update) {
   if (!serverWorkspace && cloudLoaded) return commitCloud(update);
-  if (!serverWorkspace) return commitLocal(update);
+  if (!serverWorkspace) {
+    await commitLocal(update);
+    localSaveNotice();
+    return;
+  }
   const generation = authGeneration;
   const current = toApp(await window.collectorServer.workspace.read());
   ensureCurrentSession(generation);
@@ -8348,6 +8485,14 @@ async function commit(update) {
   const saved = await window.collectorServer.workspace.save({...toStored(updated), works});
   ensureCurrentSession(generation);
   state = toApp(saved);
+}
+// ELSOL 2026-12-15 (CLEAN UI 04): the storage limit of a signed-out browser workspace is said when something is
+// saved, once per tab, instead of a permanent "공개 프리뷰 · 이 브라우저에 저장 · 기기 간 동기화 없음" label.
+function localSaveNotice() {
+  if (!publicEntry || cloudLoaded || serverWorkspace) return;
+  try { if (sessionStorage.getItem('collector.local-save-notice.v1')) return; sessionStorage.setItem('collector.local-save-notice.v1', '1'); } catch {}
+  setTimeout(() => report(t('이 기기의 브라우저에 저장했습니다. 다른 기기에서도 이어 보려면 로그인해 주세요.',
+    'Saved in this browser on this device. Sign in to continue on other devices.')), 400);
 }
 const cloudAvailable = () => Boolean(window.archiveProCloud) && commonAccount() && authState === 'authenticated' && !serverWorkspace;
 function ensureCloud(generation) {
@@ -8530,12 +8675,20 @@ function accountBar() {
     byId('account').innerHTML = actions(manageButton());
     return;
   }
+  // ELSOL 2026-12-15 (CLEAN UI 04): a signed-out visitor using this browser sees no status label and no
+  // "작업공간 닫기" — only SIGN IN. Storage itself is unchanged; its limit is explained when something is saved (commit).
+  if (localMode && publicEntry && !cloudLoaded && !(commonAccount() && authState === 'authenticated')) {
+    byId('account').innerHTML = actions(...(active !== 'auth' && canSignIn()
+      ? [button('auth', t('로그인', 'SIGN IN'), 'login')] : []));
+    return;
+  }
   if (localMode) {
     byId('account').innerHTML = actions('<span>' + (cloudLoaded
       ? t('ARCHIVE PRO 계정에 저장 · 기기 간 동기화', 'Saved to your ARCHIVE PRO account · synced across devices') +
         (window.archiveProAuthUi?.email?.() ? ' · ' + h(window.archiveProAuthUi.email()) : '')
       : publicEntry
-      ? t('공개 프리뷰 · 이 브라우저에 저장 · 기기 간 동기화 없음', 'Public preview · stored in this browser · no sync across devices')
+      // ELSOL 2026-12-15 (지시 03): reached only while signed in and the account workspace has not loaded yet.
+      ? t('계정 작업공간을 불러오는 중', 'Loading your account workspace')
       : ownerPreview ? t('브라우저 테스트 작업공간', 'Browser test workspace')
         : t('이 브라우저의 개발 작업공간', 'Local development workspace')) + '</span>',
       button('leave-local', t('작업공간 닫기', 'Close workspace')),
@@ -9411,8 +9564,8 @@ function locked(page) {
   if (publicEntry) {
     const signIn = canSignIn();
     return '<section class="panel">' + heading(page) +
-      notice(t('공개 프리뷰입니다. 작품과 컬렉션은 이 브라우저에만 저장되며 기기 간 동기화는 아직 제공되지 않습니다. 공유 기기에서는 민감한 정보를 입력하지 마세요.',
-        'Public preview. Works and collections stay in this browser only; sync across devices is not available yet. Avoid entering sensitive information on a shared device.')) +
+      notice(t('로그인 없이 이 기기에서 바로 시작할 수 있습니다. 로그인하면 계정에 저장되어 다른 기기에서도 이어집니다.',
+        'Start right away on this device without signing in. Sign in to keep your work in your account and continue on other devices.')) +
       actions(localEntry(page), ...(signIn ? [button('auth', t('로그인', 'Sign in'), 'login')] : [])) + '</section>';
   }
   return '<section class="panel">' + heading(page) +
@@ -9761,6 +9914,9 @@ function artworkCard(item, action, id, source, details, controls) {
     (buttons.length ? actions(...buttons) : '') + '</article>';
 }
 function remoteCard(item) {
+  // ELSOL 2026-12-15 (ARTWORK FIRST): a COSMOS work is shown only with its rights-checked public image; a card with no
+  // image (and a "작품 보기" button in its place) is never drawn.
+  if (!item?.image) return '';
   const id = remoteKey(item);
   return artworkCard(item, 'view-remote', id, remoteImage(item.image), '',
     localMode ? [button('add-remote', t('내 컬렉션에 추가', 'Add to My Collection'), id)] : []);
@@ -10475,7 +10631,7 @@ function isPublished(item) {
 function card(item, privateView) {
   const recordType = privateView && item.referenceKey && Object.hasOwn(referenceKinds, item.kind)
     ? '<p class="form-hint">COSMOS · ' + t(...referenceKinds[item.kind]) + '</p>' : '';
-  return artworkCard(item, 'view', item.id, imageMarkup(item.image), recordType,
+  return artworkCard(item, 'view', item.id, gridImage(item), recordType,
     privateView ? [button('edit', t('수정', 'Edit'), item.id)] :
       localMode && active === 'cosmos' ? [button('interest', t('관심 기록', 'Save interest'), item.id)] : []);
 }
@@ -10582,7 +10738,7 @@ function updateResults() {
     if (action) action.textContent = query.trim() ? t('검색 결과 선택 · 최대 50점', 'Select results · up to 50')
       : t('전체 선택 · 최대 50점', 'Select all · up to 50');
     result.innerHTML = shown.map(item => '<div class="pdf-pick">' +
-      (openableImage(imageMarkup(item.image, 'pdf-thumb'), 'view', item.id, titleOf(item)) ||
+      (openableImage(gridImage(item, 'pdf-thumb'), 'view', item.id, titleOf(item)) ||
         button('view', t('캡션 보기', 'View caption'), item.id)) +
       '<label><input type="checkbox" data-pick="' + h(item.id) + '"' +
       (pdfSelection.has(item.id) ? ' checked' : '') + '> ' + titleOf(item) +
@@ -10624,10 +10780,12 @@ function updateResults() {
     const publicSection = feedAvailable() ? '<section class="panel cosmos-feed"><h3 class="sr-only">' +
       t('COSMOS 공개 작품', 'COSMOS public works') + '</h3><div class="card-grid feed-grid">' +
       (publicCards || (feedState === 'loading' ? '' : emptyResults())) + '</div></section>' : '';
-    const localSection = localPreview ? '<section class="panel"><h3>' +
-      t('이 브라우저의 공개 미리보기', 'Local publication preview') + '</h3><p>' +
-      t('이 기록은 이 브라우저에서만 보입니다.', 'These records are visible only in this browser.') +
-      '</p><div class="card-grid feed-grid">' + (localCards || empty()) + '</div></section>' : '';
+    // ELSOL 2026-12-15 (CLEAN UI 04): the local preview appears only when there is something of one's own to show;
+    // an empty "이 브라우저의 공개 미리보기" box no longer sits under the public artworks.
+    const localSection = localPreview && localCards ? '<section class="panel"><h3>' +
+      t('내 기록 미리보기', 'My records preview') + '</h3><p>' +
+      t('아직 COSMOS에 공개되지 않았으며 이 기기에서만 보입니다.', 'Not published to COSMOS yet; visible only on this device.') +
+      '</p><div class="card-grid feed-grid">' + localCards + '</div></section>' : '';
     result.innerHTML = publicSection + localSection;
   } else {
     result.innerHTML = localCards || emptyResults();
@@ -10920,6 +11078,7 @@ function stepViewer(direction, focusAction) {
   drawViewer(item);
   void refreshViewerReference(item, entry);
   viewer.scrollTop = 0;
+  preloadViewerNeighbour(direction);
   const control = focusAction && viewer.querySelector('[data-action="' + focusAction + '"]:not([disabled])');
   (control || byId('viewer-title')).focus({preventScroll: true});
   // 이전·다음 버튼에 초점이 남을 때는 새 작품을 한 번 말해 줍니다 (제목으로 옮긴 경우 화면 읽기가 제목을 읽음).
@@ -11533,8 +11692,20 @@ function showViewer(entry, trigger) {
   (viewer.querySelector('#viewer-title') || viewer.querySelector('.image-viewport') || viewer.querySelector('button'))
     .focus({preventScroll: true});
   void refreshViewerReference(item, entry);
+  preloadViewerNeighbour(1);
+}
+// ELSOL 2026-12-15 perf §05: decode the next artwork in the direction of travel (same image the viewer would show).
+function preloadViewerNeighbour(direction) {
+  if (!window.CollectorImages) return;
+  try {
+    const entries = visibleViewerEntries();
+    const next = entries[currentViewerIndex(entries) + direction];
+    const item = next && workForViewer(next);
+    window.CollectorImages.preload(item && !item.referenceKey && !item.edition ? (item.zoom || item.image) : '');
+  } catch { window.CollectorImages.releasePreload(); }
 }
 viewer.addEventListener('close', () => {
+  window.CollectorImages?.releasePreload();
   restoreViewerZoomBase();
   delete viewer.dataset.mode;
   viewerReferenceRequest?.abort();

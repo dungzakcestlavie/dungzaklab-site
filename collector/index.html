@@ -7708,6 +7708,13 @@ function collectorActiveGrant(grant) {
     Number.isSafeInteger(grant.end) && Number.isSafeInteger(grant.validUntil) &&
     grant.validUntil>now && grant.validUntil<=grant.end;
 }
+// ELSOL 2026-12-16 P0: the gateway also returns the server's management decision (collector-functions
+// manage-access.cjs): a server-set administrator role or super_admin-approved access is a management right separate
+// from a paid store subscription. This only mirrors the server; Firestore/Storage rules and the gateway enforce it.
+function collectorManageAllowed(grant) {
+  return collectorActiveGrant(grant) ||
+    (grant?.manage?.allowed===true && ['admin','approved'].includes(grant.manage.source));
+}
 // Only an unavailable callable may fall back to the same user's live Firestore
 // grant. The rules also check server time, verified identity and runtime mode.
 // Never use this path for purchasing, verifying receipts or renewing access.
@@ -7807,6 +7814,8 @@ async function collectorAction(action,id,target) {
           t('자동 갱신 구독 조건을 스토어에서 확인할까요?','Review this auto-renewing subscription in the store?')+
           '\n'+product.price+' / '+periodText(product.period)),id||'monthly');
       report(collectorActiveGrant(decision)?t('검증된 구독이 활성 상태입니다.','Verified subscription active.'):
+        decision?.manage?.allowed===true&&decision.manage.source==='admin'?t('관리자 이용 권한이 확인되었습니다. 구독 없이 작품을 등록하고 관리할 수 있습니다.','Administrator access confirmed. You can add and manage works without a subscription.'):
+        decision?.manage?.allowed===true&&decision.manage.source==='approved'?t('승인된 이용 권한이 확인되었습니다.','Approved access confirmed.'):
         t('활성 구독이 확인되지 않았습니다.','No verified active subscription.'));
     }
   } catch(e) {
@@ -7838,14 +7847,14 @@ if (window.CollectorNative?.enabled) {
     const owner=window.archiveProAuthUi?.uid?.();
     try {
       const grant=await collectorEntitlement(owner);
-      if (!collectorActiveGrant(grant)) {
+      if (!collectorManageAllowed(grant)) {
         report(t('작품 등록과 관리에는 활성 구독이 필요합니다. 관리 메뉴에서 구독을 확인하거나 복원하세요.',
           'Adding and managing works requires an active subscription. Check or restore it under Manage.'));
         return;
       }
       // Native form submission ignores requestSubmit during the first submit event.
       if(form) await new Promise(done=>setTimeout(done,0));
-      if (!owner || owner!==window.archiveProAuthUi?.uid?.() || !collectorActiveGrant(grant)) return;
+      if (!owner || owner!==window.archiveProAuthUi?.uid?.() || !collectorManageAllowed(grant)) return;
       if (!node.isConnected || (submitter && !submitter.isConnected)) return;
       approved.add(node);
       try { if(form) node.requestSubmit(submitter||undefined); else node.click(); }

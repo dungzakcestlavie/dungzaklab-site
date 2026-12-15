@@ -4776,6 +4776,10 @@ module.exports = QRCode;
     return origins;
   }
 
+  // ELSOL 2026-12-15 COSMOS image restore: every public_works image lives in the Artist Edition public bucket, so that
+  // bucket is fixed here and is never rewritten by the build. The build (firebase_target.configure) may add the Collector
+  // project's own bucket for Collector-published works; a demo/standby build adds nothing.
+  const COSMOS_IMAGE_BUCKETS = ['dungzak-archivepro.firebasestorage.app'].concat(["archivepro-collector.firebasestorage.app"]);
   function publicURL(value, origins) {
     if (typeof value !== 'string' || value.length > 2048) return '';
     try {
@@ -4787,9 +4791,9 @@ module.exports = QRCode;
         !url.username && !url.password && [...url.searchParams.keys()].join() === 'artist' &&
         /^[A-Za-z0-9_-]{1,128}$/.test(url.searchParams.get('artist'))) return url.href;
       // ELSOL 2026-12-11: Artist public projection images are Firebase Storage download URLs
-      // (?alt=media[&token=…][&v=cache-version]). Accept them only for the ARCHIVE PRO bucket and only with those parameters.
+      // (?alt=media[&token=…][&v=cache-version]). Accept them only for COSMOS_IMAGE_BUCKETS and only with those parameters.
       if (url.origin === 'https://firebasestorage.googleapis.com' && origins.has(url.origin) &&
-        url.pathname.startsWith('/v0/b/archivepro-collector.firebasestorage.app/o/') && !url.hash &&
+        COSMOS_IMAGE_BUCKETS.some(bucket => url.pathname.startsWith('/v0/b/' + bucket + '/o/')) && !url.hash &&
         [...url.searchParams.keys()].every(key => ['alt', 'token', 'v'].includes(key)) &&
         url.searchParams.get('alt') === 'media') return url.href;
     } catch {}
@@ -8028,7 +8032,9 @@ if (window.CollectorNative?.enabled) {
   }
   const named = item => [...pair(item.name), ...pair(item.title), item.displayName];
   registerType('artwork', {label: {kr: '작품', en: 'Artworks'}, enabled: true,
-    public: work => [...pair(work.title), ...pair(work.artist), ...pair(work.material), work.year, work.size,
+    // ELSOL 2026-12-15: + the artist's own public series name (public_series), which COSMOS shows as the title of an
+    // untitled work ("사랑 연작 · LOV062"): what the card shows can be searched. Real public data only.
+    public: work => [...pair(work.title), ...pair(work.series), ...pair(work.artist), ...pair(work.material), work.year, work.size,
       work.country, ...pair(work.description), work.code],
     private: (work, ctx) => [...pair(work.title), ...pair(work.artist), ...((ctx && ctx.collectionNames) || []),
       ...pair(work.material), work.year, work.size, work.country, ...pair(work.description), work.code]});
@@ -8465,7 +8471,11 @@ function commitLocal(update) {
 
 async function commit(update) {
   if (!serverWorkspace && cloudLoaded) return commitCloud(update);
-  if (!serverWorkspace) return commitLocal(update);
+  if (!serverWorkspace) {
+    await commitLocal(update);
+    localSaveNotice();
+    return;
+  }
   const generation = authGeneration;
   const current = toApp(await window.collectorServer.workspace.read());
   ensureCurrentSession(generation);
@@ -8479,6 +8489,14 @@ async function commit(update) {
   const saved = await window.collectorServer.workspace.save({...toStored(updated), works});
   ensureCurrentSession(generation);
   state = toApp(saved);
+}
+// ELSOL 2026-12-15 (CLEAN UI 04): the storage limit of a signed-out browser workspace is said when something is
+// saved, once per tab, instead of a permanent "공개 프리뷰 · 이 브라우저에 저장 · 기기 간 동기화 없음" label.
+function localSaveNotice() {
+  if (!publicEntry || cloudLoaded || serverWorkspace) return;
+  try { if (sessionStorage.getItem('collector.local-save-notice.v1')) return; sessionStorage.setItem('collector.local-save-notice.v1', '1'); } catch {}
+  setTimeout(() => report(t('이 기기의 브라우저에 저장했습니다. 다른 기기에서도 이어 보려면 로그인해 주세요.',
+    'Saved in this browser on this device. Sign in to continue on other devices.')), 400);
 }
 const cloudAvailable = () => Boolean(window.archiveProCloud) && commonAccount() && authState === 'authenticated' && !serverWorkspace;
 function ensureCloud(generation) {
@@ -8659,6 +8677,13 @@ function accountBar() {
   if (localMode && cloudLoaded && commonAccount() && authState === 'authenticated') {
     // ELSOL 2026-12-12: sign-out lives only at the bottom of the manage menu.
     byId('account').innerHTML = actions(manageButton());
+    return;
+  }
+  // ELSOL 2026-12-15 (CLEAN UI 04): a signed-out visitor using this browser sees no status label and no
+  // "작업공간 닫기" — only SIGN IN. Storage itself is unchanged; its limit is explained when something is saved (commit).
+  if (localMode && publicEntry && !cloudLoaded && !(commonAccount() && authState === 'authenticated')) {
+    byId('account').innerHTML = actions(...(active !== 'auth' && canSignIn()
+      ? [button('auth', t('로그인', 'SIGN IN'), 'login')] : []));
     return;
   }
   if (localMode) {
@@ -9542,8 +9567,8 @@ function locked(page) {
   if (publicEntry) {
     const signIn = canSignIn();
     return '<section class="panel">' + heading(page) +
-      notice(t('공개 프리뷰입니다. 작품과 컬렉션은 이 브라우저에만 저장되며 기기 간 동기화는 아직 제공되지 않습니다. 공유 기기에서는 민감한 정보를 입력하지 마세요.',
-        'Public preview. Works and collections stay in this browser only; sync across devices is not available yet. Avoid entering sensitive information on a shared device.')) +
+      notice(t('로그인 없이 이 기기에서 바로 시작할 수 있습니다. 로그인하면 계정에 저장되어 다른 기기에서도 이어집니다.',
+        'Start right away on this device without signing in. Sign in to keep your work in your account and continue on other devices.')) +
       actions(localEntry(page), ...(signIn ? [button('auth', t('로그인', 'Sign in'), 'login')] : [])) + '</section>';
   }
   return '<section class="panel">' + heading(page) +
@@ -9892,6 +9917,9 @@ function artworkCard(item, action, id, source, details, controls) {
     (buttons.length ? actions(...buttons) : '') + '</article>';
 }
 function remoteCard(item) {
+  // ELSOL 2026-12-15 (ARTWORK FIRST): a COSMOS work is shown only with its rights-checked public image; a card with no
+  // image (and a "작품 보기" button in its place) is never drawn.
+  if (!item?.image) return '';
   const id = remoteKey(item);
   return artworkCard(item, 'view-remote', id, remoteImage(item.image), '',
     localMode ? [button('add-remote', t('내 컬렉션에 추가', 'Add to My Collection'), id)] : []);
@@ -10755,10 +10783,12 @@ function updateResults() {
     const publicSection = feedAvailable() ? '<section class="panel cosmos-feed"><h3 class="sr-only">' +
       t('COSMOS 공개 작품', 'COSMOS public works') + '</h3><div class="card-grid feed-grid">' +
       (publicCards || (feedState === 'loading' ? '' : emptyResults())) + '</div></section>' : '';
-    const localSection = localPreview ? '<section class="panel"><h3>' +
-      t('이 브라우저의 공개 미리보기', 'Local publication preview') + '</h3><p>' +
-      t('이 기록은 이 브라우저에서만 보입니다.', 'These records are visible only in this browser.') +
-      '</p><div class="card-grid feed-grid">' + (localCards || empty()) + '</div></section>' : '';
+    // ELSOL 2026-12-15 (CLEAN UI 04): the local preview appears only when there is something of one's own to show;
+    // an empty "이 브라우저의 공개 미리보기" box no longer sits under the public artworks.
+    const localSection = localPreview && localCards ? '<section class="panel"><h3>' +
+      t('내 기록 미리보기', 'My records preview') + '</h3><p>' +
+      t('아직 COSMOS에 공개되지 않았으며 이 기기에서만 보입니다.', 'Not published to COSMOS yet; visible only on this device.') +
+      '</p><div class="card-grid feed-grid">' + localCards + '</div></section>' : '';
     result.innerHTML = publicSection + localSection;
   } else {
     result.innerHTML = localCards || emptyResults();

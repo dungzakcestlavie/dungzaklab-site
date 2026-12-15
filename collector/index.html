@@ -11,7 +11,7 @@
 <meta name="collector-public-entry" content="enabled">
 <meta name="archivepro-collector-cloud" content="enabled">
 <meta name="collector-gateway" content="enabled">
-<meta name="archivepro-apple-web" content="disabled">
+<meta name="archivepro-apple-web" content="enabled">
 <title>Collector Edition | DUNGZAK LAB</title>
 <link rel="icon" type="image/png" sizes="16x16" href="./brand/favicon-16.png" data-collector-relative>
 <link rel="icon" type="image/png" sizes="32x32" href="./brand/favicon-32.png" data-collector-relative>
@@ -5666,10 +5666,10 @@ module.exports = QRCode;
       var keep = !(input && input.remember === false);
       return applyPersistence(keep).then(function () {
         // Apple always uses the redirect flow (Apple ID + two-factor easily takes longer than a popup timeout).
-        if (providerId === 'apple.com' || shouldUseRedirect()) return auth.signInWithRedirect(provider).then(function () { return { status: STATES.OUT }; });
-        return withTimeout(auth.signInWithPopup(provider), 8000, providerId + ' popup').then(function (r) { return stateOf(r.user); }, function (err) {
+        if (shouldUseRedirect()) return auth.signInWithRedirect(provider).then(function () { return { status: STATES.OUT }; });
+        return withTimeout(auth.signInWithPopup(provider), 300000, providerId + ' popup').then(function (r) { return stateOf(r.user); }, function (err) {
           var code = err && err.code;
-          if (code === 'archivepro/timeout' || code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+          if (code === 'auth/operation-not-supported-in-this-environment') {
             return auth.signInWithRedirect(provider).then(function () { return { status: STATES.OUT }; });
           }
           throw err;
@@ -6479,6 +6479,66 @@ module.exports = QRCode;
     });
   } catch (_) { return standbyMode(); }
 
+  // ELSOL 2026-12-15 AUTHENTICATION FINAL 03 — Apple on the web appears only when the Collector project can complete it.
+  // Apple sign-in on the web needs the provider's OAuth code flow (Services ID, Team ID, Key ID, key) in Firebase; the
+  // iOS app signs in natively. One read-only createAuthUri call (no sign-in, nothing stored on the server) tells whether
+  // the web flow is configured; the answer is kept for 10 minutes in this tab.
+  var appleState = local ? true : null, appleCheck = null, APPLE_KEY = 'collector.apple-web.v1';
+  function appleWebCheck() {
+    if (!(engine.providers && engine.providers.apple)) return Promise.resolve(false);
+    if (appleState !== null) return Promise.resolve(appleState);
+    if (appleCheck) return appleCheck;
+    try {
+      var cached = JSON.parse(sessionStorage.getItem(APPLE_KEY) || 'null');
+      if (cached && Date.now() - cached.at < 600000) { appleState = cached.ok === true; return Promise.resolve(appleState); }
+    } catch (_) {}
+    appleCheck = fetch('https://identitytoolkit.googleapis.com/v1/accounts:createAuthUri?key=' + encodeURIComponent(config.apiKey), {
+      method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ providerId: 'apple.com', continueUri: 'https://' + config.authDomain + '/__/auth/handler' })
+    }).then(function (r) { return r.ok; }, function () { return null; }).then(function (ok) {
+      appleCheck = null;
+      if (ok === null) return false;                      // offline: ask again next time
+      appleState = ok;
+      try { sessionStorage.setItem(APPLE_KEY, JSON.stringify({ ok: ok, at: Date.now() })); } catch (_) {}
+      return ok;
+    });
+    return appleCheck;
+  }
+  engine.appleWebCheck = appleWebCheck;
+  engine.appleWebReady = function () { return appleState; };
+  appleWebCheck();
+
+  // ELSOL 2026-12-15 AUTHENTICATION FINAL 03 — no duplicate accounts, safe linking. Firebase keeps one account per
+  // e-mail. When Google/Apple meets an e-mail that already signs in another way, the new credential is held in memory
+  // only; it is linked only after the person signs in to the existing account with its own method (proof of
+  // ownership) and only when that account's e-mail is the same. Nothing is ever merged by e-mail alone.
+  var pendingLink = null;
+  engine.linkPending = function () { return !!pendingLink; };
+  function holdLink(err) {
+    if (err && err.code === 'auth/account-exists-with-different-credential' && err.credential) {
+      var email = String(err.email || (err.customData && err.customData.email) || '').trim().toLowerCase();
+      pendingLink = email ? { credential: err.credential, email: email, at: Date.now() } : null;
+      if (pendingLink) err.code = 'archivepro/link-pending';
+    }
+    throw err;
+  }
+  function finishLink(state) {
+    var p = pendingLink;
+    if (!p || !state || state.status !== 'authenticated') return state;
+    pendingLink = null;
+    var user = engine.app().auth().currentUser;
+    if (!user || Date.now() - p.at > 900000 || String(user.email || '').trim().toLowerCase() !== p.email) return state;
+    return user.linkWithCredential(p.credential).then(function () { state.linked = 'ok'; return state; },
+      function () { state.linked = 'failed'; return state; });
+  }
+  ['signIn', 'socialSignIn', 'appleSignIn'].forEach(function (name) {
+    var original = engine[name];
+    if (typeof original !== 'function') return;
+    engine[name] = function (input) { return original(input).then(finishLink, holdLink); };
+  });
+  var originalSignOut = engine.signOut;
+  engine.signOut = function () { pendingLink = null; return originalSignOut(); };
+
   window.archiveProAuthUi = Object.freeze({
     active: true,
     email: function () { return engine.currentEmail(); },
@@ -6769,13 +6829,41 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-btn.ap-sheet-apple:hover:not
 html[data-contrast="true"]:root #archivepro-auth-sheet.ap-sheet .ap-sheet-btn.ap-sheet-apple { background: #000; color: #fff; }
 html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-btn.ap-sheet-apple:hover:not(:disabled) { background: #1d1d1f; }
 
+/* ELSOL 2026-12-15 AUTHENTICATION FINAL 04·05 — compact, fully responsive sign-in sheet.
+ * Height follows the visible viewport (JS sets --ap-vv-h/--ap-vv-top from visualViewport): Safari address bar,
+ * on-screen keyboard, split view and foldables never cut the bottom off. dvh is the fallback without JS values.
+ * Aa 100–400% keeps working: the panel scrolls inside the sheet when the text needs more room. */
+.ap-sheet { max-height: 100dvh; }
+@media (max-width: 767px) {
+  .ap-sheet {
+    top: calc(var(--ap-vv-top, 0px) + env(safe-area-inset-top) + 8px); bottom: auto;
+    height: calc(var(--ap-vv-h, 100dvh) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px);
+    left: max(10px, env(safe-area-inset-left)); right: max(10px, env(safe-area-inset-right));
+  }
+}
+@media (min-width: 768px) {
+  .ap-sheet { top: var(--ap-vv-top, 0px); bottom: auto; height: var(--ap-vv-h, 100dvh); }
+}
+.ap-sheet-panel { gap: 10px; padding-top: 14px; }
+.ap-sheet-form { gap: 10px; }
+.ap-sheet-sep { margin: 2px 0; }
+.ap-sheet .ap-sheet-check { min-height: 48px; }
+html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-link-btn { min-height: 48px; padding: 6px 4px; }
+.ap-sheet .ap-sheet-signup-link { font-size: min(1.375rem, 8.5vw); }
+/* very short landscape phones: tighter header so the form keeps its room */
+@media (max-height: 480px) {
+  .ap-sheet-header { padding-top: 4px; padding-bottom: 4px; }
+  .ap-sheet-panel { padding-top: 10px; gap: 8px; }
+}
+
 </style>
 <script>
 /* Collector Edition — ARCHIVE PRO sign-in sheet (2026-12-11, ELSOL, P0 "identical Artist login format")
  * Same structure, order and proportions as the Artist Edition sign-in panel
  * (app/js/cms-ui.js renderLogin/renderSignup + css/display-settings.css .dzds-auth-frame, web22 2026-12-06):
- *   header [Aa 보기 설정] [X] · 만 14세 이상 · Google로 계속하기 · (Apple로 계속하기) · service intro · ─ ·
- *   이메일 · 비밀번호 · 로그인 유지 · 이메일로 로그인 · 비밀번호 재설정 · 회원가입 · 이용약관 · 개인정보처리방침
+ *   header [Aa 보기 설정] [X] · 만 14세 이상 · Google로 계속하기 · Apple로 계속하기 · ─ ·
+ *   이메일 · 비밀번호 · 로그인 유지 · 이메일로 로그인 · 회원가입 · 아이디 찾기·비밀번호 재설정 · 이용약관 · 개인정보처리방침
+ *   (ELSOL 2026-12-15 AUTHENTICATION FINAL 04: long intro removed, sign-up before find-ID/reset)
  * Only the Collector skin differs (blue-green surface, gold type). Uses the shared engine via the driver.
  */
 (function () {
@@ -6822,6 +6910,10 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-btn.ap-sheet-apple:hover:not
     verifyFailed: { kr: '계정은 만들었지만 인증 메일 전송을 확인할 수 없습니다.', en: 'Your account was created, but we could not confirm that the verification email was sent.' },
     verifyCheck: { kr: '인증 완료 확인 · 인증 메일 다시 보내기', en: 'Check verification · Resend email' },
     verifyStill: { kr: '아직 인증되지 않았습니다. 인증 메일을 다시 보냈습니다.', en: 'Not verified yet. We sent the email again.' },
+    linkPending: { kr: '이 이메일은 이미 다른 방법으로 가입되어 있습니다. 원래 쓰시던 방법(이메일 또는 Google)으로 로그인하시면 두 로그인 방법이 같은 계정으로 안전하게 연결됩니다.',
+      en: 'This email already has an account with another sign-in method. Sign in with that method (email or Google) and both methods will be linked to the same account.' },
+    linked: { kr: '로그인 방법을 연결했습니다. 다음부터 두 방법 모두 같은 아카이브로 로그인됩니다.', en: 'Sign-in methods linked. Both now open the same archive.' },
+    linkFailed: { kr: '로그인은 되었지만 로그인 방법을 연결하지 못했습니다. 원래 방법으로 계속 로그인해 주세요.', en: 'Signed in, but the sign-in methods could not be linked. Keep using your original method.' },
     otherAccount: { kr: '다른 계정으로 로그인', en: 'Use another account' },
     connecting: { kr: '연결 중...', en: 'Connecting...' },
     signingIn: { kr: '로그인 중...', en: 'Signing in...' },
@@ -6843,6 +6935,9 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-btn.ap-sheet-apple:hover:not
     'auth/cancelled-popup-request': { kr: '로그인 창이 닫혔습니다.', en: 'The sign-in window was closed.' },
     'auth/popup-blocked': { kr: '팝업이 차단되었습니다. 팝업 허용 후 다시 시도해 주세요.', en: 'The pop-up was blocked. Allow pop-ups and try again.' },
     'auth/account-exists-with-different-credential': { kr: '같은 이메일로 다른 방법(Google 또는 이메일)으로 가입한 계정이 있습니다. 원래 방법으로 로그인해 주세요. 계정은 자동으로 합치지 않습니다.', en: 'An account with this email uses a different sign-in method (Google or email). Please use that method. Accounts are never merged automatically.' },
+    'auth/operation-not-allowed': T.appleSoon,
+    'archivepro/timeout': { kr: '로그인 창의 응답이 없습니다. 창을 닫고 다시 시도해 주세요.', en: 'The sign-in window did not respond. Close it and try again.' },
+    'archivepro/link-pending': T.linkPending,
     'auth/unauthorized-domain': { kr: '이 주소에서는 로그인을 사용할 수 없습니다.', en: 'Sign-in is not available on this address.' },
     'collector/standby': T.standby
   };
@@ -6856,7 +6951,8 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-btn.ap-sheet-apple:hover:not
   function t(key, map) {
     var v = (map || T)[key] || GENERIC;
     var m = mode();
-    if (m === 'kren') return v.kr === v.en ? v.kr : v.kr + ' · ' + v.en;
+    // ELSOL 2026-12-15 AUTHENTICATION FINAL 07: sign-in menus and buttons — KR Korean, EN and KR+EN English.
+    if (m === 'kren') return v.en || v.kr;
     return v[m] || v.kr;
   }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -6891,7 +6987,14 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-btn.ap-sheet-apple:hover:not
     '202-1 3-21 72-69 142-43 62-88 124-157 124s-87-40-166-40c-77 0-104 41-167 41s-107-57-157-127C40 790 0 667 0 551 0 ' +
     '365 121 266 240 266c63 0 116 42 156 42 38 0 97-44 169-44 27 0 126 2 192 97zM554 167c30-35 51-84 51-133 0-7-1-14-2-20-49 ' +
     '2-107 33-142 73-27 31-53 80-53 130 0 8 1 15 2 18 3 1 8 1 13 1 44 0 99-29 131-69z"/></svg>';
-  function appleEnabled() { return !!(engine.providers && engine.providers.apple && engine.appleSignIn); }
+  // ELSOL 2026-12-15: Apple shows on the web only when the Collector project can really complete it (driver probe).
+  function appleEnabled() { return !!(engine.providers && engine.providers.apple && engine.appleSignIn &&
+    (!engine.appleWebReady || engine.appleWebReady() === true)); }
+  function revealApple() {   // unhide in place: typed e-mail and ticked boxes stay as they are
+    var btn = panel.querySelector('.ap-sheet-apple');
+    if (btn && appleEnabled() && !(window.CollectorNative && window.CollectorNative.platform)) { btn.hidden = false; btn.style.display = ''; }
+  }
+  if (engine.appleWebCheck) engine.appleWebCheck().then(function (ok) { if (ok) revealApple(); });
 
   function msg(text, isError) {
     var el = panel.querySelector('.ap-sheet-msg');
@@ -6912,15 +7015,14 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-btn.ap-sheet-apple:hover:not
       '<label class="ap-sheet-check ap-sheet-age"><input type="checkbox" name="age"> ' + esc(t('age')) + '</label>' +
       '<button type="button" class="ap-sheet-btn ap-sheet-google">' + esc(t('google')) + '</button>' +
       '<button type="button" class="ap-sheet-btn ap-sheet-apple" aria-label="' + esc(t('apple')) + '">' + APPLE_LOGO + '<span>' + esc(t('apple')) + '</span></button>' +
-      '<p class="ap-sheet-intro">' + br(t('intro')) + '</p>' +
       '<hr class="ap-sheet-sep">' +
       '<form class="ap-sheet-form ap-sheet-login" novalidate>' +
       '<input type="email" name="email" placeholder="' + esc(t('email')) + '" aria-label="' + esc(t('email')) + '" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" required>' +
       '<input type="password" name="password" placeholder="' + esc(t('password')) + '" aria-label="' + esc(t('password')) + '" autocomplete="current-password" required>' +
       '<label class="ap-sheet-check"><input type="checkbox" name="keep"' + (engine.readKeepSignedIn() ? ' checked' : '') + '> ' + esc(t('keep')) + '</label>' +
       '<button type="submit" class="ap-sheet-btn">' + esc(t('emailLogin')) + '</button></form>' +
-      '<button type="button" class="ap-sheet-link-btn ap-sheet-reset">' + esc(t('reset')) + '</button>' +
       '<button type="button" class="ap-sheet-link-btn ap-sheet-signup-link">' + esc(t('signupLink')) + '</button>' +
+      '<button type="button" class="ap-sheet-link-btn ap-sheet-reset">' + esc(t('reset')) + '</button>' +
       legal() + '<p class="ap-sheet-msg" role="status" aria-live="polite"></p>';
     var age = panel.querySelector('input[name=age]');
     function social(method, btn) {
@@ -6941,6 +7043,7 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-btn.ap-sheet-apple:hover:not
       }).catch(() => { google.style.display = apple.style.display = 'none'; });
     }
     else if (!appleEnabled()) {
+      if (engine.appleWebCheck) engine.appleWebCheck().then(function (ok) { if (ok) revealApple(); });
       // ELSOL 2026-12-15 (대표 지시 03): a sign-in the web cannot complete is not shown. Apple appears on the web once the
       // Collector project has Apple sign-in enabled (build meta archivepro-apple-web=enabled); the app shows it natively.
       var appleButton = panel.querySelector('.ap-sheet-apple');
@@ -7037,6 +7140,8 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-btn.ap-sheet-apple:hover:not
   }
 
   function after(s) {
+    if (s && s.status === 'authenticated' && s.linked === 'failed') { msg(t('linkFailed'), true); setTimeout(close, 2500); return; }
+    if (s && s.status === 'authenticated' && s.linked === 'ok') { msg(t('linked')); setTimeout(close, 1800); return; }
     if (s && s.status === 'authenticated') { close(); return; }
     if (s && s.status === 'verification-required') {
       show('verify');
@@ -7058,12 +7163,31 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-btn.ap-sheet-apple:hover:not
   }
   function show(v) { view = v; render(); var first = panel.querySelector('input, button:not([disabled])'); if (first) first.focus(); }
 
+  // ELSOL 2026-12-15 AUTHENTICATION FINAL 05: follow the visible viewport (Safari address bar, on-screen keyboard,
+  // split view) so the sheet's bottom is never cut off; the panel scrolls inside when Aa 100–400% needs more room.
+  var vv = window.visualViewport || null;
+  function fitViewport() {
+    if (frame.hidden) return;
+    var h = vv ? vv.height : window.innerHeight, top = vv ? vv.offsetTop : 0;
+    frame.style.setProperty('--ap-vv-h', Math.max(240, Math.floor(h)) + 'px');
+    frame.style.setProperty('--ap-vv-top', Math.max(0, Math.floor(top)) + 'px');
+    var f = document.activeElement;
+    if (f && panel.contains(f) && /^(INPUT|SELECT|TEXTAREA)$/.test(f.tagName) && f.scrollIntoView) {
+      try { f.scrollIntoView({ block: 'nearest' }); } catch (_) {}
+    }
+  }
+  if (vv) { vv.addEventListener('resize', fitViewport); vv.addEventListener('scroll', fitViewport); }
+  window.addEventListener('resize', fitViewport);
+  window.addEventListener('orientationchange', function () { setTimeout(fitViewport, 250); });
+  panel.addEventListener('focusin', function () { setTimeout(fitViewport, 300); });
+
   function open(v) {
     returnFocus = document.activeElement;
     var aa = document.getElementById('aa-settings');
     if (aa && !aaHome) { aaHome = { parent: aa.parentNode, next: aa.nextSibling }; aaSlot.appendChild(aa); }
     shade.hidden = false; frame.hidden = false;
     document.documentElement.classList.add('ap-sheet-open');
+    fitViewport();
     show(v || 'login');
   }
   function close() {
@@ -7102,7 +7226,9 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-btn.ap-sheet-apple:hover:not
     e.preventDefault(); e.stopImmediatePropagation();
     open(target);
   }, true);
-  engine.onChange(function (s) { if (!frame.hidden && s.status === 'authenticated' && view !== 'verify') close(); });
+  engine.onChange(function (s) {
+    if (!frame.hidden && s.status === 'authenticated' && view !== 'verify' && !(engine.linkPending && engine.linkPending())) close();
+  });
 
   // 2026-12-12: explain a failed Google/Apple redirect (e.g. same e-mail on another sign-in method — never merged automatically).
   if (engine.ready && engine.takeRedirectError) engine.ready().then(function () {
@@ -7558,6 +7684,16 @@ async function collectorAction(action,id,target) {
         t('Collector 계정과 Artist 기록을 유지하고 Collector 기록과 공개 페이지만 삭제 요청할까요?',
           'Request deletion of Collector records and public pages only? Your Collector account and Artist records will be kept.');
       if(!confirm(prompt))return true;
+      // ELSOL 2026-12-15 AUTHENTICATION FINAL 01: the server accepts a deletion request only within 5 minutes of a
+      // fresh sign-in. Check first and guide a re-sign-in instead of a generic error (no bypass, same server check).
+      const authTime=Number((await window.archiveProAuthUi.claims(true))?.auth_time)||0;
+      if(!authTime||Date.now()/1000-authTime>270){
+        report(t('보안을 위해 다시 로그인한 뒤 5분 안에 삭제를 요청해 주세요. 지금 로그아웃하고 로그인 창을 엽니다.',
+          'For your security, sign in again and request deletion within 5 minutes. Signing you out and opening sign-in now.'));
+        await window.archiveProAuthUi.engine?.signOut?.();
+        window.archiveProAuthSheet?.open?.('login');
+        return true;
+      }
       const result=await bridge.gateway('deletion',{scope:id,confirm:id});
       if(result.received&&result.scope===id)report(t('삭제 요청을 접수했습니다. 검토 후 처리됩니다.',
         'Your deletion request was received and awaits review.'));

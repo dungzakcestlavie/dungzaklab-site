@@ -1808,6 +1808,48 @@
   main .cosmos-feed .feed-grid > .art-card > :is(h3, p, .actions) { padding-inline: 2px; }
   main .cosmos-feed .feed-grid > .art-card > h3 { padding-block-start: 8px; font-size: 1.05em; font-weight: 650; }
   :root[data-contrast="true"] main .cosmos-feed .feed-grid > .art-card:not(#elsol-specificity) { border: 1px solid var(--line); }
+  /* ===== ELSOL 2026-12-15 · LOGIN, IDENTITY & PERSONAL ARCHIVE NAVIGATION (header 02·03·05) =====
+     Signed out: the header is unchanged (logo centred). Signed in: logo on the left, the collector's own name and
+     내 아카이브 · My Archive on the right (Artist Edition header pattern). Narrow screens or large Aa text: the name row
+     moves under the logo and wraps; nothing is cut and nothing scrolls sideways. Logo face, colour and weight unchanged;
+     on phones only, while signed in, the logo steps down so both fit on one line. */
+  .masthead-top { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+  :root[data-identity="signed-in"] .masthead-top {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: clamp(.75rem, 3vw, 2rem); row-gap: .2rem; }
+  :root[data-identity="signed-in"] .masthead-top > .edition-title { flex: 1 1 auto; min-width: 0; text-align: start; }
+  :root[data-identity="signed-in"] .masthead-top .edition-title #collector-home-reset { text-align: start; }
+  :root[data-identity="signed-in"] .masthead-top .edition-title h1 { font-size: clamp(1.3rem, calc(.9rem + 2.4vw), 3.1rem); text-wrap: balance; }
+  :root[data-identity="signed-in"] .masthead-top > .collector-name:not(#elsol-specificity) {
+    flex: 0 1 auto; max-width: 100%; min-width: 0; margin: 0 0 0 auto; display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: flex-end; gap: .4rem .5rem; text-align: end; }
+  :root[data-identity="signed-in"] .masthead-top .collector-name-heading { min-width: 0; max-width: 100%; }
+  html:root[data-identity="signed-in"] .masthead-top .collector-name .collector-name-text:not(#elsol-specificity):not(#elsol-name) {
+    font-size: clamp(1.05rem, calc(.86rem + .9vw), 1.6rem); text-align: end; padding: .18em .45em .3em; }
+  html:root[data-identity="signed-in"] .masthead-top .collector-name .collector-name-text:not(#elsol-specificity):not(#elsol-name)::after {
+    left: auto; right: .45em; transform: none; }
+  /* deep emerald blue + bright gold (directive 10 tokens #14545B · #FFE8A3, 6.9:1); html:root outranks the generic
+     button ink rule (:root:not([data-contrast]) :is(button…)) that otherwise paints this label brown on emerald. */
+  html:root .collector-name .my-archive:not(#elsol-specificity) {
+    box-sizing: border-box; min-height: 44px; min-width: 44px; max-width: 100%; margin: 0; padding: .55rem min(1.1rem, 4vw);
+    border: 1px solid #C9A54E; border-radius: 1.35rem .55rem; background: #14545B;
+    color: #FFE8A3; font-size: min(1em, 6.5vw); font-weight: 750; letter-spacing: .04em; line-height: 1.25;
+    white-space: normal; overflow-wrap: anywhere; cursor: pointer; }
+  html:root .collector-name .my-archive:not(#elsol-specificity):hover { background: #0F444A; border-color: #FFE8A3; }
+  html:root .collector-name .my-archive:not(#elsol-specificity):focus-visible { outline: 3px solid #7A5218; outline-offset: 3px; }
+  html:root[data-contrast="true"] .collector-name .my-archive:not(#elsol-specificity) { background: #000; color: #FFD27A; border-color: #FFD27A; }
+  html:root[data-contrast="true"] .collector-name .my-archive:not(#elsol-specificity):focus-visible { outline-color: #FFFFFF; }
+  /* manage menu, first row: 내 아카이브로 이동 · Go to My Archive */
+  html:root .manage-page .manage-my-archive:not(#elsol-specificity) {
+    display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 100%; min-height: 48px;
+    margin: 0 0 1rem; padding: .7rem 1rem; border: 1px solid #C9A54E; border-radius: 1.35rem .55rem; background: #14545B;
+    color: #FFE8A3; font-size: 1.05em; font-weight: 750; letter-spacing: .03em; line-height: 1.3; overflow-wrap: anywhere; cursor: pointer; }
+  html:root .manage-page .manage-my-archive:not(#elsol-specificity):hover { background: #0F444A; border-color: #FFE8A3; }
+  html:root .manage-page .manage-my-archive:not(#elsol-specificity):focus-visible { outline: 3px solid #7A5218; outline-offset: 3px; }
+  html:root[data-contrast="true"] .manage-page .manage-my-archive:not(#elsol-specificity) { background: #000; color: #FFD27A; border-color: #FFD27A; }
+  /* 200 %–400 % text: logo first, then the name row, both full width (end-aligned) */
+  html:is([data-text-scale="200"], [data-text-scale="300"], [data-text-scale="400"])[data-identity="signed-in"] .masthead-top > :is(.edition-title, .collector-name) { flex-basis: 100%; }
+  /* the sign-in area waits for the first session check instead of flashing SIGN IN */
+  :root[data-auth-pending] :is(#account, #collector-name) { visibility: hidden; }
 </style>
 
 <style>
@@ -2331,11 +2373,13 @@ main .pdf-pick { content-visibility: auto; contain-intrinsic-size: auto 84px; }
 <body>
 <a class="skip" href="#main" tabindex="0">본문으로 이동 · Skip to content</a>
 <header class="masthead"><div class="shell">
+<div class="masthead-top">
 <div class="edition-title">
-<h1><button type="button" id="collector-home-reset" data-action="home-reset" aria-label="Collector Edition · 홈 화면 초기화">COLLECTOR EDITION</button></h1>
+<h1><button type="button" id="collector-home-reset" data-action="my-archive" aria-label="Collector Edition · 대표 공개 컬렉션으로 이동">COLLECTOR EDITION</button></h1>
 <p lang="en">The Art of Collecting</p>
 </div>
 <div id="collector-name" class="collector-name" aria-live="polite" hidden></div>
+</div>
 <div class="languages" aria-label="언어 · Language">
 <button data-lang="KR" lang="ko">KR</button><button data-lang="EN" lang="en">EN</button><button data-lang="KREN">KREN</button>
 </div>
@@ -6160,6 +6204,14 @@ module.exports = QRCode;
 
     const workspace = Object.freeze({
       read,
+      // ELSOL 2026-12-15 header identity: the signed-in collector's own profile only (one owner-scoped document,
+      // no works, no files) so the header can show their name while the public archive stays on screen.
+      async profile() {
+        const id = owner();
+        const meta = await metaRef(id).get();
+        if (uid() !== id) throw new CloudError('account-changed');
+        return meta.exists ? (meta.data().profile ?? null) : null;
+      },
       async save(value, {signal} = {}) {
         const id = owner();
         validWorkspace(value);
@@ -8315,8 +8367,47 @@ let verificationAddress = '';
 let serverPublic;
 let serverPublicWorks = [];
 let shareableCatalogue;
+// ELSOL 2026-12-15 (LOGIN, IDENTITY & PERSONAL ARCHIVE NAVIGATION): the signed-in collector's own profile, read alone
+// (one owner-scoped document, no works) while the public archive is on screen. Bound to the UID that read it and
+// cleared on every account change, so a name never shows under another account.
+let ownProfile;          // undefined: not read yet · null: none saved · object
+let ownProfileUid = '';
+// A sign-in started on this page (sheet submit, Google/Apple, email verification) opens My Archive once it succeeds.
+// A session restored on launch does not: the public archive stays first and the header offers My Archive.
+const SIGN_IN_INTENT = 'collector.sign-in-intent.v1';
+// ELSOL 2026-12-15 (FINAL LOGIN & NAVIGATION 03): while the app stays open (same tab / same app process, including a
+// reload) the signed-in collector keeps their own archive screen. sessionStorage ends with the tab or the app process,
+// so a full quit and relaunch shows the public archive first. Holds only the UID and the page name — no content.
+const OWN_ARCHIVE_SESSION = 'collector.own-archive-session.v1';
+const RESTORABLE = ['home', 'collection', 'pdf', 'profile', 'add', 'cosmos', 'manage', 'mypage'];
+function keepOwnArchive() {
+  try {
+    const owner = window.archiveProAuthUi?.uid?.() || '';
+    if (localMode && cloudLoaded && owner) sessionStorage.setItem(OWN_ARCHIVE_SESSION, JSON.stringify({uid: owner, page: RESTORABLE.includes(active) ? active : 'home'}));
+  } catch {}
+}
+function dropOwnArchive() { try { sessionStorage.removeItem(OWN_ARCHIVE_SESSION); } catch {} }
+function ownArchiveSession() {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(OWN_ARCHIVE_SESSION) || 'null');
+    const owner = window.archiveProAuthUi?.uid?.() || '';
+    if (!saved || !owner || saved.uid !== owner) { if (saved) dropOwnArchive(); return ''; }
+    return RESTORABLE.includes(saved.page) ? saved.page : 'home';
+  } catch { return ''; }
+}
+function signInIntent(consume = false) {
+  try {
+    const at = Number(sessionStorage.getItem(SIGN_IN_INTENT) || 0);
+    const fresh = at > 0 && Date.now() - at < 15 * 60 * 1000;
+    if (consume || !fresh) sessionStorage.removeItem(SIGN_IN_INTENT);
+    return fresh;
+  } catch { return false; }
+}
+function markSignInIntent() { try { sessionStorage.setItem(SIGN_IN_INTENT, String(Date.now())); } catch {} }
 
 function clearWorkspace() {
+  ownProfile = undefined;
+  ownProfileUid = '';
   localMode = false;
   serverWorkspace = false;
   cloudLoaded = false;
@@ -8366,7 +8457,19 @@ const toStored = value => {
 let pdfCollection = '';
 let collectionView = {id: '', query: '', page: 1, select: false, picked: new Set()};
 
-const t = (kr, en) => mode === 'KREN' ? kr + ' · ' + en : mode === 'EN' ? en : kr;
+// ELSOL 2026-12-15 (FINAL LOGIN & NAVIGATION 02): the header, the collector name, the move buttons and the manage menu
+// use two display systems only — KR mode Korean, EN and KR+EN modes English. Work titles, captions, the collector
+// story and PDF keep their KR+EN pairing (t() outside chrome()).
+let chromeOnly = false;
+const t = (kr, en) => mode === 'KREN' ? (chromeOnly ? en : kr + ' · ' + en) : mode === 'EN' ? en : kr;
+const chrome = paint => { const was = chromeOnly; chromeOnly = true; try { return paint(); } finally { chromeOnly = was; } };
+// The collector's own name in the header: KR mode Korean (else English), EN and KR+EN modes English (else Korean).
+const headerName = (pair = {}) => {
+  const clean = value => String(value ?? '').trim().replace(/^[\s/|·,;:\-–—]+|[\s/|·,;:\-–—]+$/g, '');
+  const order = mode === 'KR' ? ['kr', 'en'] : ['en', 'kr'];
+  const language = order.find(key => clean(pair[key]));
+  return language ? '<span class="localized" lang="' + (language === 'kr' ? 'ko' : 'en') + '">' + h(clean(pair[language])) + '</span>' : '';
+};
 const h = value => String(value ?? '').replace(/[&<>"']/g, char =>
   ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[char]));
 const uid = () => {
@@ -8661,12 +8764,15 @@ function localEntry(page = '') {
   return button('enter-local', caption, page);
 }
 
-function accountBar() {
+function accountBar() { chrome(paintAccountBar); }
+function paintAccountBar() {
   if (serverWorkspace || (!localMode && authState === 'authenticated')) {
     byId('account').innerHTML = actions(
-      '<span>' + (serverWorkspace ? t('Collector 계정 작업공간', 'Collector account workspace') :
-        commonAccount() ? commonAccountLabel() : t('스테이징 인증 연결', 'Staging session connected')) + '</span>',
-      ...(!serverWorkspace && commonAccount() ? [localEntry(), manageButton()] : []),
+      // ELSOL 2026-12-15 (identity 02·05): a signed-in collector on the public archive sees no e-mail here; the header
+      // shows their own name and 내 아카이브 · My Archive instead of a separate "open workspace" button.
+      ...(serverWorkspace ? ['<span>' + t('Collector 계정 작업공간', 'Collector account workspace') + '</span>']
+        : commonAccount() ? [] : ['<span>' + t('스테이징 인증 연결', 'Staging session connected') + '</span>']),
+      ...(!serverWorkspace && commonAccount() ? [...(cloudAvailable() ? [] : [localEntry()]), manageButton()] : []),
       ...(connectedAuth.capabilities.signOut ? [button('sign-out', t('로그아웃', 'Sign out'))] : []));
     return;
   }
@@ -8707,20 +8813,55 @@ function accountBar() {
       ? [button('auth', t('로그인', 'SIGN IN'), 'login')] : []));
 }
 
-// ELSOL 2026-12-12: signed-in collector's own registered Collector name (never the e-mail) above KR/EN/KREN.
-function collectorNameBar() {
+// ELSOL 2026-12-12: signed-in collector's own registered Collector name (never the e-mail).
+// ELSOL 2026-12-15 (LOGIN, IDENTITY & PERSONAL ARCHIVE NAVIGATION 02·03·05): header = logo on the left, the signed-in
+// collector's own name and 내 아카이브 · My Archive on the right. The name, the logo and My Archive share one move
+// (goMyArchive): straight to this account's own archive (UID-bound cloud workspace), or back to its start when already
+// there. My Archive is hidden inside one's own archive. Shown only for a confirmed Collector account.
+const identityReady = () => cloudAvailable();
+const inOwnArchive = () => localMode && cloudLoaded;
+function identityProfile() {
+  if (inOwnArchive()) return state.profile;
+  const current = window.archiveProAuthUi?.uid?.() || '';
+  return current && ownProfileUid === current ? ownProfile : undefined;
+}
+async function loadOwnProfile(generation) {
+  if (!identityReady() || inOwnArchive() || !window.archiveProCloud?.workspace?.profile) return;
+  const owner = window.archiveProAuthUi?.uid?.() || '';
+  if (!owner || (ownProfileUid === owner && ownProfile !== undefined)) return;
+  let profile;
+  try { profile = CC.unpackProfile(await window.archiveProCloud.workspace.profile()).profile ?? null; }
+  catch { return; } // unreadable: the header keeps 내 아카이브 only, never a guessed name or the e-mail
+  if (generation !== authGeneration || owner !== window.archiveProAuthUi?.uid?.()) return;
+  ownProfile = profile; ownProfileUid = owner;
+  collectorNameBar();
+}
+function collectorNameBar() { return chrome(paintNameBar); }
+function paintNameBar() {
   const box = byId('collector-name');
   if (!box) return;
-  const signedIn = commonAccount() && authState === 'authenticated' && cloudLoaded && active !== 'publicpage';
+  const signedIn = identityReady();
   box.hidden = !signedIn;
-  if (!signedIn) { box.innerHTML = ''; return; }
-  const name = bilingual(state.profile?.name).replace('</span><span', '</span> <span');
-  // The whole name is the reset control (same as the COLLECTOR EDITION title): clears search, filters and screen
-  // state and returns to the top of home; sign-in, language, Aa settings and saved data stay.
-  box.innerHTML = name ? '<h2 class="collector-name-heading"><button type="button" class="collector-name-text" data-action="home-reset" aria-label="' +
-      h(plainText(name) + ' · ' + t('처음 화면으로', 'Back to the start')) + '">' + name + '</button></h2>'
-    : '<button type="button" class="collector-name-setup" data-action="navigate" data-id="profile">' +
-      t('컬렉터 이름을 등록해 주세요', 'Add your collector name') + '</button>';
+  if (document.documentElement.dataset) document.documentElement.dataset.identity = signedIn ? 'signed-in' : 'signed-out';
+  let html = '';
+  if (signedIn) {
+    const own = inOwnArchive();
+    const profile = identityProfile();
+    // FINAL LOGIN & NAVIGATION 01: the name opens the manage menu (Artist Edition parity); its first row is
+    // 내 아카이브로 이동 · Go to My Archive. The logo and the 내 아카이브 button go to the own archive directly.
+    const name = headerName(profile?.name || {});
+    html = (name ? '<h2 class="collector-name-heading"><button type="button" class="collector-name-text" data-action="navigate" data-id="manage" aria-label="' +
+        h(plainText(name) + ' · ' + t('관리 메뉴 열기', 'Open manage menu')) + '">' + name + '</button></h2>'
+      : profile === undefined && !own ? '' // still reading: no placeholder, never the e-mail
+      : '<button type="button" class="collector-name-setup" data-action="navigate" data-id="profile">' +
+        t('컬렉터 이름을 등록해 주세요', 'Add your collector name') + '</button>') +
+      (own ? '' : '<button type="button" class="my-archive" data-action="my-archive">' + t('내 아카이브', 'My Archive') + '</button>');
+  }
+  // Repaint only when something changed, so VoiceOver/TalkBack do not re-announce the same name on every screen.
+  const memo = box.dataset || box; // plain test doubles have no dataset
+  if (memo.paint === html) return;
+  memo.paint = html;
+  box.innerHTML = html;
 }
 
 function collectorIdentity() {
@@ -8741,12 +8882,12 @@ function render(focus = false) {
   for (const control of document.querySelectorAll('[data-lang]')) {
     control.setAttribute('aria-pressed', String(control.dataset.lang === mode));
   }
-  window.setAaLanguage(mode);
-  byId('collector-home-reset')?.setAttribute('aria-label',
-    'Collector Edition · ' + t('홈 화면 초기화', 'Reset and return home'));
+  window.setAaLanguage(mode === 'KREN' ? 'EN' : mode); // header control: KR or EN only (FINAL 02)
+  brandLabel();
   // ELSOL 2026-12-15 a11y: a re-render that is not a page change keeps the focused control (VoiceOver/TalkBack place).
   const keep = !focus && window.ArchiveProA11y ? window.ArchiveProA11y.keepFocus : (_, paint) => paint();
   keep(document.body, () => paintScreen());
+  if (inOwnArchive()) keepOwnArchive();
   if (focus) {
     const name = plainText(Object.hasOwn(pages, active) ? label(active) : '');
     document.title = (name ? name + ' · ' : '') + 'Collector Edition | DUNGZAK LAB';
@@ -8758,6 +8899,12 @@ function render(focus = false) {
     } else main.focus();
   }
 }
+function brandLabel() { chrome(paintBrandLabel); }
+function paintBrandLabel() {
+  byId('collector-home-reset')?.setAttribute('aria-label', 'Collector Edition · ' + (identityReady()
+    ? (inOwnArchive() ? t('내 아카이브 처음 화면으로', 'Back to the start of My Archive') : t('내 아카이브로 이동', 'Go to My Archive'))
+    : localMode ? t('홈 화면 초기화', 'Reset and return home') : t('대표 공개 컬렉션으로 이동', 'Go to Public Collection')));
+}
 function paintScreen() {
   accountBar();
   collectorIdentity();
@@ -8765,10 +8912,11 @@ function paintScreen() {
   // ELSOL 2026-12-13: main menu = COSMOS · 컬렉션 · PDF 도록 (+ the collector's own web link, only when registered).
   //   작품 등록 and DUNGZAK LAB 홈 moved into the manage menu (functions unchanged). The COLLECTOR EDITION title
   //   still returns home (home-reset).
-  byId('nav').innerHTML = ['cosmos', 'collection', 'pdf'].map(page =>
+  // FINAL LOGIN & NAVIGATION 02: menu buttons are not doubled in KR+EN mode (English only), like the header.
+  byId('nav').innerHTML = chrome(() => ['cosmos', 'collection', 'pdf'].map(page =>
     '<button type="button" data-action="navigate" data-id="' + page + '"' +
     (active === page ? ' aria-current="page" class="active"' : '') + '>' + label(page) + '</button>').join('') +
-    collectorLinkButton();
+    collectorLinkButton());
   const screens = {home, cosmos, collection, add, pdf, profile, settings, auth, preview, manage, admin: adminScreen,
     mypage: myPageScreen, publicpage: publicPageScreen, weblink: weblinkScreen};
   clearUploadPreviews();
@@ -8798,7 +8946,7 @@ function collectorLinkButton() {
     h(link.display + ' · ' + t('새 창에서 열기', 'opens in a new window')) + '"><span class="collector-link-text">' +
     h(link.display) + '</span><span class="collector-link-mark" aria-hidden="true">↗</span></a>';
 }
-const labHomeLabel = () => mode === 'KREN' ? 'DUNGZAK LAB 홈 · HOME' : mode === 'EN' ? 'DUNGZAK LAB HOME' : 'DUNGZAK LAB 홈';
+const labHomeLabel = () => mode === 'KREN' && !chromeOnly ? 'DUNGZAK LAB 홈 · HOME' : mode === 'KREN' ? 'DUNGZAK LAB HOME' : mode === 'EN' ? 'DUNGZAK LAB HOME' : 'DUNGZAK LAB 홈';
 
 function home() {
   const page = localMode && state.profile;
@@ -8969,6 +9117,7 @@ async function refreshServices() {
   connectedCosmos = window.collectorIntegration.cosmos;
   const generation = ++authGeneration;
   authState = 'signed-out';
+  ownProfile = undefined; ownProfileUid = '';
   const hadServerWorkspace = serverWorkspace || cloudLoaded;
   let leftAuth = false;
   if (hadServerWorkspace) {
@@ -8996,11 +9145,16 @@ async function refreshServices() {
   // ELSOL 2026-12-12: after sign-in the account workspace opens by itself (no separate "start" button).
   // ELSOL 2026-12-15 (01): a collector who signs in while the browser-only public preview is open moves to the account
   // workspace too, instead of staying in the preview. The browser records stay in this browser (offered for moving).
+  // ELSOL 2026-12-15 (identity 06): only a sign-in made on this page opens My Archive. A session restored when the app
+  // or page starts again keeps the public archive first; the header then offers the name / logo / My Archive (one tap).
   const browserPreviewOnly = localMode && !cloudLoaded && !serverWorkspace;
-  if (cloudAvailable() && (!localMode || browserPreviewOnly) && !requestedPublic && !requestedPreview && !requestedCollectorSlug) {
-    await enterLocal(['auth', 'home'].includes(active) ? 'home' : active);
+  const freshSignIn = cloudAvailable() && signInIntent(true);
+  const keptPage = cloudAvailable() ? ownArchiveSession() : '';
+  if ((freshSignIn || keptPage) && (!localMode || browserPreviewOnly) && !requestedPublic && !requestedPreview && !requestedCollectorSlug) {
+    await enterLocal(freshSignIn ? (['auth', 'home'].includes(active) ? 'home' : active) : keptPage);
     if (generation !== authGeneration) return;
   }
+  if (cloudAvailable() && !inOwnArchive()) void loadOwnProfile(generation);
   if (window.collectorServer?.enabled && requestedPublic) {
     try {
       const [, target, id] = requestedPublic;
@@ -9016,8 +9170,14 @@ async function refreshServices() {
     render();
   }
   accountBar();
+  collectorNameBar();
+  brandLabel();
   if (active === 'auth' || leftAuth || hadServerWorkspace || serverWorkspace) render();
+  authSettled();
 }
+// ELSOL 2026-12-15 (identity 06): until the first session check answers, the header holds its sign-in area still
+// (no SIGN IN that turns into a name a moment later). A safety timer releases it if the check never answers.
+function authSettled() { if (document.documentElement.dataset) delete document.documentElement.dataset.authPending; }
 
 // ===== ELSOL 2026-12-12 · Manage menu + Collector admin dashboard ==========================================
 // Role = server-signed custom claim (role: super_admin | admin) of the shared ARCHIVE PRO account — never the email.
@@ -9061,7 +9221,8 @@ function accessLabel(access) {
     unlimited: t('무기한 이용', 'Unlimited'), expired: t('만료', 'Expired'), active: t('이용 중', 'Active')}[state] +
     (state === 'active' && access?.expiresAt ? ' · ' + t('만료일 ', 'until ') + fmtDate(access.expiresAt) : '');
 }
-function manage() {
+function manage() { return chrome(paintManage); }
+function paintManage() {
   if (!(commonAccount() && authState === 'authenticated')) {
     return '<section class="panel">' + heading('manage') + notice(t('로그인하면 관리 메뉴를 사용할 수 있습니다.', 'Sign in to use the manage menu.')) +
       (canSignIn() ? actions(button('auth', t('로그인', 'SIGN IN'), 'login')) : '') + '</section>';
@@ -9070,6 +9231,7 @@ function manage() {
     t(kr, en) + '</span>' + (hint ? '<span class="manage-tile-hint">' + hint + '</span>' : '') + '</button>';
   const access = ownAccess === undefined ? t('확인 중', 'Checking') : accessLabel(ownAccess);
   return '<section class="manage-page"><h2>' + label('manage') + '</h2>' +
+    (identityReady() ? '<button type="button" class="manage-my-archive" data-action="my-archive">' + t('내 아카이브로 이동', 'Go to My Archive') + '</button>' : '') +
     '<p class="manage-account">' + commonAccountLabel() + (isAdminRole() ? ' · <strong>' + h(adminRole) + '</strong>' : '') + '</p>' +
     '<div class="manage-grid">' +
     tile('profile', 'Collector Bio 수정', 'Edit Collector bio', t('내 컬렉터 이야기', 'My Collector Story')) +
@@ -11390,7 +11552,23 @@ document.addEventListener('click', async event => {
     if (window.CollectorNative?.enabled && /^(content-report|block-page|unblock-page|request-deletion|deletion-status|withdraw-deletion|review-reports|handle-report|store-)/.test(action)) {
       await collectorAction(action,id,target); return;
     }
-    if (action === 'home-reset') {
+    // ELSOL 2026-12-15 (identity 03·04·05): logo, own name and 내 아카이브 · My Archive share this one move.
+    // Signed in → this account's own archive (UID-bound), or its start when already there. Signed out → the public start.
+    // Only browsing state resets (search, filters, open viewer, scroll); sign-in, data, collections, settings, subscription
+    // and drafts stay.
+    if (action === 'my-archive' && identityReady() && !inOwnArchive()) {
+      if (!confirmDiscard(main) || (viewer.open && !confirmDiscard(viewer))) return;
+      if (viewer.open) viewer.close();
+      adminView = {tab: 'overview', uid: ''}; adminSearch = '';
+      editId = null; uploadFields.clear(); pdfSelection.clear();
+      feedType = 'works'; feedScope = null; resetFeed();
+      query = ''; kind = 'all'; collectionScope = 'all';
+      collectionView = {id: '', query: '', page: 1, select: false, picked: new Set()};
+      await enterLocal('home');
+      window.scrollTo?.({top: 0, left: 0, behavior: 'instant'});
+      return;
+    }
+    if (action === 'home-reset' || action === 'my-archive') {
       if (!confirmDiscard(main) || (viewer.open && !confirmDiscard(viewer))) return; // unsaved input → ask first; nothing resets if cancelled
       if (viewer.open) viewer.close();
       adminView = {tab: 'overview', uid: ''}; adminSearch = '';
@@ -11400,6 +11578,7 @@ document.addEventListener('click', async event => {
       feedType = 'works';
       feedScope = null;
       const fromName = Boolean(target.closest('#collector-name'));
+      collectionView = {id: '', query: '', page: 1, select: false, picked: new Set()};
       navigate('home', false);
       (fromName ? byId('collector-name')?.querySelector('button') : byId('collector-home-reset'))?.focus({preventScroll: true});
       window.scrollTo?.({top: 0, left: 0, behavior: 'instant'});
@@ -11407,7 +11586,7 @@ document.addEventListener('click', async event => {
     }
     if (action === 'navigate' && id === 'collection') collectionView = {...collectionView, id: '', select: false, picked: new Set()};
     if (action === 'navigate' && Object.hasOwn(pages, id) && (id !== 'settings' || serverWorkspace) && (id !== 'admin' || isAdminRole())) {
-      if (publicEntry && !localMode && ['profile', 'collection', 'add', 'pdf'].includes(id) && !accountOnlySignedOut()) {
+      if (!localMode && ['profile', 'collection', 'add', 'pdf'].includes(id) && !accountOnlySignedOut() && (publicEntry || identityReady())) {
         await enterLocal(id);
       } else navigate(id);
     }
@@ -11418,7 +11597,7 @@ document.addEventListener('click', async event => {
       input.type = show ? 'text' : 'password';
       target.textContent = show ? t('비밀번호 숨기기', 'Hide password') : t('비밀번호 표시', 'Show password');
     }
-    if (action === 'sign-out') await authRequest('signOut');
+    if (action === 'sign-out') { dropOwnArchive(); await authRequest('signOut'); }
     if (action === 'admin-tab' && isAdminRole()) { adminView = {tab: id, uid: ''}; render(true); }
     if (action === 'admin-open' && isAdminRole()) { adminView = {tab: 'collectors', uid: id}; render(true); }
     if (action === 'admin-refresh' && isAdminRole()) await loadAdminData(true);
@@ -11496,6 +11675,7 @@ document.addEventListener('click', async event => {
     }
     if (action === 'enter-local') await enterLocal(id);
     if (action === 'leave-local') {
+      dropOwnArchive();
       localMode = false;
       state = {profile: null, works: [], collections: []};
       pdfSelection.clear();
@@ -12446,7 +12626,19 @@ window.addEventListener('collector:session-ended', () => {
   report(t('계속하려면 Collector에 다시 로그인해 주세요.', 'Sign in to Collector again to continue.'));
 });
 window.addEventListener('collector:services-changed', refreshServices);
-if (connectedAuth.capabilities.session) refreshServices();
+// ELSOL 2026-12-15 (identity 06): remember that a sign-in was started on this page (sheet, Google/Apple, verification).
+// Window capture: runs before every document listener (the auth sheet stops propagation on its own controls).
+window.addEventListener('submit', event => {
+  if (event.target?.closest?.('#archivepro-auth-sheet') && event.target.matches?.('.ap-sheet-login, .ap-sheet-signup')) markSignInIntent();
+}, true);
+window.addEventListener('click', event => {
+  if (event.target?.closest?.('#archivepro-auth-sheet .ap-sheet-google, #archivepro-auth-sheet .ap-sheet-apple, #archivepro-auth-sheet .ap-sheet-verify, [data-action="verify-email"], [data-action="google"], [data-action="apple"]')) markSignInIntent();
+}, true);
+if (connectedAuth.capabilities.session) {
+  if (document.documentElement.dataset) document.documentElement.dataset.authPending = 'true';
+  setTimeout(authSettled, 3000);
+  refreshServices();
+}
 
 </script>
 <script data-collector-baseline>

@@ -2039,6 +2039,60 @@
 :root[data-contrast="true"] :is(.cpick-chip, .collection-badge[data-public="true"]) { background: #ffdc70; color: #02151e; border-color: #ffdc70; }
 :root[data-contrast="true"] .detail-card-no, :root[data-contrast="true"] .collections-page h3 { color: #ffdc70; }
 
+/* ---------- collection page top: one toolbar, one search, then 내 컬렉션 and 작품 목록 (ELSOL 2026-12-16) ----------
+   Laid out by the space the page actually has (container query), not by device name. Phones and closed foldables:
+   작품 등록 full width, the other buttons two to a row. Wider (open foldable, iPad, laptop): one row, 작품 등록
+   1.618 times as wide as the others. Text zoom: every button has a min width in rem, so large text wraps to its own row.
+   Deep emerald with bright warm gold for the one primary action; ivory with a navy label for the rest. */
+.collections-page { container: cc-page / inline-size; }
+.collections-page > :is(section, .cc-trash, .cc-danger) { margin-block-start: clamp(1.25rem, 1rem + 1vw, 1.75rem); }
+.collections-page > .collector-search { margin-block-start: 1rem; }
+.collections-page .collection-head h2 { margin: 0; overflow-wrap: anywhere; }
+.cc-toolbar { display: flex; flex-wrap: wrap; gap: 10px; inline-size: 100%; }
+.collections-page .cc-toolbar > button:not(#elsol-specificity) {
+  flex: 1 1 calc(50% - 5px); min-inline-size: min(100%, 9rem); min-height: 48px; margin: 0; padding: .625rem 1rem;
+  border-radius: 12px; font-size: 1.0625rem; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; word-break: keep-all;
+}
+.collections-page .cc-toolbar > .cc-primary:not(#elsol-specificity) { flex-basis: 100%; min-height: 52px; font-size: 1.125rem; letter-spacing: .01em; }
+@container cc-page (min-width: 600px) {
+  .collections-page .cc-toolbar > button:not(#elsol-specificity) { flex: 1 1 0; min-inline-size: min(100%, 10.5rem); }
+  .collections-page .cc-toolbar > .cc-primary:not(#elsol-specificity) { flex: 1.618 1 0; }
+}
+:root:not([data-contrast="true"]) .collections-page .cc-toolbar > button:not(#elsol-specificity) {
+  background: var(--cf-box); color: var(--cf-navy); border: 1px solid #8A6A1F;
+}
+:root:not([data-contrast="true"]) .collections-page .cc-toolbar > button:not(#elsol-specificity):hover { background: #F7EED6; text-decoration: underline; }
+:root:not([data-contrast="true"]) .collections-page .cc-toolbar > .cc-primary:not(#elsol-specificity) {
+  background: var(--artwork-cta-fill, #14545B); color: var(--artwork-cta-ink, #FFE8A3); border: 1px solid #E3C46F;
+  box-shadow: 0 2px 0 rgba(8, 27, 48, .18);
+}
+:root:not([data-contrast="true"]) .collections-page .cc-toolbar > .cc-primary:not(#elsol-specificity):hover { background: #0E4A50; color: #FFE8A3; }
+.collections-page .cc-toolbar > button:focus-visible, .collections-page :is(.cc-tool, .cc-back, .cc-danger button):focus-visible {
+  outline: 3px solid var(--cf-gold-ink); outline-offset: 3px;
+}
+
+/* section heads: the title on the left, the one tool for that section on the right (wraps under it when narrow) */
+.cc-section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
+.collections-page .cc-section-head h3 { margin: 0; }
+.cc-tools { display: flex; flex-wrap: wrap; gap: .5rem; }
+.collections-page .cc-tools > .cc-tool:not(#elsol-specificity) { min-height: 48px; margin: 0; padding: .5rem 1rem; border-radius: 999px; font-size: 1rem; }
+.collections-page .cc-section-head + * { margin-block-start: .875rem; }
+.collections-page .cc-back:not(#elsol-specificity) {
+  min-height: 48px; margin: 0; padding: .5rem .25rem; border: 0; background: transparent; color: var(--cf-gold-ink); font-size: 1.0625rem;
+}
+.collections-page .cc-back:not(#elsol-specificity):hover { text-decoration: underline; background: transparent; }
+.collections-page > .collection-head { margin-block-start: .5rem; }
+.collections-page > .collection-head + .cc-toolbar { margin-block-start: 1rem; }
+.cc-danger { display: flex; justify-content: flex-start; }
+:root:not([data-contrast="true"]) .collections-page .cc-danger > button:not(#elsol-specificity) {
+  min-height: 48px; background: transparent; color: #8A1F1F; border: 1px solid #8A1F1F; border-radius: 12px;
+}
+.cc-trash > summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; font-weight: 650; }
+/* the artwork grid keeps its margins and never scrolls sideways inside the page */
+.collections-page { overflow-x: clip; }
+.collections-page #results { margin-block-start: .875rem; }
+:root[data-contrast="true"] .collections-page .cc-back { color: #ffdc70; }
+
 </style>
 <style>
 /* ELSOL 2026-12-15 · Collector ULTRA PERFORMANCE (대표 지시 §01·§04): the browser skips layout and painting of PDF pick
@@ -8671,7 +8725,7 @@ function clearWorkspace() {
   migrationCount = 0;
   state = {profile: null, works: [], collections: []};
   pdfSelection.clear();
-  collectionView = {id: '', query: '', page: 1, select: false, picked: new Set()};
+  collectionView = {id: '', query: '', page: 1, select: false, reorder: false, picked: new Set()};
   shareableCatalogue = undefined;
   previewItem = viewerEntry = viewerTrigger = undefined;
   if (window.DZ_CAPTION_READER?.isOpen?.()) {
@@ -8711,7 +8765,7 @@ const toStored = value => {
   return {...rest, profile: CC.packProfile(value?.profile ?? null, collections || [])};
 };
 let pdfCollection = '';
-let collectionView = {id: '', query: '', page: 1, select: false, picked: new Set()};
+let collectionView = {id: '', query: '', page: 1, select: false, reorder: false, picked: new Set()};
 
 // ELSOL 2026-12-15 (LANGUAGE UNIFICATION, final): every menu, button, label and message uses one language —
 // KR mode Korean, EN and KR+EN modes English (t()). Artwork and story content keeps its KR+EN pairing through
@@ -10704,7 +10758,7 @@ function visibilityBadge(item) {
   return '<span class="collection-badge" data-public="' + String(item.public) + '">' +
     (item.public ? t('공개', 'Public') : t('비공개', 'Private')) + '</span>';
 }
-function collectionTile(item, count, index, total) {
+function collectionTile(item, count, index, total, reorder) {
   const name = collectionName(item);
   const cover = collectionCover(item);
   return '<li class="collection-tile">' +
@@ -10713,12 +10767,12 @@ function collectionTile(item, count, index, total) {
     '<span class="collection-cover">' + (cover || '<span class="collection-cover-empty" aria-hidden="true">✦</span>') + '</span>' +
     '<span class="collection-name">' + name + '</span>' +
     '<span class="collection-meta"><span class="collection-count">' + t('작품', 'Works') + ' ' + count + '</span>' + visibilityBadge(item) + '</span>' +
-    '</button>' +
+    '</button>' + (reorder ?
     '<div class="collection-order" role="group" aria-label="' + h(t('순서', 'Order') + ' · ' + collectionPlain(item)) + '">' +
     '<button type="button" data-action="collection-up" data-id="' + h(item.id) + '"' + (index === 0 ? ' disabled' : '') +
     ' aria-label="' + h(t('앞으로', 'Move earlier') + ' · ' + collectionPlain(item)) + '">↑</button>' +
     '<button type="button" data-action="collection-down" data-id="' + h(item.id) + '"' + (index === total - 1 ? ' disabled' : '') +
-    ' aria-label="' + h(t('뒤로', 'Move later') + ' · ' + collectionPlain(item)) + '">↓</button></div></li>';
+    ' aria-label="' + h(t('뒤로', 'Move later') + ' · ' + collectionPlain(item)) + '">↓</button></div>' : '') + '</li>';
 }
 function selectionBar() {
   const list = state.collections || [];
@@ -10735,8 +10789,34 @@ function selectionBar() {
       actions((inside && list.length > 1 ? button('collection-bulk-move', t('선택한 작품을 이 컬렉션으로 옮기기', 'Move selected works there')) : ''),
         button('collection-bulk-add', t('선택한 작품을 컬렉션에 추가', 'Add selected works')),
         button('collection-bulk-remove', t('선택한 작품을 컬렉션에서 빼기', 'Remove selected works')))
-      : notice(t('먼저 컬렉션을 만들어 주세요.', 'Create a collection first.'))) +
-    actions(button('collection-select', t('선택 끝내기', 'Finish selecting'))) + '</div>';
+      : notice(t('먼저 컬렉션을 만들어 주세요.', 'Create a collection first.'))) + '</div>';
+}
+// ELSOL 2026-12-16 (대표 지시 EMERGENCY ARTWORK REGISTRATION & RESPONSIVE COLLECTION 02·03): the Artist Edition page
+// order. Title, then one toolbar (작품 등록 = the one primary button, full width on phones; the others two to a row),
+// then the one search box (works, collection names, collection and category filters), then 내 컬렉션, then 작품 목록.
+// Reorder, select and delete controls appear only where they act, and only when asked for.
+function collectionToolbar(...secondary) {
+  return '<div class="cc-toolbar" role="group" aria-label="' + h(t('컬렉션 작업', 'Collection tasks')) + '">' +
+    '<button type="button" class="primary cc-primary" data-action="navigate" data-id="add">' +
+    '<span aria-hidden="true">＋</span> ' + label('add') + '</button>' + secondary.join('') + '</div>';
+}
+function toggleButton(action, on, text, id = '') {
+  return '<button type="button" class="cc-tool" data-action="' + action + '" data-id="' + h(id) + '" aria-pressed="' +
+    String(Boolean(on)) + '">' + text + '</button>';
+}
+function collectionGridBody() {
+  const list = state.collections || [];
+  const filter = query.trim();
+  const found = filter ? CC.search(list, filter) : list;
+  const shown = found.slice(0, COLLECTION_PAGE * collectionView.page);
+  const count = CC.counts(list, state.works);
+  const reorder = collectionView.reorder && !filter;
+  return (shown.length ? '<ul class="collection-grid" id="collection-grid">' + shown.map(item =>
+      collectionTile(item, count.get(item.id) || 0, list.indexOf(item), list.length, reorder)).join('') + '</ul>'
+    : notice(list.length ? t('찾는 컬렉션이 없습니다.', 'No collection matches.')
+      : t('아직 컬렉션이 없습니다.', 'No collections yet.'))) +
+    (found.length > shown.length ? actions(button('collection-more', t('컬렉션 더 보기', 'Show more collections') +
+      ' (' + (found.length - shown.length) + ')')) : '');
 }
 function collection() {
   if (!localMode) return locked('collection');
@@ -10745,68 +10825,67 @@ function collection() {
   const open = collectionView.id && findCollection(collectionView.id);
   const legacyOpen = !open && collectionView.id.startsWith('legacy:') ? collectionView.id.slice(7) : '';
   if (collectionView.id && !open && !legacyOpen) collectionView.id = '';
-  const trash = archived.length ? '<details><summary>' + t('휴지통', 'Trash') + '</summary>' + archived.map(item =>
+  const trash = archived.length ? '<details class="cc-trash"><summary>' + t('휴지통', 'Trash') + ' · ' + archived.length +
+    '</summary>' + archived.map(item =>
     '<div class="actions">' + titleOf(item) + button('restore-work', t('복원', 'Restore'), item.id) +
     '</div>').join('') + '</details>' : '';
-  const selectToggle = button('collection-select', collectionView.select ? t('선택 끝내기', 'Finish selecting')
-    : t('여러 작품 선택', 'Select several works'));
+  const selectToggle = toggleButton('collection-select', collectionView.select,
+    collectionView.select ? t('선택 끝내기', 'Finish selecting') : t('여러 작품 선택', 'Select works'));
+  const back = '<button type="button" class="cc-back" data-action="collection-back" data-id="">' +
+    '<span aria-hidden="true">←</span> ' + t('모든 컬렉션', 'All collections') + '</button>';
+  const worksHead = (id, title, tools) => '<div class="cc-section-head"><h3 id="' + id + '">' + title + '</h3>' +
+    (tools ? '<div class="cc-tools">' + tools + '</div>' : '') + '</div>';
   if (open) {
     const works = CC.worksIn(open, state.works);
     const intro = bilingual(open.intro);
-    return '<section class="panel collections-page" data-collection-id="' + h(open.id) + '">' + heading('collection') +
-      actions(button('collection-back', '← ' + t('모든 컬렉션', 'All collections')), go('add')) +
-      '<header class="collection-head"><h3 id="collection-title">' + collectionName(open) + '</h3>' +
+    return '<section class="panel collections-page" data-collection-id="' + h(open.id) + '">' + back +
+      '<header class="collection-head"><h2 id="collection-title">' + collectionName(open) + '</h2>' +
       '<p class="collection-meta">' + t('작품', 'Works') + ' ' + works.length + ' ' + visibilityBadge(open) + '</p>' +
       (intro ? '<p class="collection-intro">' + intro + '</p>' : '') +
       '<p class="cf-code">' + t('컬렉션 고유 ID', 'Collection ID') + ' · ' + h(open.id) + '</p></header>' +
-      actions(button('collection-edit', t('이름·소개·대표 이미지', 'Name, intro and cover'), open.id),
-        button('collection-visibility', open.public ? t('비공개로 바꾸기', 'Make private') : t('공개로 바꾸기', 'Make public'), open.id),
-        button('collection-pdf', t('이 컬렉션으로 PDF 도록', 'PDF catalogue of this collection'), open.id),
-        selectToggle, button('collection-delete', t('컬렉션 삭제', 'Delete collection'), open.id)) +
-      (open.public ? notice(t('컬렉션을 공개해도 각 작품은 작품별 공개 승인과 이미지 사용 권한이 있을 때만 공개됩니다. 구입가·구입처·메모·소장 이력·문서는 공개되지 않습니다.',
-        'Even in a public collection, each work appears only with its own publication approval and image permission. Prices, places, notes, history and documents are never public.')) : '') +
-      selectionBar() + filters() + '<div id="results" class="card-grid feed-grid"></div>' +
+      collectionToolbar(button('collection-pdf', t('PDF 도록', 'PDF catalogue'), open.id),
+        button('collection-edit', t('이름·소개·대표 이미지', 'Name, intro and cover'), open.id),
+        button('collection-visibility', open.public ? t('비공개로 바꾸기', 'Make private') : t('공개로 바꾸기', 'Make public'), open.id)) +
+      (open.public ? notice(t('공개 컬렉션에서도 작품은 작품별 공개 승인과 이미지 사용 권한이 있을 때만 보입니다. 구입가·구입처·메모·소장 이력·문서는 공개되지 않습니다.',
+        'In a public collection, each work appears only with its own approval and image permission. Prices, places, notes, history and documents stay private.')) : '') +
+      filters() +
+      '<section class="cc-works" aria-labelledby="collection-works-title">' +
+      worksHead('collection-works-title', t('작품 목록', 'Works'), works.length ? selectToggle : '') +
+      selectionBar() + '<div id="results" class="card-grid feed-grid"></div></section>' +
       (works.length > 1 ? '<details class="collection-reorder"><summary>' + t('작품 순서 바꾸기', 'Reorder works') + '</summary><ol>' +
         works.map((work, index) => '<li>' + titleOf(work) + actions(
           '<button type="button" data-action="collection-work-up" data-id="' + h(work.id) + '"' + (index === 0 ? ' disabled' : '') +
             ' aria-label="' + h(t('위로', 'Move up') + ' · ' + plainText(titleOf(work))) + '">' + t('위로', 'Up') + '</button>',
           '<button type="button" data-action="collection-work-down" data-id="' + h(work.id) + '"' + (index === works.length - 1 ? ' disabled' : '') +
             ' aria-label="' + h(t('아래로', 'Move down') + ' · ' + plainText(titleOf(work))) + '">' + t('아래로', 'Down') + '</button>') +
-          '</li>').join('') + '</ol></details>' : '') + trash + '</section>';
+          '</li>').join('') + '</ol></details>' : '') +
+      '<div class="cc-danger">' + button('collection-delete', t('컬렉션 삭제', 'Delete collection'), open.id) + '</div>' +
+      trash + '</section>';
   }
   if (legacyOpen) {
-    return '<section class="panel collections-page">' + heading('collection') +
-      actions(button('collection-back', '← ' + t('모든 컬렉션', 'All collections'))) +
-      '<header class="collection-head"><h3>' + h(legacyOpen) + '</h3><p class="collection-meta">' +
+    return '<section class="panel collections-page">' + back +
+      '<header class="collection-head"><h2>' + h(legacyOpen) + '</h2><p class="collection-meta">' +
       t('이전 방식으로 저장된 컬렉션 이름입니다.', 'A collection name saved the earlier way.') + '</p></header>' +
-      filters() + '<div id="results" class="card-grid feed-grid"></div></section>';
+      collectionToolbar() + filters() + '<div id="results" class="card-grid feed-grid"></div></section>';
   }
-  const found = CC.search(list, collectionView.query);
-  const shown = found.slice(0, COLLECTION_PAGE * collectionView.page);
-  const count = CC.counts(list, state.works);
   const legacy = CC.legacyGroups(state.works);
+  const live = state.works.some(item => !item.trashedAt);
   return '<section class="panel collections-page">' + heading('collection') +
-    actions(go('profile'), go('add'), button('collection-new', '＋ ' + t('새 컬렉션', 'New collection'))) +
-    '<section class="collections-overview" aria-labelledby="collections-title"><h3 id="collections-title">' +
-    t('내 컬렉션', 'My collections') + ' <span class="collection-total">' + list.length + '</span></h3>' +
-    (list.length > 6 || collectionView.query ? '<label class="collection-search">' + t('컬렉션 이름 검색', 'Search collections') +
-      '<input type="search" id="collection-query" value="' + h(collectionView.query) + '" autocomplete="off"></label>' : '') +
-    (shown.length ? '<ul class="collection-grid" id="collection-grid">' + shown.map((item, index) =>
-      collectionTile(item, count.get(item.id) || 0, list.indexOf(item), collectionView.query ? -1 : list.length)).join('') + '</ul>'
-      : notice(list.length ? t('찾는 컬렉션이 없습니다.', 'No collection matches.')
-        : t('아직 컬렉션이 없습니다. 새 컬렉션을 만들거나 작품 등록에서 바로 만들 수 있습니다.',
-          'No collections yet. Create one here or while registering a work.'))) +
-    (found.length > shown.length ? actions(button('collection-more', t('컬렉션 더 보기', 'Show more collections') +
-      ' (' + (found.length - shown.length) + ')')) : '') + '</section>' +
+    collectionToolbar(go('profile'), button('collection-new', '<span aria-hidden="true">＋</span> ' + t('새 컬렉션', 'New collection'))) +
+    filters() +
+    '<section class="collections-overview" aria-labelledby="collections-title">' +
+    worksHead('collections-title', t('내 컬렉션', 'My collections') + ' <span class="collection-total">' + list.length + '</span>',
+      list.length > 1 ? toggleButton('collection-reorder', collectionView.reorder, t('순서 바꾸기', 'Reorder')) : '') +
+    '<div id="collection-overview-body" data-query="' + h(query.trim()) + '">' + collectionGridBody() + '</div></section>' +
     (legacy.length ? '<section class="collections-legacy" aria-labelledby="legacy-title"><h3 id="legacy-title">' +
       t('이전 방식의 컬렉션 이름', 'Collection names saved the earlier way') + '</h3><p>' +
-      t('작품에 글자로 적어 둔 컬렉션 이름입니다. 고유 ID 컬렉션으로 바꾸면 이름을 바꾸거나 순서를 정해도 연결이 유지됩니다. 바꾸기 전에 백업 파일을 먼저 받습니다.',
-        'These names were typed on each work. Converting them gives each a permanent ID. A backup file is downloaded first.') + '</p>' +
+      t('고유 ID 컬렉션으로 바꾸면 이름이나 순서를 바꿔도 연결이 유지됩니다. 바꾸기 전에 백업 파일을 먼저 받습니다.',
+        'Converting gives each name a permanent ID. A backup file is downloaded first.') + '</p>' +
       '<ul class="legacy-list">' + legacy.map((group, index) => '<li>' + button('collection-open-legacy', h(group.name) +
         ' · ' + group.works.length, String(index)) + '</li>').join('') + '</ul>' +
       actions(button('collection-migrate', t('고유 ID 컬렉션으로 바꾸기', 'Convert to collections with IDs'))) + '</section>' : '') +
-    '<section aria-labelledby="all-works-title"><h3 id="all-works-title">' + t('모든 작품', 'All works') + '</h3>' +
-    actions(selectToggle) + selectionBar() + filters() +
+    '<section class="cc-works" aria-labelledby="all-works-title">' +
+    worksHead('all-works-title', t('작품 목록', 'Works'), live ? selectToggle : '') + selectionBar() +
     '<div id="results" class="card-grid feed-grid"></div></section>' + trash + '</section>';
 }
 // Works shown in the Collection page grid (all works, one collection or one legacy name).
@@ -10913,6 +10992,11 @@ async function collectionAction(action, id, target) {
     return;
   }
   if (action === 'collection-more') { collectionView.page += 1; render(); return focusAfter('#collection-grid li:last-child .collection-open'); }
+  if (action === 'collection-reorder') {
+    collectionView = {...collectionView, reorder: !collectionView.reorder};
+    render();
+    return focusAfter('[data-action="collection-reorder"]');
+  }
   if (action === 'collection-select') {
     collectionView = {...collectionView, select: !collectionView.select, picked: new Set()};
     render();
@@ -11338,6 +11422,12 @@ function updateResults() {
         h(item.id) + '"' + (collectionView.picked.has(item.id) ? ' checked' : '') + '> ' + t('선택', 'Select') + '</label></article>')
       : card(item, true)).join('') || emptyResults();
     searchStatus(matches.length, pool.length, collections);
+    const overview = !collectionView.id && byId('collection-overview-body');
+    if (overview && overview.dataset.query !== query.trim()) {
+      collectionView.page = 1;
+      overview.dataset.query = query.trim();
+      overview.innerHTML = collectionGridBody();
+    }
     return;
   }
   const eligible = !localMode || (active === 'cosmos' && (serverWorkspace || feedType !== 'works' || feedScope))
@@ -11990,7 +12080,7 @@ document.addEventListener('click', async event => {
       editId = null; uploadFields.clear(); pdfSelection.clear();
       feedType = 'works'; feedScope = null; resetFeed();
       query = ''; kind = 'all'; collectionScope = 'all';
-      collectionView = {id: '', query: '', page: 1, select: false, picked: new Set()};
+      collectionView = {id: '', query: '', page: 1, select: false, reorder: false, picked: new Set()};
       await enterLocal('home');
       window.scrollTo?.({top: 0, left: 0, behavior: 'instant'});
       return;
@@ -12005,7 +12095,7 @@ document.addEventListener('click', async event => {
       feedType = 'works';
       feedScope = null;
       const fromName = Boolean(target.closest('#collector-name'));
-      collectionView = {id: '', query: '', page: 1, select: false, picked: new Set()};
+      collectionView = {id: '', query: '', page: 1, select: false, reorder: false, picked: new Set()};
       navigate('home', false);
       (fromName ? byId('collector-name')?.querySelector('button') : byId('collector-home-reset'))?.focus({preventScroll: true});
       window.scrollTo?.({top: 0, left: 0, behavior: 'instant'});
@@ -12613,7 +12703,7 @@ function searchStatus(count, total, collections) {
   if (reset) reset.hidden = !filtered;
   const box = byId('collection-matches');
   if (!box) return;
-  const hits = active === 'collection' && !collectionView.id && query.trim() && window.CollectorSearch
+  const hits = active === 'collection' && !collectionView.id && !byId('collection-overview-body') && query.trim() && window.CollectorSearch
     ? window.CollectorSearch.matchingCollections(state.works.filter(item => !item.trashedAt), collections, query)
       .filter(entry => entry.id !== collectionScope) : [];
   box.innerHTML = hits.length ? '<p class="cs-matches-title">' + t('이름이 일치하는 컬렉션', 'Matching collections') + '</p>' +

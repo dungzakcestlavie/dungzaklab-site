@@ -133,7 +133,12 @@ function allowedByRobots(robots, path) {
   });
 }
 
-const request = (url, options = {}) => fetch(url, { ...options, signal: AbortSignal.timeout(15000) });
+// 일시적 문제(네트워크·HTTP 429·5xx·배포 진행 중)는 Transient 로 던져 '이번 회차 보류'로 처리한다(실패 표시·자동 재시도 없음).
+class Transient extends Error {}
+const request = async (url, options = {}) => {
+  try { return await fetch(url, { ...options, signal: AbortSignal.timeout(15000) }); }
+  catch (error) { throw new Transient(`Network error for ${new URL(url).hostname}: ${error.message}`); }
+};
 
 async function api(path, method = 'GET', body, allowMissing = false, repository = repo) {
   const result = await request(`https://api.github.com/repos/${repository}/${path}`, {
@@ -142,7 +147,7 @@ async function api(path, method = 'GET', body, allowMissing = false, repository 
     body: body && JSON.stringify(body),
   });
   if (allowMissing && result.status === 404) return null;
-  if (!result.ok) throw new Error(`GitHub API ${method} ${path.split('?')[0]} returned HTTP ${result.status}`);
+  if (!result.ok) throw new (result.status === 429 || result.status >= 500 ? Transient : Error)(`GitHub API ${method} ${path.split('?')[0]} returned HTTP ${result.status}`);
   return result.json();
 }
 
@@ -154,7 +159,7 @@ async function latestDeployment(site = host, repository = repo) {
     const [status] = await read(`deployments/${deployment.id}/statuses?per_page=1`);
     if (status?.state === 'success' && status.environment_url && new URL(status.environment_url).hostname === site) return deployment.sha;
   }
-  throw new Error(`No successful main deployment found for ${site}`);
+  throw new Transient(`No successful main deployment found for ${site}`);
 }
 
 async function publishedArtistWorks(previous) {
@@ -217,7 +222,7 @@ async function checkLive(url, operation, robots, deployed, liveArtworks) {
   const response = await fetchLivePage(url, operation, deployed);
   const html = await response.text();
   const info = metadata(html);
-  if (response.status >= 500 || response.status === 429) throw new Error(`${url} returned HTTP ${response.status}`);
+  if (response.status >= 500 || response.status === 429) throw new Transient(`${url} returned HTTP ${response.status}`);
   if (response.headers.has('www-authenticate') || [401, 403].includes(response.status)
     || noindex.test(response.headers.get('x-robots-tag') ?? '') || info.excluded) return 'excluded by access or indexing directive';
   if (operation === 'removed') {
@@ -235,7 +240,8 @@ async function checkLive(url, operation, robots, deployed, liveArtworks) {
         target = parsedTarget.origin === origin ? ` (redirect path: ${parsedTarget.pathname})` : ' (off-origin redirect blocked)';
       } catch { target = ' (invalid redirect blocked)'; }
     }
-    throw new Error(`Published ${url} returned HTTP ${response.status}${target}; will retry on next run`);
+    // 리디렉션·없는 페이지는 제출 대상이 아니다(정식 URL만 제출). 전체 배치를 막지 않고 이 URL만 제외한다.
+    return `excluded: HTTP ${response.status}${target}`;
   }
   if (operation === 'artwork') {
     if (!liveArtworks?.has(url)) throw new Error(`Artwork is absent from the deployed inventory: ${url}`);
@@ -248,23 +254,25 @@ async function checkLive(url, operation, robots, deployed, liveArtworks) {
 }
 
 async function submit(payload) {
-  for (let attempt = 1; attempt <= 3; attempt++) {
+  const attempts = 2;   // 200·202 = 정상. 429·5xx·네트워크 오류만 한 번 더 시도하고, 그래도 안 되면 다음 배포·일일 점검으로 보류.
+  for (let attempt = 1; attempt <= attempts; attempt++) {
     let response;
     try {
       response = await request('https://api.indexnow.org/indexnow', { method: 'POST', headers: { 'Content-Type': 'application/json; charset=utf-8' }, body: JSON.stringify(payload) });
     } catch (error) {
       console.warn(`IndexNow attempt ${attempt}: ${error.message}`);
-      if (attempt === 3) throw error;
+      if (attempt === attempts) throw error;
     }
     if (response) {
       const { status } = response;
       console.log(`IndexNow attempt ${attempt}: HTTP ${status}`);
       if (status === 200 || status === 202) return status;
-      if (attempt === 3 || (status !== 429 && status < 500)) throw new Error(`IndexNow rejected submission with HTTP ${status}`);
+      if (status !== 429 && status < 500) throw new Error(`IndexNow rejected submission with HTTP ${status}`);
+      if (attempt === attempts) throw new Transient(`IndexNow returned HTTP ${status}`);
     }
     const header = response?.headers.get('retry-after');
     const wait = header ? (/^\d+$/.test(header) ? Number(header) * 1000 : Date.parse(header) - Date.now()) : 0;
-    if (wait > 60000) throw new Error(`IndexNow retry deferred (${header})`);
+    if (wait > 60000) throw new Transient(`IndexNow retry deferred (${header})`);
     await delay(Math.max(2000 * 2 ** attempt, Number.isFinite(wait) ? wait : 0));
   }
 }
@@ -274,13 +282,14 @@ if (process.argv[2] === '--plan') {
   console.log(JSON.stringify(candidates(process.argv[3], process.argv[4]), null, 2));
   process.exit(0);
 }
+try {
 const previous = await loadState();
 let deployed = await latestDeployment();
 if (event === 'push') {
   if (!/^[a-f0-9]{40}$/.test(eventSha)) throw new Error('Invalid push commit');
   for (let attempt = 0; deployed !== eventSha; attempt++) {
     try { git('merge-base', '--is-ancestor', eventSha, deployed); break; } catch { /* Pages is still deploying this push. */ }
-    if (attempt === 19) throw new Error('No successful Pages deployment for this push yet; the scheduled workflow will retry');
+    if (attempt === 19) throw new Transient('No successful Pages deployment for this push yet');
     await delay(15000);
     deployed = await latestDeployment();
   }
@@ -292,8 +301,7 @@ if (host === 'dungzaklab.art') {
 }
 if (previous.deployed === deployed && previous.artistWorks?.sha === artistWorks?.sha) {
   console.log(`Deployment ${deployed} already processed`);
-  process.exit(0);
-}
+} else {
 for (const sha of [previous.deployed, deployed]) {
   if (!/^[a-f0-9]{40}$/.test(sha)) throw new Error('Invalid deployment commit');
 }
@@ -306,15 +314,16 @@ const base = new URL(`/${keyFile}`, origin);
 const key = readFileSync(keyFile, 'utf8').trim();
 if (!/^[a-f0-9]{32}$/.test(key) || keyFile !== `${key}.txt`) throw new Error('Invalid public IndexNow key file');
 const keyCheck = await request(base, { redirect: 'manual' });
+if (keyCheck.status === 429 || keyCheck.status >= 500) throw new Transient(`Key file returned HTTP ${keyCheck.status}`);
 if (keyCheck.status !== 200 || (await keyCheck.text()).trim() !== key) throw new Error(`Public key verification failed: HTTP ${keyCheck.status}`);
 const robots = await request(`${origin}/robots.txt`, { redirect: 'manual' });
-if (robots.status !== 200) throw new Error(`robots.txt returned HTTP ${robots.status}`);
+if (robots.status !== 200) throw new (robots.status === 429 || robots.status >= 500 ? Transient : Error)(`robots.txt returned HTTP ${robots.status}`);
 const rules = await robots.text();
 let liveArtworks;
 if (changes.some(([, operation]) => operation === 'artwork')) {
   const data = await request(`${origin}/data/works.json?_indexnow=${deployed}`, { redirect: 'manual' });
   const body = await data.text();
-  if (!data.ok || digest(body) !== digest(readAt(deployed, 'data/works.json'))) throw new Error('Published artwork inventory does not match the completed deployment');
+  if (!data.ok || digest(body) !== digest(readAt(deployed, 'data/works.json'))) throw new Transient('Published artwork inventory does not match the completed deployment (still propagating)');
   liveArtworks = artworkInventory(body);
 }
 const urlList = [];
@@ -324,7 +333,12 @@ for (const [url, operation] of changes) {
   if (result === 'send') urlList.push(url);
 }
 if (urlList.length > 10000) throw new Error('Submission exceeds the IndexNow limit of 10,000 URLs');
-if (await latestDeployment() !== deployed) throw new Error('A newer Pages deployment completed during verification');
+if (await latestDeployment() !== deployed) throw new Transient('A newer Pages deployment completed during verification');
 const status = urlList.length ? await submit({ host, key, keyLocation: base.href, urlList }) : null;
 await saveState(previous, deployed, urlList, status, artistWorks);
 console.log(`${deployed}: ${urlList.length} submitted; ${status === 202 ? 'key validation pending' : status === 200 ? 'accepted' : 'no eligible changes'}`);
+}
+} catch (error) {
+  if (!(error instanceof Transient)) throw error;   // 키·설정 오류 등 실제 문제는 실패로 표시한다.
+  console.log(`::warning title=IndexNow deferred::${error.message} — 상태를 기록하지 않았으므로 다음 Pages 배포 또는 일일 점검에서 같은 변경분을 다시 확인합니다.`);
+}

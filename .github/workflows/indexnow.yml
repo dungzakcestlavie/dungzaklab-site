@@ -1,10 +1,10 @@
 name: IndexNow after GitHub Pages deployment
+# 2026-12-19 엘솔 — 비용 최적화: Pages 배포 성공 1회당 1번 실행(deployment_status) + 하루 1번 점검(다른 저장소의 작품 데이터 변경·보류분 확인).
+# push 트리거(배포 완료를 최대 5분 기다리며 중복 실행)와 30분 간격 일정(하루 48회)은 제거했다.
 on:
-  push:
-    branches: [main]
   deployment_status:
   schedule:
-    - cron: '17,47 * * * *'
+    - cron: '23 18 * * *'   # 매일 03:23 KST
   workflow_dispatch:
 
 permissions:
@@ -18,11 +18,11 @@ concurrency:
 jobs:
   submit:
     if: >-
-      (github.event_name == 'schedule' || github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) ||
+      (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) ||
       (github.event_name == 'deployment_status' && github.event.deployment.environment == 'github-pages' &&
       github.event.deployment.ref == 'main' && github.event.deployment_status.state == 'success')
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:

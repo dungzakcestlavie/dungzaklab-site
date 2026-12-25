@@ -11361,8 +11361,8 @@ function countrySelect() {
 const inCountry = item => countryScope === 'all' || (countryScope === 'none' ? !countryOf(item) : countryOf(item) === countryScope);
 function searchPlaceholder() {
   if (mode === 'KREN') return ' ';   // label, button and the full list of fields around the box already show both languages
-  return active === 'cosmos' ? t('작품 · 작가 · 국가 검색', 'Works, artists…')
-    : t('작가 · 작품 · 컬렉션 검색', 'Artists, works…');
+  return active === 'cosmos' ? t('작품 · 작가…', 'Works, artists…')
+    : t('작가 · 작품…', 'Artists, works…');
 }
 function searchHint() {
   return active === 'cosmos'

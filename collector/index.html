@@ -3549,6 +3549,7 @@ setTimeout(function(){document.documentElement.classList.remove('entry-boot');},
     appendLocalized(doc, print, "span", uiLocalized(copy.print, mode).map(entry => entry.text).join(" · "), mode === "KREN" ? "EN" : mode);
     print.disabled = true;
     print.addEventListener("click", () => preview.print());
+    if (window.CollectorNative?.platform === "apple") print.hidden = true;   // the iPhone and iPad app prints from its own bar
 
     const main = append(doc, doc.body, "main");
     const cover = append(doc, main, "article");
@@ -5024,6 +5025,7 @@ module.exports = QRCode;
       try { preview.print(); } catch { reportPrintError(); }
     };
     print.addEventListener("click", printPage);
+    if (window.CollectorNative?.platform === "apple") print.hidden = true;
     picture.addEventListener("load", () => {
       print.disabled = false;
       printPage();
@@ -7705,7 +7707,8 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-pair .ap-sheet-link-btn { wi
     }
     panel.querySelector('.ap-sheet-google').addEventListener('click', function (e) { social('socialSignIn', e.currentTarget); });
     panel.querySelector('.ap-sheet-apple').addEventListener('click', function (e) {
-      if (appleEnabled()) social('appleSignIn', e.currentTarget);
+      // In the app Apple signs in natively; the web's own readiness check does not apply there.
+      if (appleEnabled() || (window.CollectorNative && window.CollectorNative.platform)) social('appleSignIn', e.currentTarget);
       else msg(t('appleSoon'), true);   // honest: no fake success while Apple web sign-in is not configured
     });
   }
@@ -10280,11 +10283,13 @@ async function checkManageRight(generation) {
   if (!allowed && ['home', 'collection'].includes(active)) render();
 }
 function accessGuide() {
-  if (manageRight !== false || !cloudLoaded || window.CollectorNative?.platform) return '';
+  if (manageRight !== false || !cloudLoaded) return '';
+  const app = Boolean(window.CollectorNative?.platform);   // in an app the subscription is the store's own, under Manage
   const waiting = window.ArchiveProCollectorAdmin?.accessState(ownAccess) === 'pending';
   return '<section class="panel access-guide" aria-labelledby="access-guide-title"><h2 id="access-guide-title">' + titleT('작품을 등록하려면', 'To add artworks') + '</h2><p>' +
     t('가입이 완료되었습니다. 작품을 등록하려면 구독 또는 이용 승인이 필요합니다.', 'Your account is ready. Adding artworks needs a subscription or an approval.') + '</p><p>' +
-    t('구독은 월 9,900원 또는 연 99,000원이며, 앱이 출시되면 앱에서 신청할 수 있습니다.', 'A subscription is ₩9,900 a month or ₩99,000 a year and will be available in the app once it is released.') + '</p>' +
+    (app ? t('관리 메뉴의 ‘구독 및 계정 관리’에서 구독을 확인할 수 있습니다.', 'See subscriptions under Manage → Subscription and account.')
+      : t('구독은 월 9,900원 또는 연 99,000원이며, 앱이 출시되면 앱에서 신청할 수 있습니다.', 'A subscription is ₩9,900 a month or ₩99,000 a year and will be available in the app once it is released.')) + '</p>' +
     (waiting ? notice(t('이용 승인을 기다리고 있습니다.', 'Your request is waiting for approval.')) : '') +
     actions(...(ownAccess === null ? [button('request-access', t('이용 승인 요청', 'Request access'))] : []),
       '<a class="button" href="/collector/subscription/" target="_blank" rel="noopener">' + t('구독 안내', 'Subscription guide') + '</a>') + '</section>';
@@ -13656,6 +13661,7 @@ document.addEventListener('click', event => {
   if (!link || !/\/collector\/(?:privacy|terms|support|subscription|delete-account|accessibility|notice)\/$/.test(link.pathname || '')) return;
   link.pathname += 'index.html';                       // the short address belongs to the domain's personal-address rule
   link.search = '?lang=' + mode;
+  if (window.CollectorNative?.platform === 'apple') link.target = '_blank';   // the document opens beside the app; the screen stays
 }, true);
 document.addEventListener('click', async event => {
   if (searchClick(event)) return;

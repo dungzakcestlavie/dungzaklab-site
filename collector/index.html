@@ -9450,7 +9450,7 @@ const requestedPublic = /^\/collector\/([pwc])\/([a-f0-9]{32})\/?$/.exec(locatio
 const requestedCollectorSlug = (() => {
   const fromPath = /^\/collector\/([a-z0-9][a-z0-9-]{1,29})\/?$/.exec(location.pathname)?.[1];
   const slug = fromPath || new URLSearchParams(location.search).get('c') || '';
-  return /^[a-z0-9][a-z0-9-]{1,29}$/.test(slug) && !['p', 'c', 'w', 'brand', 'fonts', 'pwa', 'terms', 'privacy', 'support', 'delete-account', 'subscription', 'accessibility'].includes(slug) ? slug : '';
+  return /^[a-z0-9][a-z0-9-]{1,29}$/.test(slug) && !['p', 'c', 'w', 'brand', 'fonts', 'pwa', 'terms', 'privacy', 'support', 'delete-account', 'subscription', 'accessibility', 'notice'].includes(slug) ? slug : '';
 })();
 
 const verificationText = () => t('실제 인증 연결 대기 중입니다. 아래 양식은 화면 확인용입니다.',
@@ -9982,7 +9982,8 @@ function home() {
   const page = localMode && state.profile;
   return '<section class="hero" id="home-collection"><h2>' +
     (page ? bilingual(page.title) || label('profile') : label('profile')) +
-    '</h2>' + actions(go('profile'), ...(serverWorkspace ? [go('settings')] : [])) + '</section>' +
+    '</h2>' + actions(...(localMode && manageRight !== false ? [button('navigate', t('작품 등록', 'Register artwork'), 'add')] : []),
+      go('collection'), go('profile'), ...(serverWorkspace ? [go('settings')] : [])) + '</section>' + accessGuide() +
     (cloudLoaded && migrationCount ? '<section class="panel" id="home-migration"><h2>' +
       t('이 브라우저의 작품을 계정으로 옮기기', 'Move this browser’s works to your account') + '</h2>' +
       notice(t('이 브라우저에 저장된 작품 ' + migrationCount + '점을 ARCHIVE PRO 계정으로 한 번 옮깁니다. 이 브라우저의 원본은 지우지 않습니다.',
@@ -9991,7 +9992,7 @@ function home() {
     '<section class="panel" id="home-cosmos"><h2>COSMOS</h2><p class="cosmos-tagline">We Are the Cosmos</p><p>' +
     t('예술가와 소장자가 공개한 작품과 컬렉션을 탐색합니다.',
       'Explore works and collections shared by artists and collectors.') +
-    '</p>' + actions(go('cosmos'), go('collection')) + '</section>';
+    '</p>' + actions(go('cosmos')) + '</section>';
 }
 
 const authOperations = {
@@ -10228,6 +10229,7 @@ let adminView = {tab: 'dashboard', uid: ''};
 let adminSearch = '';
 let adminCache = {};           // tab -> {loading, data, error}
 let ownAccess = undefined;
+let manageRight = undefined;     // may this account add works? true | false | undefined (not known: nothing is said)
 let manageView = 'menu';       // menu | account
 let manageOpen = false;
 let manageReturn = null;
@@ -10238,7 +10240,7 @@ const isSuperAdmin = () => adminRole === 'super_admin';
 async function refreshAdminRole(generation) {
   if (generation !== authGeneration) return;
   const before = adminRole, uid = window.archiveProAuthUi?.uid?.();
-  adminRole = null; ownAccess = undefined; adminCache = {};
+  adminRole = null; ownAccess = undefined; manageRight = undefined; adminCache = {};
   myPage = undefined; myPageLoading = false; myPageError = false; myPagePromise = null;
   if (qrSheet) qrSheet.close();
   let role = null, access;
@@ -10256,10 +10258,33 @@ async function refreshAdminRole(generation) {
   }
   if (generation !== authGeneration || uid !== window.archiveProAuthUi?.uid?.()) return;
   adminRole = role; ownAccess = access;
+  void checkManageRight(generation);
   if (!isAdminRole()) { adminCache = {}; if (active === 'admin') { active = 'home'; } }
   if (manageOpen) { if (authState === 'authenticated') paintManageDrawer(); else closeManage(false); }
   if (before !== adminRole || ['manage', 'admin', 'home', 'settings'].includes(active)) render();
   else accountBar();
+}
+// ELSOL 2026-12-25: a new member learns before typing anything that adding works needs a subscription or an approval. The server
+// decides (the same decision that guards every write); a failed question leaves the screens as they are.
+async function checkManageRight(generation) {
+  if (!commonAccount() || authState !== 'authenticated' || !window.CollectorNative?.gateway) return;
+  let allowed = isAdminRole() || ['active', 'unlimited'].includes(window.ArchiveProCollectorAdmin?.accessState(ownAccess)) || undefined;
+  if (allowed === undefined) {
+    try { allowed = (await window.CollectorNative.gateway('entitlement', {}, window.archiveProAuthUi?.uid?.()))?.manage?.allowed === true; } catch { return; }
+  }
+  if (generation !== authGeneration || manageRight === allowed) return;
+  manageRight = allowed;
+  if (!allowed && ['home', 'collection'].includes(active)) render();
+}
+function accessGuide() {
+  if (manageRight !== false || !cloudLoaded || window.CollectorNative?.platform) return '';
+  const waiting = window.ArchiveProCollectorAdmin?.accessState(ownAccess) === 'pending';
+  return '<section class="panel access-guide" aria-labelledby="access-guide-title"><h2 id="access-guide-title">' + titleT('작품을 등록하려면', 'To add artworks') + '</h2><p>' +
+    t('가입이 완료되었습니다. 작품을 등록하려면 구독 또는 이용 승인이 필요합니다.', 'Your account is ready. Adding artworks needs a subscription or an approval.') + '</p><p>' +
+    t('구독은 월 9,900원 또는 연 99,000원이며, 앱이 출시되면 앱에서 신청할 수 있습니다.', 'A subscription is ₩9,900 a month or ₩99,000 a year and will be available in the app once it is released.') + '</p>' +
+    (waiting ? notice(t('이용 승인을 기다리고 있습니다.', 'Your request is waiting for approval.')) : '') +
+    actions(...(ownAccess === null ? [button('request-access', t('이용 승인 요청', 'Request access'))] : []),
+      '<a class="button" href="/collector/subscription/" target="_blank" rel="noopener">' + t('구독 안내', 'Subscription guide') + '</a>') + '</section>';
 }
 // The collector's own name in the header already opens the manage menu; a second button is shown only while there is no name.
 const headerNamed = () => identityReady() && Boolean(headerName(identityProfile()?.name || {}));
@@ -10323,6 +10348,7 @@ function manageMenuHtml() {
     ADMIN_TABS.map(([tab, kr, en]) => menuRow('data-action="admin-tab" data-id="' + tab + '"', t(kr, en), 'md-admin-item')).join('') + '</ul></details>' : '';
   const foot = '<ul class="md-list md-foot">' +
     menuRow('data-action="manage-view" data-id="account"', t('구독 및 계정 관리', 'Subscription and account')) +
+    '<li class="md-row"><a class="md-item" href="/collector/notice/" target="_blank" rel="noopener">' + t('정책 개정 안내', 'Policy notice') + '</a></li>' +
     '<li class="md-row"><a class="md-item" href="https://dungzaklab.art/">' + h(labHomeLabel()) + '</a></li>' +
     (connectedAuth.capabilities.signOut ? menuRow('data-action="sign-out"', t('로그아웃', 'Sign out'), 'md-signout') : '') + '</ul>';
   return who + '<ul class="md-list md-main">' +
@@ -10990,7 +11016,10 @@ async function sharePublicAddress() {
 
 async function requestCollectorAccess() {
   if (!window.archiveProAdmin || ownAccess) return;
-  try { await window.archiveProAdmin.requestAccess(); ownAccess = await window.archiveProAdmin.readOwnAccess();
+  // ELSOL 2026-12-25: the request goes through the server; the database refuses a browser that writes its own access record.
+  try { if (window.CollectorNative?.enabled) await window.CollectorNative.gateway('accessRequest', {}, window.archiveProAuthUi?.uid?.());
+    else await window.archiveProAdmin.requestAccess();
+    ownAccess = await window.archiveProAdmin.readOwnAccess();
     report(t('이용 승인을 요청했습니다.', 'Access requested.')); }
   catch (error) { renderFailure(new Error(t('요청하지 못했습니다. 잠시 후 다시 시도해 주세요.', 'Could not send the request. Please try again.'))); }
   render();
@@ -11040,6 +11069,15 @@ async function adminChange(action, fields, confirmText) {
 async function adminAct(action, id) {
   const cut = id.indexOf(':'), head = cut < 0 ? id : id.slice(0, cut), tail = cut < 0 ? '' : id.slice(cut + 1);
   const ask = (kr, en) => chrome(() => t(kr, en));
+  if (action === 'admin-access' && ['year', 'unlimited', 'revoke'].includes(head)) {
+    const fields = head === 'revoke' ? {decision: 'revoke'} : head === 'unlimited' ? {decision: 'approve', unlimited: true}
+      : {decision: 'approve', expiresAt: Date.now() + 365 * 86_400_000};
+    if (await adminChange('adminSetAccess', {targetUid: tail, ...fields}, {
+      year: ask('이 회원이 1년 동안 구독 없이 작품을 등록하도록 승인할까요?', 'Let this member add works without a subscription for one year?'),
+      unlimited: ask('이 회원이 기한 없이 구독 없이 작품을 등록하도록 승인할까요?', 'Let this member add works without a subscription, with no end date?'),
+      revoke: ask('이용 승인을 회수할까요? 저장한 작품은 지워지지 않습니다.', 'Withdraw this approval? Saved works are not deleted.')}[head])) { delete adminCache.roles; await loadAdmin('members', true); }
+    return;
+  }
   if (action === 'admin-role' && ['admin', 'none'].includes(head)) {
     if (await adminChange('adminSetRole', {targetUid: tail, role: head}, head === 'admin'
       ? ask('이 회원을 admin(조회 전용 관리자)으로 지정할까요?', 'Make this member an admin (view only)?')
@@ -11125,11 +11163,16 @@ function paintAdmin() {
       stat('열린 신고', 'Open reports', d.openReports) + stat('삭제 요청 검토', 'Deletion requests', d.pendingDeletion) + stat('공개 보류', 'Holds', d.holds) + '</div>' +
       '<ul class="admin-links">' + ADMIN_TABS.slice(1).map(([id, kr, en]) => '<li>' + button('admin-tab', t(kr, en), id) + '</li>').join('') + '</ul>';
   } else if (tab === 'members' && d) {
-    body = search + table(members, [[t('이메일', 'Email'), m => h(m.email || '—')], [t('이름', 'Name'), m => h(m.workspace?.name?.kr || m.workspace?.name?.en || m.name || '—')],
+    // Newest request first when the server reports it (m.access); an earlier server answers without it and only the buttons show.
+    const waits = m => m.access?.status === 'pending' ? 0 : 1;
+    const accessCell = m => (m.access === undefined ? '' : m.role ? '' : accessLabel(m.access) + ' ') + (m.role || !isSuperAdmin() || m.uid === window.archiveProAuthUi?.uid?.() ? '—'
+      : [['year', '1년 승인', 'Approve 1 year'], ['unlimited', '무기한 승인', 'Approve, no end'], ['revoke', '회수', 'Withdraw']].map(([k, kr, en]) => button('admin-access', t(kr, en), k + ':' + m.uid)).join(' '));
+    const shown = [...members].sort((a, b) => waits(a) - waits(b));
+    body = search + table(shown, [[t('이메일', 'Email'), m => h(m.email || '—')], [t('이름', 'Name'), m => h(m.workspace?.name?.kr || m.workspace?.name?.en || m.name || '—')],
       [t('로그인 방식', 'Sign-in'), m => h((m.providers || []).join(', ') || '—')], [t('가입일', 'Joined'), m => fmtDate(m.created)],
       [t('최근 로그인', 'Last sign-in'), m => fmtDate(m.lastSignIn)], [t('계정', 'Account'), m => m.disabled ? t('사용 중지', 'Disabled') : m.verified ? t('인증됨', 'Verified') : t('미인증', 'Unverified')],
       [t('작품 · 컬렉션', 'Works · collections'), m => (m.workspace?.works ?? '—') + ' · ' + (m.workspace?.collections ?? '—')],
-      [t('공개', 'Public'), m => m.workspace ? yes(m.workspace.public) : '—'], [t('구독', 'Subscription'), m => m.subscription?.active ? t('구독 중', 'Active') : t('없음', 'None')]]) +
+      [t('공개', 'Public'), m => m.workspace ? yes(m.workspace.public) : '—'], [t('구독', 'Subscription'), m => m.subscription?.active ? t('구독 중', 'Active') : t('없음', 'None')], [t('이용 승인', 'Access approval'), accessCell]]) +
       (d.pageToken ? notice(t('처음 500명만 표시합니다.', 'Showing the first 500 accounts.')) : '') +
       notice(t('소장 작품의 내용·가격·메모·문서는 관리자 화면에 표시하지 않습니다. 이 목록을 본 기록은 관리 기록에 남습니다.',
         'Owned works, prices, notes and documents are never shown here. Viewing this list is recorded in the audit log.'));
@@ -12752,7 +12795,7 @@ async function cataloguePublicUrl() {
   const admin = window.ArchiveProCollectorAdmin;
   if (!current() || page?.uid !== owner || page.published !== true ||
       typeof slug !== 'string' || !admin?.PUBLIC_SLUG.test(slug) || admin.RESERVED_SLUGS.includes(slug) ||
-      ['privacy','terms','support','delete-account','subscription','accessibility'].includes(slug)) return '';
+      ['privacy','terms','support','delete-account','subscription','accessibility','notice'].includes(slug)) return '';
   const live = await window.CollectorNative.readPage(slug);
   return current() && live?.published === true && live.slug === slug &&
     (live.uid === undefined || live.uid === owner) ? PUBLIC_BASE + slug : '';
@@ -13604,6 +13647,12 @@ function plainMessage(error) {
 }
 function renderFailure(error) { report(plainMessage(error)); }
 
+// Policy pages open in the language of the screen, also in the browser an app opens.
+document.addEventListener('click', event => {
+  const link = event.target.closest?.('a[href*="/collector/"]');
+  if (!link || !/\/collector\/(?:privacy|terms|support|subscription|delete-account|accessibility|notice)\/$/.test(link.pathname || '')) return;
+  link.search = '?lang=' + mode;
+}, true);
 document.addEventListener('click', async event => {
   if (searchClick(event)) return;
   const lang = event.target.closest('[data-lang]');
@@ -13701,7 +13750,7 @@ document.addEventListener('click', async event => {
       if (active !== 'admin') navigate('admin'); else render(true);
     }
     if (action === 'admin-refresh' && isAdminRole() && id !== 'integrity') await loadAdmin(id || adminView.tab, true);
-    if (/^admin-(role|page|report|entitlement|integrity|cosmos)$/.test(action) && isAdminRole()) await adminAct(action, id || '');
+    if (/^admin-(role|access|page|report|entitlement|integrity|cosmos)$/.test(action) && isAdminRole()) await adminAct(action, id || '');
     if (action === 'cosmos-visibility') {
       await window.CollectorNative.gateway('cosmosVisibility', {hidden: id === 'hide'});
       await paintCosmosOwn();
@@ -14886,7 +14935,7 @@ if (connectedAuth.capabilities.session) {
     tag: ['당신의 이야기가 예술이 된다', 'Your story becomes art'],
     login: ['로그인', 'Log In'], create: ['내 컬렉션 만들기', 'Create My Collection'], explore: ['컬렉션 경험하기', 'Explore Collections'],
     one: ['예술의 가능성은 무한하다', 'The possibilities of art are limitless'],
-    privacy: ['개인정보처리방침', 'Privacy Policy'], terms: ['이용약관', 'Terms of Service'], support: ['고객 지원', 'Support'],
+    privacy: ['개인정보처리방침', 'Privacy Policy'], terms: ['이용약관', 'Terms of Service'], support: ['고객 지원', 'Support'], notice: ['정책 개정 안내', 'Policy notice'],
     home: ['← 처음으로', '← Home'], language: ['언어', 'Language'], info: ['안내', 'Information']
   };
   const one = key => t(...TEXT[key]);
@@ -14914,7 +14963,7 @@ if (connectedAuth.capabilities.session) {
       '<div class="eg-tools"><div class="eg-aa"></div><div class="eg-langs" role="group" aria-label="' + h(one('language')) + '">' +
       [['KR', 'KR'], ['EN', 'EN'], ['KREN', 'KREN']].map(([key, text]) => '<button type="button" data-lang="' + key + '" aria-pressed="' + (mode === key) + '">' + text + '</button>').join('') +
       '</div></div><p class="eg-one">' + both('one') + '</p><nav class="eg-links" aria-label="' + h(one('info')) + '">' +
-      link('privacy', 'privacy') + link('terms', 'terms') + link('support', 'support') + '</nav></div>';
+      link('privacy', 'privacy') + link('terms', 'terms') + link('support', 'support') + link('notice', 'notice') + '</nav></div>';
     if (aa) gate.querySelector('.eg-aa').append(aa);
     if (homeButton) homeButton.textContent = one('home');
     if (focused) gate.querySelector('[data-lang="' + focused + '"], [data-entry-action="' + focused + '"]')?.focus({preventScroll: true});

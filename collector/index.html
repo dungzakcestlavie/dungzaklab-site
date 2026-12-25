@@ -2259,6 +2259,9 @@ html[data-mode="KREN"] :is(button, .button, nav a, summary, label, legend, optio
 html[data-mode="KREN"] :is(h2, h3, #nav button) { white-space: pre-line; }
 html[data-mode="KREN"] #nav button { line-height: 1.25; font-size: .92em; padding-inline: .8em; }
 html[data-mode="KREN"] #nav { gap: .4em; }
+/* COSMOS: directory tabs, then search and filters, each on a full row in every language — no empty block beside a tall filter. */
+html main .cosmos-toolbar:not(#elsol-specificity) { grid-template-columns: minmax(0, 1fr); }
+html main .cosmos-toolbar:not(#elsol-specificity) > .cosmos-tabs + .form-grid { grid-column: 1 / -1; }
 
 </style>
 <style>
@@ -11357,9 +11360,9 @@ function countrySelect() {
 }
 const inCountry = item => countryScope === 'all' || (countryScope === 'none' ? !countryOf(item) : countryOf(item) === countryScope);
 function searchPlaceholder() {
-  if (mode === 'KREN') return '검색어 · Keyword';   // the full list of fields stays visible under the box
-  return active === 'cosmos' ? t('작품 · 작가 · 국가 검색', 'Search works, artists, countries')
-    : t('작가 · 작품 · 컬렉션 검색', 'Search artists, works, collections');
+  if (mode === 'KREN') return ' ';   // label, button and the full list of fields around the box already show both languages
+  return active === 'cosmos' ? t('작품 · 작가 · 국가 검색', 'Works, artists…')
+    : t('작가 · 작품 · 컬렉션 검색', 'Artists, works…');
 }
 function searchHint() {
   return active === 'cosmos'

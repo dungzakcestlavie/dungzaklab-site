@@ -8,6 +8,7 @@
 <script>/* ELSOL 2026-12-14 SEO policy: only the public Collector introduction (/collector/ with no query) is indexable.
    Collector pages (?c=, ?p=, shared work links) and every member screen stay noindex until an explicit search-consent feature exists. */
 (function(){try{if(location.search.replace(/^\?/,'')){document.querySelector('meta[name="robots"]').setAttribute('content','noindex,follow');}}catch(e){}})();</script>
+<meta name="collector-features" content="">
 <meta name="collector-public-entry" content="enabled">
 <meta name="archivepro-collector-cloud" content="enabled">
 <meta name="collector-gateway" content="enabled">
@@ -2178,6 +2179,130 @@
 
 </style>
 <style>
+/* ELSOL 2026-12-25 · one card per artwork (registration). Existing Collector tokens only: ivory, gold, navy, deep green. */
+.artwork-entries { display: grid; gap: clamp(1.25rem, 3vw, 2rem); min-inline-size: 0; }
+.artwork-entry { min-inline-size: 0; background: var(--cf-ivory); color: var(--cf-navy); border: 1px solid var(--cf-line); border-radius: 18px;
+  padding: clamp(14px, 3vw, 28px); }
+.artwork-entry.entry-failed { border: 2px solid #9B2C1F; }
+.entry-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin: 0 0 14px; padding: 0; }
+.artwork-entry .entry-title:not(#elsol-specificity) { margin: 0; color: var(--cf-gold-ink); font-size: clamp(1.25rem, 1.15rem + .5vw, 1.5rem); font-weight: 750; overflow-wrap: anywhere; }
+.entry-file { margin: 0; min-inline-size: 0; color: var(--cf-hint-ink); font-size: .9375rem; overflow-wrap: anywhere; }
+.entry-file:empty { display: none; }
+.entry-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(1rem, 3vw, 1.75rem); }
+.entry-fields { container: artwork / inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.125rem; min-inline-size: 0; }
+.entry-media { min-inline-size: 0; }
+/* zero crop: the whole image, its own proportions */
+.entry-image { display: grid; place-items: center; min-block-size: 8rem; background: var(--cf-box); border: 1px solid var(--cf-line); border-radius: 12px; padding: 8px; }
+#upload-preview .entry-image img { display: block; inline-size: auto; block-size: auto; max-inline-size: 100%; max-block-size: min(46vh, 30rem); object-fit: contain; }
+.entry-empty { color: var(--cf-hint-ink); font-size: 1rem; }
+.entry-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 10px; }
+#art-form .entry-actions button:not(#elsol-specificity):not(#elsol-form), #art-form .entry-tools button:not(#elsol-specificity):not(#elsol-form) {
+  min-height: 48px; padding: .5rem .9rem; background: var(--cf-box); color: var(--cf-navy); border: 1px solid var(--cf-line); border-radius: 12px;
+  font-size: 1rem; font-weight: 650; white-space: normal; overflow-wrap: anywhere; max-inline-size: 100%; }
+#art-form .entry-actions button[hidden]:not(#elsol-specificity):not(#elsol-form), .entry-tools [hidden] { display: none; }
+.entry-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.entry-tools .form-hint { flex: 1 1 100%; margin: 0; }
+.entry-error, .artwork-result { margin: 14px 0 0; padding: 12px 14px; background: #FFF4F0; color: #7A1F14; border: 1px solid #9B2C1F; border-radius: 12px; font-weight: 650; overflow-wrap: anywhere; }
+.entry-error[hidden], .artwork-result[hidden] { display: none; }
+.artwork-result h3 { margin: 0 0 6px; color: inherit; }
+.artwork-result :is(p, ul) { margin: 6px 0; }
+#art-form .artwork-retry:not(#elsol-specificity):not(#elsol-form) { min-height: 52px; background: var(--cf-navy); color: var(--cf-gold-bright); border: 1px solid var(--cf-line); border-radius: 14px; }
+.size-field { display: grid; align-content: start; gap: .5rem; min-inline-size: 0; }
+.size-field > label { display: grid; gap: .5rem; color: var(--cf-navy); font-size: 1.0625rem; font-weight: 650; line-height: 1.45; }
+.size-helper > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--cf-gold-ink); font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
+.size-parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5rem), 1fr)); gap: 8px; }
+.size-parts label { display: grid; gap: 4px; font-size: .9375rem; font-weight: 650; min-inline-size: 0; }
+/* the caption is always directly under its own image */
+.reg-steps { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 14px 0 0; padding: 0; }
+.reg-steps li { display: inline-flex; align-items: center; gap: .5em; min-inline-size: 0; max-inline-size: 100%; box-sizing: border-box; padding: .35rem min(.8rem, 3vw) .35rem min(.4rem, 2vw); border: 1px solid var(--cf-line); border-radius: 999px; color: var(--cf-hint-ink); font-weight: 650; overflow-wrap: anywhere; }
+.reg-step-text { min-inline-size: 0; overflow-wrap: anywhere; }
+.reg-steps li > span[aria-hidden] { display: grid; place-content: center; inline-size: 1.75em; block-size: 1.75em; flex: none; border-radius: 50%; border: 1px solid var(--cf-line); }
+.reg-steps li { flex-wrap: wrap; }
+.reg-step-text { min-inline-size: 0; max-inline-size: 100%; overflow-wrap: anywhere; }
+.artwork-entry input[type="file"] { max-inline-size: 100%; min-inline-size: 0; }
+.reg-steps li[aria-current] { background: var(--cf-navy); color: var(--cf-gold-bright); border-color: var(--cf-navy); }
+.reg-steps li.done > span[aria-hidden] { background: #14545B; color: #FFE8A3; border-color: #14545B; }
+.entry-restored { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 10px 14px; background: var(--cf-ivory); color: var(--cf-navy); border: 1px solid var(--cf-line); border-radius: 12px; }
+.entry-restored[hidden], .entry-progress[hidden] { display: none; } .entry-restored p { margin: 0; font-weight: 650; min-inline-size: 0; overflow-wrap: anywhere; }
+.entry-progress { display: grid; gap: 6px; } .entry-progress progress { inline-size: 100%; block-size: 14px; accent-color: #14545B; }
+.entry-autosave:empty { display: none; }
+.first-work { text-align: center; padding: clamp(20px, 5vw, 44px) 12px; } .first-work p { font-size: 1.25rem; line-height: 1.7; }
+#cosmos-own:empty { display: none; }
+#viewer .collector-safety label { color: #F2EAD8; }
+html:root .collector-name .collector-name-text .localized { display: inline; }
+.name-menu { display: inline-block; margin-inline-start: .5em; font-size: .8em; line-height: 1; vertical-align: middle; }
+:root[data-contrast="true"] :is(.reg-steps li, .entry-restored) { background: #000; color: #fff; border-color: #fff; }
+:root[data-contrast="true"] .reg-steps li[aria-current] { color: #ffdc70; border-color: #ffdc70; }
+:root[data-contrast="true"] :is(.artwork-entry, .entry-image, .entry-error, .artwork-result) { background: #000; color: #fff; border-color: #fff; }
+:root[data-contrast="true"] .artwork-entry :is(.entry-title, .size-helper > summary):not(#elsol-specificity) { color: #ffdc70; }
+:root[data-contrast="true"] :is(.entry-file, .entry-empty, .size-field > label) { color: #fff; }
+:root[data-contrast="true"] #art-form :is(.entry-actions, .entry-tools) button:not(#elsol-specificity):not(#elsol-form) { background: #000; color: #ffdc70; border-color: #fff; }
+/* system administration: closed group at the end of the manage menu */
+.md-admin > summary { min-height: 52px; display: flex; align-items: center; cursor: pointer; margin: 0; }
+.md-admin > summary::marker { color: var(--md-gold); }
+/* 320px with 400% text: the collection picker and every control stay inside the card */
+.artwork-entry :is(fieldset, .artwork-fields, .cpick, .cpick *, .detail-card, .entry-tools > *) { min-inline-size: 0; max-inline-size: 100%; overflow-wrap: anywhere; }
+.artwork-entry :is(.cpick-option, .cpick-chip, .cpick-create) { white-space: normal; padding-inline: min(1em, 3vw); }
+.artwork-entry { padding-inline: min(clamp(14px, 3vw, 28px), 4vw); }
+
+/* Manage and administrator pages: one dark card, one ink. Notices sit on the card instead of a light box with light text. */
+html:root:not([data-contrast="true"]) :is(.manage-page, .admin-page) :is(.notice, .form-hint, small):not(#elsol-specificity) { background: transparent; color: #F2EAD8; }
+html:root .pub-manage #cosmos-own { margin-block-start: 1.5rem; padding-block-start: 1rem; border-block-start: 1px solid #C9A44E; }
+html:root .pub-manage #cosmos-form .pub-works { max-block-size: none; overflow: visible; }
+.review-item { margin-block: 1rem; padding: 1rem; border: 1px solid #C9A44E; border-radius: 8px; overflow-wrap: anywhere; }
+.review-work { margin: .5rem 0; }
+.review-work img { max-inline-size: min(100%, 360px); block-size: auto; }
+html:root:not([data-contrast="true"]) .admin-page .admin-table a:not(#elsol-specificity) { color: #F3D58A; }
+
+</style>
+<style>
+/* ELSOL 2026-12-25 · first screen (signed-out). Layout and hierarchy of the Artist Edition start screen, Collector colours:
+   ivory ground, gold brand, navy primary button, deep green for the collection. Existing tokens and fonts. */
+#entry-gate { --eg-ground: var(--cf-ivory, #F4EEDF); --eg-gold: #7E520A; --eg-line: var(--cf-line, #C9A44E); --eg-navy: var(--navy, #14213D);
+  --eg-green: #14545B; --eg-on: #FFE8A3; --eg-ink: var(--cf-navy, #081B30); --eg-soft: #2E3F55;
+  position: fixed; inset: 0; z-index: 55; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  box-sizing: border-box; background: var(--eg-ground); color: var(--eg-ink); outline: none;
+  padding: max(1.25rem, env(safe-area-inset-top)) max(1.25rem, env(safe-area-inset-right)) max(1.25rem, env(safe-area-inset-bottom)) max(1.25rem, env(safe-area-inset-left)); }
+#entry-gate[hidden] { display: none; }
+html.entry-open, html.entry-open body { overflow: hidden; }
+html.entry-boot body > :not(#entry-gate) { visibility: hidden; }
+.eg-wrap { min-height: 100%; max-inline-size: 28rem; margin: 0 auto; display: flex; flex-direction: column; justify-content: center; gap: .85rem; text-align: center; }
+.eg-wrap > * { min-inline-size: 0; overflow-wrap: anywhere; }
+.eg-wrap p { margin: 0; }
+#entry-gate .eg-brand { font-family: "Collector Bodoni", "Bodoni Moda", Georgia, serif; font-size: min(.95rem, 6vw); font-weight: 700; letter-spacing: .3em; text-indent: .3em; color: var(--eg-gold); }
+#entry-gate h1 { margin: .1rem 0 0; font-family: "Collector Bodoni", "Bodoni Moda", Georgia, serif; font-size: min(clamp(2.1rem, 9vw, 3rem), 12vw); font-weight: 700; line-height: 1.12; letter-spacing: .01em; color: var(--eg-gold); }
+#entry-gate .eg-art { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-size: min(1.1rem, 7vw); color: var(--eg-soft); }
+#entry-gate .eg-tag { margin: .75rem 0 1.1rem; font-size: min(1.2rem, 8vw); font-weight: 600; line-height: 1.5; color: var(--eg-ink); }
+.eg-tag span, .eg-one span { display: block; }
+html:root #entry-gate button:not(#elsol-specificity) { display: block; inline-size: 100%; max-inline-size: 100%; box-sizing: border-box; min-height: 3.4rem; margin: 0; padding: .8rem 1rem;
+  border-radius: 1.35rem .55rem; font: inherit; font-size: min(1.2rem, 8vw); font-weight: 700; line-height: 1.35; white-space: normal; overflow-wrap: anywhere; cursor: pointer; border: 1px solid transparent; }
+html:root #entry-gate .eg-login:not(#elsol-specificity) { background: var(--eg-navy); color: var(--eg-on); border-color: var(--eg-navy); }
+html:root #entry-gate .eg-create:not(#elsol-specificity) { background: #FFFDF6; color: var(--eg-navy); border-color: var(--eg-line); }
+html:root #entry-gate .eg-explore:not(#elsol-specificity) { background: var(--eg-green); color: var(--eg-on); border-color: var(--eg-green); }
+html:root #entry-gate button:not(#elsol-specificity):hover { text-decoration: underline; text-underline-offset: .2em; }
+.eg-tools { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: center; gap: .5rem; margin-block-start: .75rem; }
+.eg-tools .eg-langs { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
+html:root #entry-gate .eg-tools button[data-lang]:not(#elsol-specificity) { inline-size: auto; min-width: 3rem; min-height: 3rem; padding: .4rem .9rem; border-radius: .8rem; background: transparent; color: var(--eg-ink); border-color: var(--eg-line); font-size: min(1rem, 6vw); }
+html:root #entry-gate .eg-tools button[data-lang][aria-pressed="true"]:not(#elsol-specificity) { background: var(--eg-navy); color: var(--eg-on); border-color: var(--eg-navy); }
+.eg-aa { min-inline-size: 0; max-inline-size: 100%; text-align: start; }
+.eg-aa .aa-settings { margin: 0; }
+#entry-gate .eg-one { margin-block-start: .9rem; font-family: Georgia, "Times New Roman", serif; font-size: min(1.05rem, 7vw); line-height: 1.6; color: var(--eg-gold); }
+.eg-links { display: flex; flex-wrap: wrap; justify-content: center; gap: .1rem 1.1rem; margin-block-start: .5rem; }
+#entry-gate .eg-links a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: .3rem .2rem; color: var(--eg-soft); font-size: min(.95rem, 6vw); text-underline-offset: 3px; }
+#entry-gate :focus-visible { outline: 3px solid var(--eg-gold); outline-offset: 3px; }
+/* while the saved sign-in is being checked: brand only, no button that would disappear a moment later */
+#entry-gate[data-state="boot"] :is(.eg-actions, .eg-tools, .eg-links) { visibility: hidden; }
+.eg-actions { display: grid; gap: .75rem; }
+html[data-contrast="true"] #entry-gate { --eg-ground: #000; --eg-gold: #ffdc70; --eg-line: #fff; --eg-navy: #ffdc70; --eg-green: #000; --eg-on: #000; --eg-ink: #fff; --eg-soft: #fff; }
+html[data-contrast="true"]:root #entry-gate .eg-create:not(#elsol-specificity) { background: #000; color: #ffdc70; border-color: #fff; }
+html[data-contrast="true"]:root #entry-gate .eg-explore:not(#elsol-specificity) { background: #000; color: #ffdc70; border-color: #fff; }
+/* return to the first screen while exploring without an account */
+#entry-home[hidden] { display: none; }
+.entry-home:not(#elsol-specificity) { justify-self: start; min-height: 48px; padding: .4rem 1rem; border: 1px solid var(--control-line); border-radius: 1.35rem .55rem; background: var(--surface); color: var(--accent); font-weight: 700; cursor: pointer; overflow-wrap: anywhere; }
+.entry-home[hidden]:not(#elsol-specificity) { display: none; }
+
+</style>
+<style>
 /* ELSOL 2026-12-15 · Collector ULTRA PERFORMANCE (대표 지시 §01·§04): the browser skips layout and painting of PDF pick
    rows that are far off screen and keeps the last measured size, so long collections scroll and re-render without
    work for hidden cards. Cards on screen are unchanged (Zero-Crop, 5:4 contain box, focus, screen readers, find-in-page).
@@ -2187,6 +2312,9 @@
    (qa-viewer-restore). Images still attach near the screen (perf-images.js), which is where most of the time went. */
 main .pdf-pick { content-visibility: auto; contain-intrinsic-size: auto 84px; }
 @media print { main .pdf-pick { content-visibility: visible; } }
+/* Long collections (drawCards): cards outside the screen are not laid out until they are near. */
+main .long-list > .art-card { content-visibility: auto; contain-intrinsic-size: auto 420px; }
+@media print { main .long-list > .art-card { content-visibility: visible; } }
 
 </style>
 <style>
@@ -2596,6 +2724,13 @@ main .pdf-pick { content-visibility: auto; contain-intrinsic-size: auto 84px; }
 <meta name="collector-pwa" content="https://dungzaklab.art/collector/">
 </head>
 <body>
+<!-- ELSOL 2026-12-25 first screen: the ground is painted before anything else, so the pages behind it never flash -->
+<div id="entry-gate" data-state="boot" role="region" aria-label="ARCHIVE PRO Collector Edition" tabindex="-1" hidden></div>
+<script>(function(){try{var q=new URLSearchParams(location.search);
+if(document.querySelector('meta[name="collector-public-entry"][content="enabled"]')&&/^\/(?:collector\/?)?(?:index\.html)?$/.test(location.pathname)&&
+!q.get('preview')&&!q.get('c')&&!q.get('oobCode')&&sessionStorage.getItem('collector.entry-explore.v1')!=='1'){
+document.documentElement.classList.add('entry-boot');document.getElementById('entry-gate').hidden=false;
+setTimeout(function(){document.documentElement.classList.remove('entry-boot');},6000);}}catch(e){}})();</script>
 <a class="skip" href="#main" tabindex="0">본문으로 이동 · Skip to content</a>
 <header class="masthead"><div class="shell">
 <div class="masthead-top">
@@ -2604,9 +2739,10 @@ main .pdf-pick { content-visibility: auto; contain-intrinsic-size: auto 84px; }
 <p lang="en">The Art of Collecting</p>
 </div>
 <div id="collector-name" class="collector-name" aria-live="polite" hidden></div>
+<button type="button" id="entry-home" class="entry-home" hidden></button>
 </div>
 <div class="languages" aria-label="언어 · Language">
-<button data-lang="KR" lang="ko">KR</button><button data-lang="EN" lang="en">EN</button><button data-lang="KREN">KREN</button>
+<button data-lang="KR" lang="ko">KR</button><button data-lang="EN" lang="en">EN</button><button data-lang="KREN">KR+EN</button>
 </div>
 <div class="header-controls">
 <div id="account"></div>
@@ -3095,7 +3231,9 @@ main .pdf-pick { content-visibility: auto; contain-intrinsic-size: auto 84px; }
       if (options.onClose) options.onClose();
     }
     function onKey(event) {
-      if (event.key === 'Escape' && layers[layers.length - 1] && layers[layers.length - 1].node === node) {
+      // The dialog inside this layer registers itself as well; it is still this layer that Escape closes (2026-12-25).
+      var top = layers[layers.length - 1];
+      if (event.key === 'Escape' && top && (top.node === node || node.contains(top.node))) {
         event.preventDefault();
         close();
       }
@@ -3174,6 +3312,7 @@ main .pdf-pick { content-visibility: auto; contain-intrinsic-size: auto 84px; }
       recoverFocus();
       var active = doc.activeElement;
       if (!active || active === doc.body || !active.getBoundingClientRect) return;
+      if (active.id === 'viewer-title') return;   // the viewer starts reading at the title below the artwork; turning the phone keeps the artwork in view
       var box = active.getBoundingClientRect();
       if (box.bottom < 0 || box.top > innerHeight || box.right < 0 || box.left > innerWidth) {
         try { active.scrollIntoView({block: 'center', inline: 'nearest'}); } catch (e) { active.scrollIntoView(); }
@@ -5108,7 +5247,9 @@ module.exports = QRCode;
       size: string(item.size, 120), image: publicURL(item.image, origins),
       zoom: publicURL(item.zoom, origins), sourceUrl: publicURL(item.sourceUrl, origins),
       code: string(item.code, 60), // ELSOL 2026-12-11: real artwork code (shown only when there is no title)
-      series: pair(item.series, 300) // ELSOL 2026-12-15: the artist's own public series name (public_series)
+      series: pair(item.series, 300), // ELSOL 2026-12-15: the artist's own public series name (public_series)
+      countryCode: /^[A-Z]{2}$/.test(item.countryCode) ? item.countryCode : '', // ELSOL 2026-12-25
+      collectorName: pair(item.collectorName, 300)
     };
   }
 
@@ -5118,6 +5259,8 @@ module.exports = QRCode;
       id: item.id, edition: item.edition, name: pair(item.name, 300),
       bio: pair(item.bio, 4000), country: string(item.country, 120),
       image: item.imageRights === true ? publicURL(item.image, origins) : '',
+      countryCode: /^[A-Z]{2}$/.test(item.countryCode) ? item.countryCode : '',
+      count: Number.isSafeInteger(item.count) && item.count >= 0 ? item.count : null,
       sourceUrl: publicURL(item.sourceUrl, origins)
     };
   }
@@ -5147,7 +5290,7 @@ module.exports = QRCode;
     const getWork = typeof driver?.getWork === 'function' ? driver.getWork.bind(driver) : null;
     function directory(operation, project) {
       const list = typeof driver?.[operation] === 'function' ? driver[operation].bind(driver) : null;
-      return async ({query, cursor, limit = 24, signal, creatorId, collectionId, edition} = {}) => {
+      return async ({query, cursor, limit = 24, signal, creatorId, collectionId, edition, country} = {}) => {
         if (!list) return feedResult('unavailable');
         const size = Number.isSafeInteger(limit) ? Math.min(maximumPage, Math.max(1, limit)) : 24;
         const request = {query: string(query, 200), cursor: cursorToken(cursor), limit: size, signal};
@@ -5159,6 +5302,7 @@ module.exports = QRCode;
           request.collectionId = publicId(collectionId);
           if (!request.collectionId) return feedResult('error');
         }
+        if (/^[A-Z]{2}$/.test(country)) request.country = country;
         if (edition !== undefined) {
           if (!['artist', 'collector'].includes(edition)) return feedResult('error');
           request.edition = edition;
@@ -6237,6 +6381,131 @@ module.exports = QRCode;
 
 </script>
 <script>
+'use strict';
+// Country text (free, optional, never guessed) -> ISO code. Names come from the platform (Intl), plus everyday aliases.
+// The same file is bundled into the browser build, so search, filters and the public projection agree.
+(function(root){
+  const CODES='AD AE AF AG AI AL AM AO AR AT AU AW AZ BA BB BD BE BF BG BH BI BJ BM BN BO BR BS BT BW BY BZ CA CD CF CG CH CI CL CM CN CO CR CU CV CW CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FM FR GA GB GD GE GH GL GM GN GQ GR GT GW GY HK HN HR HT HU ID IE IL IN IQ IR IS IT JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MG MH MK ML MM MN MO MR MT MU MV MW MX MY MZ NA NE NG NI NL NO NP NR NZ OM PA PE PG PH PK PL PR PS PT PW PY QA RO RS RU RW SA SB SC SD SE SG SI SK SL SM SN SO SR SS ST SV SY SZ TD TG TH TJ TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VN VU WS XK YE ZA ZM ZW'.split(' ');
+  const ALIASES={KR:['한국','남한','korea','south korea','republic of korea','韓國','大韓民國'],KP:['조선민주주의인민공화국'],JP:['日本'],CN:['中國','中国'],
+    US:['usa','u.s.a.','u.s.','america','united states of america','미합중국','美國'],GB:['uk','u.k.','england','great britain','britain','scotland','wales','英國'],
+    NL:['holland','화란'],DE:['獨逸'],FR:['佛蘭西'],TW:['taiwan'],HK:['hong kong','홍콩'],CZ:['czech republic','체코'],TR:['turkey','터키'],VN:['vietnam'],RU:['russian federation'],AE:['uae']};
+  const norm=value=>String(value??'').normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' ');
+  const names={};
+  for(const locale of ['ko','en']){let of=()=>'';try{const d=new Intl.DisplayNames([locale],{type:'region'});of=code=>d.of(code);}catch{}
+    names[locale]=code=>{try{return of(code)||code;}catch{return code;}};}
+  const index=new Map();
+  for(const code of CODES)for(const word of [code,names.ko(code),names.en(code),...(ALIASES[code]||[])]){const k=norm(word);if(k&&!index.has(k))index.set(k,code);}
+  for(const [code,list] of Object.entries(ALIASES))for(const word of list)index.set(norm(word),code);
+  const api={CODES,codeOf:value=>index.get(norm(value))||'',name:(code,language)=>CODES.includes(code)?names[language==='en'?'en':'ko'](code):'',
+    words:code=>[...new Set([code,names.ko(code),names.en(code),...(ALIASES[code]||[])].filter(Boolean).map(norm))]};
+  if(typeof module==='object'&&module.exports)module.exports=api;else root.CollectorCountries=Object.freeze(api);
+})(typeof window!=='undefined'?window:globalThis);
+
+</script>
+<script>
+/* Collector Edition → COSMOS, reading side (ELSOL 2026-12-25).
+ * Joins two public, read-only directories behind the existing driver contract (services.html createCosmosAdapter):
+ *   artist    — archivepro-cosmos-driver.js, unchanged;
+ *   collector — the projection written only by the Collector server (collector-functions/cosmos.cjs).
+ * Each keeps its own cursor. If one directory is unavailable the other is still shown. Nothing here needs or sends a sign-in. */
+(function (root) {
+  'use strict';
+  const id = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(value) ? value : '';
+  const text = (value, max = 300) => typeof value === 'string' ? value.trim().slice(0, max) : '';
+  const pair = (value, max = 300) => ({kr: text(value?.kr, max), en: text(value?.en, max)});
+  const entry = {edition: 'collector', visibility: 'public', cosmosConsent: true, imageRights: true};
+  const page = value => /^https:\/\/dungzaklab\.art\/collector\/[a-z0-9][a-z0-9-]{1,29}$/.test(value || '') ? value : '';
+  const project = {
+    public_works: d => id(d.workId) && d.image ? {...entry, id: d.workId, creatorId: id(d.creatorId), title: pair(d.title), artist: pair(d.artist), material: pair(d.material),
+      description: pair(d.description, 4000), size: text(d.size, 120), year: text(d.year, 30), country: text(d.country, 120), countryCode: text(d.countryCode, 2), code: text(d.code, 60),
+      image: d.image, zoom: d.zoom || d.image, sourceUrl: '', creatorUrl: '', collectorName: pair(d.collectorName)} : null,
+    public_collectors: d => id(d.creatorId) ? {...entry, id: d.creatorId, name: pair(d.name), bio: pair(d.bio, 4000), philosophy: pair(d.philosophy, 4000), country: text(d.country, 120), countryCode: text(d.countryCode, 2),
+      image: d.image || '', count: Number.isSafeInteger(d.count) ? d.count : null, sourceUrl: page(d.pageUrl)} : null,
+    public_collections: d => id(d.collectionId) ? {...entry, id: d.collectionId, creatorId: id(d.creatorId), title: pair(d.title), description: pair(d.description, 4000), artist: pair(d.name),
+      count: Number.isSafeInteger(d.count) ? d.count : null, image: d.image || '', sourceUrl: ''} : null
+  };
+  const words = query => text(query, 200).toLowerCase().split(/[\s,./\\|·・()[\]{}"'!?~`:;<>_+=@#$%^&*-]+/).map(word => word.slice(0, 24)).filter(Boolean).sort((a, b) => b.length - a.length);   // the most telling word is asked from the server
+  function collectorSource(db) {
+    const collectors = new Map();
+    async function pageUrl(creatorId) {
+      if (!collectors.has(creatorId)) {
+        const doc = await db.collection('public_collectors').doc(creatorId).get().catch(() => null);
+        collectors.set(creatorId, doc?.exists ? page(doc.data().pageUrl) : '');
+      }
+      return collectors.get(creatorId);
+    }
+    const withPages = items => Promise.all(items.map(async item => ({...item, creatorUrl: item.creatorId ? await pageUrl(item.creatorId) : ''})));
+    async function page1(name, {query, cursor, limit = 8, creatorId, collectionId, country} = {}) {
+      let q = db.collection(name);
+      const terms = words(query);
+      const narrowed = Boolean(terms.length || id(creatorId) || id(collectionId) || country);
+      // One indexed condition is asked from the server, the rest narrows that page (single-field indexes only).
+      if (id(collectionId) && name === 'public_works') q = q.where('collectionIds', 'array-contains', collectionId);
+      else if (id(creatorId) && name !== 'public_collectors') q = q.where('creatorId', '==', creatorId);
+      else if (terms.length) q = q.where('searchTokens', 'array-contains', terms[0]);
+      else if (country) q = q.where('countryCode', '==', country);
+      if (!narrowed) q = q.orderBy('publishedAt', 'desc');
+      if (cursor) { const after = await db.collection(name).doc(cursor).get(); if (after.exists) q = q.startAfter(after); }
+      const docs = (await q.limit(limit + 1).get()).docs, shown = docs.slice(0, limit);
+      const items = shown.map(doc => doc.data()).filter(d => (!country || d.countryCode === country) && (!id(creatorId) || d.creatorId === creatorId) &&
+        terms.every(word => (d.searchTokens || []).includes(word))).map(project[name]).filter(Boolean).map(item => id(collectionId) ? {...item, collectionId} : item);
+      return {items: name === 'public_works' ? await withPages(items) : items, nextCursor: docs.length > limit ? shown.at(-1).id : null};
+    }
+    // A page that is empty only because the other words did not match is skipped, so a search never looks finished too early.
+    async function list(name, options = {}) {
+      let found = await page1(name, options);
+      for (let i = 0; i < 9 && !found.items.length && found.nextCursor; i++) found = await page1(name, {...options, cursor: found.nextCursor});
+      return found;
+    }
+    return {
+      list: options => list('public_works', options), listCreators: options => list('public_collectors', options), listCollections: options => list('public_collections', options),
+      async getWork({id: workId}) {
+        const doc = id(workId) ? await db.collection('public_works').doc(workId).get() : null;
+        const item = doc?.exists ? project.public_works(doc.data()) : null;
+        return item ? (await withPages([item]))[0] : null;
+      }
+    };
+  }
+  // "artistCursor~collectorCursor"; "-" = that directory is finished.
+  const START = '', DONE = '-';
+  function split(cursor) { const [artist, collector] = cursor ? String(cursor).split('~') : [START, START]; return {artist, collector: collector ?? DONE}; }
+  function mix(artist, collector) {               // two artist entries, one collector entry
+    const out = [], a = [...artist], c = [...collector];
+    while (a.length || c.length) out.push(...a.splice(0, 2), ...c.splice(0, 1));
+    return out;
+  }
+  function join(artist, collector, {country = root.CollectorCountries} = {}) {
+    // The Artist public projection has no country field yet: with a country chosen only entries that state it are shown.
+    const both = operation => async (args = {}) => {
+      if (args.edition === 'artist') return artist[operation](args);
+      if (args.edition === 'collector') return collector[operation](args);
+      const at = split(args.cursor), limit = Number.isSafeInteger(args.limit) ? args.limit : 24;
+      let failed = 0;
+      const ask = async (source, cursor, size) => {
+        if (cursor === DONE) return {items: [], nextCursor: null};
+        try { return await source[operation]({...args, cursor: cursor || null, limit: size}); }
+        catch (error) { failed++; if (failed > 1) throw error; return {items: [], nextCursor: null}; }
+      };
+      const mine = await ask(collector, at.collector, Math.min(limit, args.country ? limit : 8));
+      const room = Math.max(1, limit - mine.items.length);
+      const theirs = args.country ? {items: [], nextCursor: null} : await ask(artist, at.artist, room);
+      const more = [theirs.nextCursor || DONE, mine.nextCursor || DONE];
+      return {items: mix(theirs.items, mine.items).slice(0, limit), nextCursor: more.every(value => value === DONE) ? null : more.join('~')};
+    };
+    void country;
+    return Object.freeze({
+      collectorsAvailable: true,
+      list: both('list'), listCollections: both('listCollections'),
+      listCreators: args => args?.edition === 'collector' ? collector.listCreators(args) : artist.listCreators(args),
+      getWork: args => (args?.edition === 'collector' ? collector : artist).getWork(args)
+    });
+  }
+  const api = Object.freeze({collectorSource, join, mix, split, page});
+  if (typeof module === 'object' && module.exports) module.exports = api; else root.CollectorCosmosSource = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
 /* ARCHIVE PRO — Collector cloud workspace on the common Firebase project (ELSOL 2026-12-11, B안).
  *
  * Same interface as LUMERA's server client (window.collectorServer.workspace: read / save / uploadBatch),
@@ -6646,6 +6915,10 @@ module.exports = QRCode;
   if (!window.firebase || typeof window.firebase.initializeApp !== 'function') return;
 
   var host = window.location.hostname;
+  // Switched on at build time (build.py --features). Absent or empty means off.
+  var featureMeta = document.querySelector('meta[name="collector-features"]');
+  var features = String(featureMeta && featureMeta.content || '').split(/\s+/);
+  function feature(name) { return features.indexOf(name) >= 0; }
   var ARTIST_PUBLIC_PROJECT = 'dungzak-archivepro'; // read-only public projection for COSMOS
   var params = new URLSearchParams(window.location.search);
   var emulatorPort = params.get('archivepro-emulator');
@@ -6764,8 +7037,102 @@ module.exports = QRCode;
     if (typeof original !== 'function') return;
     engine[name] = function (input) { return original(input).then(finishLink, holdLink); };
   });
+  // ELSOL 2026-12-25: every way of creating an account (e-mail, Google, Apple) needs the age and terms confirmation.
+  // Google and Apple create the account in the provider's window, so a new account without a stored confirmation is
+  // asked once in the sheet before it is used. Accounts created before this rule are never asked again.
+  var CONSENT_SINCE = Date.parse('2026-12-25T00:00:00+09:00'), SIGNUP_KEY = 'collector.signup.v1.';
+  function signupRead(uid) { try { return JSON.parse(localStorage.getItem(SIGNUP_KEY + uid) || 'null'); } catch (_) { return null; } }
+  engine.saveSignup = function (input) {
+    var uid = engine.currentUid();
+    if (!uid) return false;
+    try {
+      localStorage.setItem(SIGNUP_KEY + uid, JSON.stringify({ name: { kr: String(input.kr || '').slice(0, 180), en: String(input.en || '').slice(0, 180) },
+        link: feature('profile-extended') ? String(input.link || '').slice(0, 2048) : '', consent: { age14: true, terms: true, privacy: true, at: new Date().toISOString() } }));
+      return true;
+    } catch (_) { return false; }
+  };
+  engine.needsConsent = function () {
+    var user = engine.app().auth().currentUser;
+    var created = user && user.metadata ? Date.parse(user.metadata.creationTime) : NaN;
+    if (!user || !(created >= CONSENT_SINCE)) return Promise.resolve(false);
+    var saved = signupRead(user.uid);
+    if (saved && saved.consent) return Promise.resolve(false);
+    var cloud = window.archiveProCloud && window.archiveProCloud.workspace;
+    if (!cloud || !cloud.profile) return Promise.resolve(true);
+    // While the confirmation time is not kept on the server, an account that already has a collector name was confirmed at sign-up.
+    return cloud.profile().then(function (p) { return !(p && (p.consent || (!feature('profile-extended') && p.name && (p.name.kr || p.name.en)))); }, function () { return false; });
+  };
+  // ELSOL 2026-12-25 ONE ARCHIVE PRO ACCOUNT. An Artist Edition e-mail and password also open Collector. The Collector
+  // account is always tried first. Only when it does not match is the same pair checked with the Artist sign-in service
+  // (public web API, no Artist session is created in this browser, nothing is stored) and its short-lived proof exchanged
+  // on the Collector server for a Collector session (collector-functions/identity.cjs). Google and Apple need no exchange.
+  var ARTIST_KEY = 'AIzaSyBt74QRQDo4FL3-mV8HQBHNoCij33pPfJ8';   // Artist public web registration (identifies, does not authorize)
+  var fnPort = local && /^[0-9]{2,5}$/.test(params.get('archivepro-functions') || '') ? Number(params.get('archivepro-functions')) : 0;
+  var WRONG = /^auth\/(invalid-credential|invalid-login-credentials|wrong-password|user-not-found)$/;
+  var artistPending = null;
+  function fail(code) { return Object.assign(new Error('Sign-in unavailable.'), { code: code }); }
+  function artistCall(method, body) {
+    var target = local ? { targetProjectId: 'demo-artist-qa' } : {};
+    return fetch((local ? 'http://127.0.0.1:' + emulatorPort + '/identitytoolkit.googleapis.com' : 'https://identitytoolkit.googleapis.com') +
+      '/v1/accounts:' + method + '?key=' + encodeURIComponent(ARTIST_KEY), { method: 'POST', credentials: 'omit',
+      headers: Object.assign({ 'Content-Type': 'application/json' }, local ? { Authorization: 'Bearer owner' } : {}), body: JSON.stringify(Object.assign({}, body, target)) })
+      .then(function (r) { return r.ok ? r.json() : null; }, function () { throw fail('auth/network-request-failed'); });
+  }
+  function gateway(data) {
+    var functions = engine.app().functions('us-east1');
+    if (fnPort) functions.useEmulator('127.0.0.1', fnPort);
+    return functions.httpsCallable('collectorGateway')(data).then(function (r) { return r.data; });
+  }
+  // null: not an Artist account with this password. Otherwise a Collector session state, or a clear reason.
+  function artistSignIn(email, password, keep) {
+    return artistCall('signInWithPassword', { email: email, password: password, returnSecureToken: true }).then(function (found) {
+      if (!found || !found.idToken) return null;
+      return gateway({ action: 'artistSignIn', artistToken: found.idToken }).then(function (session) {
+        var auth = engine.app().auth(), P = window.firebase.auth.Auth.Persistence;
+        return auth.setPersistence(keep ? P.LOCAL : P.SESSION).then(function () { return auth.signInWithCustomToken(session.token); })
+          .then(function () { return engine.session(); }).then(function (state) { state.created = session.created === true; return state; });
+      }, function (err) {
+        if (/already-exists$/.test(err && err.code)) { artistPending = { token: found.idToken, email: email.toLowerCase(), at: Date.now() }; throw fail('archivepro/artist-link'); }
+        if (/email-unverified/.test(err && err.message)) throw fail('archivepro/artist-unverified');
+        throw fail('archivepro/artist-unavailable');
+      });
+    });
+  }
+  function finishArtistLink(state) {
+    var p = artistPending;
+    if (!p || !state || state.status !== 'authenticated') return state;
+    artistPending = null;
+    if (Date.now() - p.at > 240000 || engine.currentEmail().toLowerCase() !== p.email) return state;
+    return gateway({ action: 'linkArtist', artistToken: p.token, expectedUid: engine.currentUid() })
+      .then(function () { state.linked = 'ok'; return state; }, function () { state.linked = 'failed'; return state; });
+  }
+  ['signIn', 'socialSignIn', 'appleSignIn'].forEach(function (name) {
+    var original = engine[name];
+    if (typeof original === 'function') engine[name] = function (input) { return original(input).then(finishArtistLink); };
+  });
+  var collectorSignIn = engine.signIn, collectorRegister = engine.register;
+  if (feature('account-link')) {
+  engine.signIn = function (input) {
+    var email = String(input.email || '').trim(), password = String(input.password || '');
+    return collectorSignIn(input).catch(function (err) {
+      if (!WRONG.test(err && err.code) || artistPending) throw err;
+      return artistSignIn(email, password, input.remember !== false).then(function (state) { if (!state) throw err; return state; });
+    });
+  };
+  // Creating an account with an existing Artist e-mail and password opens that account instead of making a second one.
+  engine.register = function (input) {
+    return artistSignIn(String(input.email || '').trim(), String(input.password || ''), true).catch(function (err) {
+      if (err && err.code === 'archivepro/artist-unavailable') return null;
+      throw err;
+    }).then(function (state) { return state || collectorRegister(input); });
+  };
+  engine.artistLinkPending = function () { return !!artistPending; };
+  engine.requestArtistReset = function (input) {     // same answer whether or not the account exists
+    return artistCall('sendOobCode', { requestType: 'PASSWORD_RESET', email: String(input.email || '').trim() }).then(function () { return { status: 'ok' }; });
+  };
+  }
   var originalSignOut = engine.signOut;
-  engine.signOut = function () { pendingLink = null; return originalSignOut(); };
+  engine.signOut = function () { pendingLink = null; artistPending = null; return originalSignOut(); };
 
   window.archiveProAuthUi = Object.freeze({
     active: true,
@@ -6784,8 +7151,9 @@ module.exports = QRCode;
   // token or write ever reaches the Artist project; the driver only calls collection(...).get()/doc(...).get().
   // Keyless REST read of the Artist public projection: no Artist API key, app instance, sign-in or token in the Collector
   // build; only GET/runQuery on public_* collections. Implements the small Firestore surface the COSMOS driver uses.
-  function artistPublicRest() {
-    var base = 'https://firestore.googleapis.com/v1/projects/' + ARTIST_PUBLIC_PROJECT + '/databases/(default)/documents';
+  function artistPublicRest() { return publicRest('https://firestore.googleapis.com', ARTIST_PUBLIC_PROJECT, /^public_(works|artists|collections)$/); }
+  function publicRest(origin, projectId, allowed) {
+    var root = 'projects/' + projectId + '/databases/(default)/documents', base = origin + '/v1/' + root;
     function decode(v) {
       if (!v || typeof v !== 'object') return null;
       if ('stringValue' in v) return v.stringValue;
@@ -6826,11 +7194,11 @@ module.exports = QRCode;
           if (filters.length === 1) sq.where = filters[0];
           else if (filters.length > 1) sq.where = { compositeFilter: { op: 'AND', filters: filters } };
           if (st.order) sq.orderBy = [{ field: { fieldPath: st.order.f }, direction: st.order.dir }];
-          if (st.after && st.order) sq.startAt = { before: false, values: [st.after._raw[st.order.f] || { nullValue: null }, { referenceValue: base.replace('https://firestore.googleapis.com/v1/', '') + '/' + name + '/' + st.after.id }] };
+          if (st.after && st.order) sq.startAt = { before: false, values: [st.after._raw[st.order.f] || { nullValue: null }, { referenceValue: root + '/' + name + '/' + st.after.id }] };
           if (st.after && st.order) sq.orderBy.push({ field: { fieldPath: '__name__' }, direction: st.order.dir });
           if (st.after && !st.order) {   // SDK default: startAfter without orderBy pages by document name
             sq.orderBy = [{ field: { fieldPath: '__name__' }, direction: 'ASCENDING' }];
-            sq.startAt = { before: false, values: [{ referenceValue: base.replace('https://firestore.googleapis.com/v1/', '') + '/' + name + '/' + st.after.id }] };
+            sq.startAt = { before: false, values: [{ referenceValue: root + '/' + name + '/' + st.after.id }] };
           }
           if (st.limit) sq.limit = st.limit;
           return fetch(base + ':runQuery', { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ structuredQuery: sq }) })
@@ -6841,7 +7209,7 @@ module.exports = QRCode;
       return q;
     }
     return { collection: function (name) {
-      if (!/^public_(works|artists|collections)$/.test(name)) throw Error('COSMOS: public projection only');
+      if (!allowed.test(name)) throw Error('COSMOS: public projection only');
       return query(name);
     } };
   }
@@ -6855,6 +7223,17 @@ module.exports = QRCode;
     if (!local && window.ArchiveProCosmosDriver && typeof window.firebase.firestore === 'function') {
       cosmos = {
         cosmosDriver: window.ArchiveProCosmosDriver.create(cosmosPublicFirestore()),
+        publicOrigins: [window.location.origin, 'https://firebasestorage.googleapis.com']
+      };
+    }
+    // ELSOL 2026-12-25: works that collectors approved for COSMOS, from the Collector project's own public projection.
+    var cosmosPort = local && /^[0-9]{2,5}$/.test(params.get('archivepro-firestore') || '') ? params.get('archivepro-firestore') : '';
+    if (feature('cosmos-publish') && window.CollectorCosmosSource && (!local || cosmosPort)) {
+      var none = function () { return Promise.resolve({ items: [], nextCursor: null }); };
+      var collectorPublic = window.CollectorCosmosSource.collectorSource(publicRest(local ? 'http://127.0.0.1:' + cosmosPort : 'https://firestore.googleapis.com',
+        config.projectId, /^public_(works|collectors|collections)$/));
+      cosmos = {
+        cosmosDriver: window.CollectorCosmosSource.join(cosmos.cosmosDriver || { list: none, listCreators: none, listCollections: none, getWork: function () { return Promise.resolve(null); } }, collectorPublic),
         publicOrigins: [window.location.origin, 'https://firebasestorage.googleapis.com']
       };
     }
@@ -7084,6 +7463,26 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-link-btn { min-height: 48px;
   .ap-sheet-panel { padding-top: 10px; gap: 8px; }
 }
 
+/* ===== ELSOL 2026-12-25 · Collector colours for the sign-in sheet: ivory ground, gold line and titles, navy buttons ===== */
+html:not([data-contrast="true"]) .ap-sheet {
+  --sheet-surface: #F4EEDF; --sheet-raised: #FFFDF6; --sheet-gold: #6B4A12; --sheet-gold-strong: #5A3D0C;
+  --sheet-line: #C9A44E; --sheet-ink: #081B30; --sheet-field: #FFFDF6; --sheet-field-line: #887C63;
+  --sheet-cta: #14213D; --sheet-cta-ink: #F3D58A; --sheet-error: #8F1D12; --sheet-note: #2E3F55; }
+html:not([data-contrast="true"]):root #archivepro-auth-sheet.ap-sheet .ap-sheet-btn:not(.ap-sheet-google):not(.ap-sheet-apple):hover:not(:disabled) { background: #1E2F55; }
+html:not([data-contrast="true"]):root #archivepro-auth-sheet.ap-sheet .ap-sheet-google { color: #14213D; background: #FFFDF6; border-color: #C9A44E; }
+html:not([data-contrast="true"]):root #archivepro-auth-sheet.ap-sheet .ap-sheet-google:hover:not(:disabled) { background: #EADCB6; }
+html:not([data-contrast="true"]) .ap-sheet-form input::placeholder { color: #5C6470; }
+html:not([data-contrast="true"]) .ap-sheet-check { color: var(--sheet-ink); }
+html:not([data-contrast="true"]) .ap-sheet-check input { accent-color: #14213D; }
+html:not([data-contrast="true"]) .ap-sheet-close { background: #FFFDF6; }
+html:not([data-contrast="true"]) .ap-sheet :focus-visible { outline-color: #7E520A; }
+.ap-sheet .ap-sheet-title { text-align: center; outline: none; overflow-wrap: anywhere; }
+.ap-sheet .ap-sheet-form input[type=url] { display: block; width: 100%; box-sizing: border-box; min-height: 52px; height: auto; margin: 0; padding: 13px 14px; border-radius: .618rem;
+  border: 1px solid var(--sheet-field-line); background: var(--sheet-field); color: var(--sheet-ink); font: inherit; font-size: max(16px, min(1rem, 7vw)); font-weight: 500; }
+.ap-sheet-pair { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1rem; }
+html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-pair .ap-sheet-link-btn { width: auto; flex: 0 1 auto; padding: 6px 8px; font-size: min(1.0625rem, 7vw); }
+.ap-sheet .ap-sheet-one { text-align: center; }
+
 </style>
 <script>
 /* Collector Edition — ARCHIVE PRO sign-in sheet (2026-12-11, ELSOL, P0 "identical Artist login format")
@@ -7098,9 +7497,11 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-link-btn { min-height: 48px;
   'use strict';
   var engine = window.archiveProAuthUi && window.archiveProAuthUi.engine;
   if (!engine || !document.body) return;
+  var featureMeta = document.querySelector('meta[name="collector-features"]');
+  function feature(name) { return String(featureMeta && featureMeta.content || '').split(/\s+/).indexOf(name) >= 0; }   // build.py --features
 
   var T = {
-    title: { kr: '로그인', en: 'SIGN IN' },
+    title: { kr: '로그인', en: 'Log In' },
     close: { kr: '로그인 닫기', en: 'Close sign in' },
     age: { kr: '만 14세 이상입니다.', en: 'I am 14 or older.' },
     ageNeeded: { kr: '계정을 만들려면 만 14세 이상임을 확인해 주세요.', en: 'Confirm that you are at least 14 to create an account.' },
@@ -7113,20 +7514,38 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-link-btn { min-height: 48px;
       kr: '로그인 후 소장 작품과 컬렉션을 기록하고, COSMOS를 통해 예술가와 작품을 만나보실 수 있습니다.',
       en: 'Sign in to document your artworks and collections, and discover artists and artworks through COSMOS.'
     },
+    oneAccount: { kr: 'Artist Edition 계정으로도 로그인할 수 있습니다.', en: 'Your Artist Edition account works here too.' },
+    artistReset: { kr: 'Artist Edition 계정 비밀번호 재설정', en: 'Reset my Artist Edition password' },
     email: { kr: '이메일', en: 'Email' },
     password: { kr: '비밀번호', en: 'Password' },
     passwordNew: { kr: '비밀번호 (6자 이상)', en: 'Password (6+ characters)' },
     passwordConfirm: { kr: '비밀번호 확인', en: 'Confirm password' },
     keep: { kr: '로그인 유지', en: 'Keep me signed in' },
-    emailLogin: { kr: '이메일로 로그인', en: 'Sign in with Email' },
-    reset: { kr: '아이디 찾기 · 비밀번호 재설정', en: 'Find ID · Reset password' },
-    signupLink: { kr: '회원가입', en: 'Sign up' },
+    emailLogin: { kr: '이메일로 로그인', en: 'Log In with Email' },
+    findId: { kr: '아이디 찾기', en: 'Find ID' },
+    reset: { kr: '비밀번호 재설정', en: 'Reset password' },
+    signupLink: { kr: '내 컬렉션 만들기', en: 'Create My Collection' },
+    haveAccount: { kr: '이미 계정이 있으신가요? 로그인', en: 'Already have an account? Log In' },
+    findIntro: { kr: 'Google 또는 Apple로 가입하셨다면 로그인 화면에서 같은 버튼을 누르시면 됩니다. 이메일로 가입하셨다면 받은 편지함에서 “ARCHIVE PRO” 또는 “Collector” 인증 메일을 찾아보세요. 그 메일을 받은 주소가 아이디입니다.',
+      en: 'If you joined with Google or Apple, use the same button on the log-in screen. If you joined with email, look for the “ARCHIVE PRO” or “Collector” verification message: the address that received it is your ID.' },
+    findHelp: { kr: '그래도 찾기 어려우시면 고객 지원으로 문의해 주세요.', en: 'If you still cannot find it, please contact support.' },
+    support: { kr: '고객 지원', en: 'Support' },
+    nameKr: { kr: '한국어 컬렉터명', en: 'Collector name in Korean (optional)' },
+    nameEn: { kr: '영문 컬렉터명', en: 'Collector name in English' },
+    nameHint: { kr: '한국어와 영문 중 하나만 입력하셔도 됩니다.', en: 'One name is enough. A Korean name is not required.' },
+    nameNeeded: { kr: '컬렉터명을 한국어 또는 영문으로 입력해 주세요.', en: 'Enter your collector name in English or Korean.' },
+    link: { kr: '외부 링크 주소 (선택)', en: 'External link (optional)' },
+    linkBad: { kr: '외부 링크 주소를 확인해 주세요. 예: https://example.com', en: 'Check the external link. Example: https://example.com' },
+    finishTitle: { kr: '내 컬렉션 만들기', en: 'Create My Collection' },
+    finishIntro: { kr: '새 계정입니다. 연령 확인과 약관 동의를 마치면 바로 시작합니다.', en: 'This is a new account. Confirm your age and agree to the terms to begin.' },
+    finishBtn: { kr: '시작하기', en: 'Begin' },
+    cancelSignup: { kr: '취소하고 로그아웃', en: 'Cancel and log out' },
     signupBtn: { kr: '가입하기', en: 'Sign Up' },
-    terms: { kr: '이용약관에 동의합니다', en: 'I agree to the Terms of Service' },
-    privacy: { kr: '개인정보 처리에 동의합니다', en: 'I agree to the Privacy Policy' },
+    terms: { kr: '이용약관에 동의합니다 (필수)', en: 'I agree to the Terms of Service (required)' },
+    privacy: { kr: '개인정보 처리에 동의합니다 (필수)', en: 'I agree to the Privacy Policy (required)' },
     consentNeeded: { kr: '이용약관과 개인정보 처리에 동의해 주세요.', en: 'Please agree to the Terms of Service and Privacy Policy.' },
     pwMismatch: { kr: '비밀번호가 서로 다릅니다.', en: 'Passwords do not match.' },
-    signupNote: { kr: 'Collector 전용 계정을 만듭니다. 구독은 별도로 신청합니다.', en: 'This creates a Collector account. Subscriptions are billed separately.' },
+    signupNote: { kr: '이미 Artist Edition 계정이 있으면 새로 만들지 않고 그 계정으로 로그인하시면 됩니다. 작품·구독·권한은 Edition별로 따로 관리됩니다.', en: 'Already have an Artist Edition account? Just log in with it. Works, subscriptions and rights are kept separately in each edition.' },
     back: { kr: '← 로그인으로', en: '← Back to sign in' },
     termsItem: { kr: '서비스 이용약관', en: 'Terms of Service' },
     privacyItem: { kr: '개인정보처리방침', en: 'Privacy Policy' },
@@ -7166,6 +7585,9 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-link-btn { min-height: 48px;
     'auth/operation-not-allowed': T.appleSoon,
     'archivepro/timeout': { kr: '로그인 창의 응답이 없습니다. 창을 닫고 다시 시도해 주세요.', en: 'The sign-in window did not respond. Close it and try again.' },
     'archivepro/link-pending': T.linkPending,
+    'archivepro/artist-link': { kr: '같은 이메일의 Collector 계정이 이미 있습니다. Collector에서 쓰시던 비밀번호 또는 Google로 한 번 로그인하시면 두 계정이 안전하게 연결됩니다.', en: 'A Collector account with this email already exists. Log in once with your Collector password or Google and the two will be linked safely.' },
+    'archivepro/artist-unverified': { kr: 'Artist Edition 계정의 이메일 인증이 끝나지 않았습니다. Artist Edition에서 인증을 마친 뒤 다시 로그인해 주세요.', en: 'Your Artist Edition email is not verified yet. Verify it in Artist Edition, then log in again.' },
+    'archivepro/artist-unavailable': { kr: 'Artist Edition 계정을 지금 확인할 수 없습니다. 잠시 후 다시 시도해 주세요.', en: 'Your Artist Edition account cannot be checked right now. Please try again shortly.' },
     'auth/unauthorized-domain': { kr: '이 주소에서는 로그인을 사용할 수 없습니다.', en: 'Sign-in is not available on this address.' },
     'collector/standby': T.standby
   };
@@ -7230,35 +7652,30 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-link-btn { min-height: 48px;
     el.textContent = text || '';
     el.classList.toggle('ap-sheet-msg-error', !!isError);
   }
+  function heading(key) { return '<h2 class="ap-sheet-heading ap-sheet-title" tabindex="-1">' + esc(t(key)) + '</h2>'; }
   function legal() {
     if (window.CollectorNative?.enabled) return '<p class="ap-sheet-note ap-sheet-legal"><a class="ap-sheet-link" href="/collector/terms/">' + esc(t('termsItem')) + '</a> · <a class="ap-sheet-link" href="/collector/privacy/">' + esc(t('privacyItem')) + '</a></p>';
-    return '<p class="ap-sheet-note ap-sheet-legal"><a class="ap-sheet-link" href="https://dungzaklab.art/terms/" target="_blank" rel="noopener">' + esc(t('termsItem')) +
-      '</a> · <a class="ap-sheet-link" href="https://dungzaklab.art/privacy/" target="_blank" rel="noopener">' + esc(t('privacyItem')) + '</a></p>';
+    return '<p class="ap-sheet-note ap-sheet-legal"><a class="ap-sheet-link" href="https://dungzaklab.art/collector/terms/" target="_blank" rel="noopener">' + esc(t('termsItem')) +
+      '</a> · <a class="ap-sheet-link" href="https://dungzaklab.art/collector/privacy/" target="_blank" rel="noopener">' + esc(t('privacyItem')) + '</a></p>';
   }
   function busy(btn, on, text) { if (btn) btn.disabled = on; if (text) msg(text); }
 
-  function renderLogin() {
-    frame.setAttribute('aria-label', t('title'));
-    panel.innerHTML =
-      '<label class="ap-sheet-check ap-sheet-age"><input type="checkbox" name="age"> ' + esc(t('age')) + '</label>' +
+  // Google and Apple are the same controls on the log-in and the sign-up view (Artist Edition 1.0.3).
+  function socialHtml() {
+    return '<label class="ap-sheet-check ap-sheet-age"><input type="checkbox" name="age"> ' + esc(t('age')) + '</label>' +
       '<button type="button" class="ap-sheet-btn ap-sheet-google">' + esc(t('google')) + '</button>' +
       '<button type="button" class="ap-sheet-btn ap-sheet-apple" aria-label="' + esc(t('apple')) + '">' + APPLE_LOGO + '<span>' + esc(t('apple')) + '</span></button>' +
-      '<hr class="ap-sheet-sep">' +
-      '<form class="ap-sheet-form ap-sheet-login" novalidate>' +
-      '<input type="email" name="email" placeholder="' + esc(t('email')) + '" aria-label="' + esc(t('email')) + '" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" required>' +
-      '<input type="password" name="password" placeholder="' + esc(t('password')) + '" aria-label="' + esc(t('password')) + '" autocomplete="current-password" required>' +
-      '<label class="ap-sheet-check"><input type="checkbox" name="keep"' + (engine.readKeepSignedIn() ? ' checked' : '') + '> ' + esc(t('keep')) + '</label>' +
-      '<button type="submit" class="ap-sheet-btn">' + esc(t('emailLogin')) + '</button></form>' +
-      '<button type="button" class="ap-sheet-link-btn ap-sheet-signup-link">' + esc(t('signupLink')) + '</button>' +
-      '<button type="button" class="ap-sheet-link-btn ap-sheet-reset">' + esc(t('reset')) + '</button>' +
-      legal() + '<p class="ap-sheet-msg" role="status" aria-live="polite"></p>';
+      '<hr class="ap-sheet-sep">';
+  }
+  function bindSocial(remember, beforeStart) {
     var age = panel.querySelector('input[name=age]');
     function social(method, btn) {
       if (!age.checked) { msg(t('ageNeeded'), true); age.focus(); return; }
       busy(btn, true, t('connecting'));
-      var keep = panel.querySelector('input[name=keep]').checked;
+      var keep = remember();
+      if (beforeStart) beforeStart();
       (window.CollectorNative ? window.CollectorNative.signIn(method,keep,engine) : engine[method]({remember:keep}))
-        .then(after, function (e) { msg(errText(e), true); }).then(function () { busy(btn, false); });
+        .then(after, function (e) { signupDraft = null; msg(errText(e), true); }).then(function () { busy(btn, false); });
     }
     if (window.CollectorNative?.platform) {
       const google = panel.querySelector('.ap-sheet-google'), apple = panel.querySelector('.ap-sheet-apple');
@@ -7282,6 +7699,21 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-link-btn { min-height: 48px;
       if (appleEnabled()) social('appleSignIn', e.currentTarget);
       else msg(t('appleSoon'), true);   // honest: no fake success while Apple web sign-in is not configured
     });
+  }
+
+  function renderLogin() {
+    frame.setAttribute('aria-label', t('title'));
+    panel.innerHTML = heading('title') + (feature('account-link') ? '<p class="ap-sheet-note ap-sheet-one">' + esc(t('oneAccount')) + '</p>' : '') + socialHtml() +
+      '<form class="ap-sheet-form ap-sheet-login" novalidate>' +
+      '<input type="email" name="email" placeholder="' + esc(t('email')) + '" aria-label="' + esc(t('email')) + '" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" required>' +
+      '<input type="password" name="password" placeholder="' + esc(t('password')) + '" aria-label="' + esc(t('password')) + '" autocomplete="current-password" required>' +
+      '<label class="ap-sheet-check"><input type="checkbox" name="keep"' + (engine.readKeepSignedIn() ? ' checked' : '') + '> ' + esc(t('keep')) + '</label>' +
+      '<button type="submit" class="ap-sheet-btn">' + esc(t('emailLogin')) + '</button></form>' +
+      '<div class="ap-sheet-pair"><button type="button" class="ap-sheet-link-btn ap-sheet-find">' + esc(t('findId')) + '</button>' +
+      '<button type="button" class="ap-sheet-link-btn ap-sheet-reset">' + esc(t('reset')) + '</button></div>' +
+      '<button type="button" class="ap-sheet-link-btn ap-sheet-signup-link">' + esc(t('signupLink')) + '</button>' +
+      legal() + '<p class="ap-sheet-msg" role="status" aria-live="polite"></p>';
+    bindSocial(function () { return panel.querySelector('input[name=keep]').checked; });
     panel.querySelector('.ap-sheet-login').addEventListener('submit', function (e) {
       e.preventDefault();
       var f = e.target, btn = f.querySelector('button[type=submit]');
@@ -7290,47 +7722,128 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-link-btn { min-height: 48px;
       engine.signIn({ email: f.email.value, password: f.password.value, remember: f.keep.checked })
         .then(after, function (err) { msg(errText(err), true); }).then(function () { busy(btn, false); f.password.value = ''; });
     });
+    panel.querySelector('.ap-sheet-find').addEventListener('click', function () { show('find'); });
     panel.querySelector('.ap-sheet-reset').addEventListener('click', function () { show('reset'); });
     panel.querySelector('.ap-sheet-signup-link').addEventListener('click', function () { show('signup'); });
   }
 
+  // Collector name (one of the two is enough), optional link, and the two required agreements.
+  function profileFields() {
+    var input = function (type, name, key, extra) {
+      return '<input type="' + type + '" name="' + name + '" placeholder="' + esc(t(key)) + '" aria-label="' + esc(t(key)) + '" ' + extra + '>';
+    };
+    return input('text', 'nameKr', 'nameKr', 'lang="ko" maxlength="80" autocomplete="off"') +
+      input('text', 'nameEn', 'nameEn', 'lang="en" maxlength="80" autocomplete="name"') +
+      '<p class="ap-sheet-note">' + esc(t('nameHint')) + '</p>' +
+      (feature('profile-extended') ? input('url', 'link', 'link', 'maxlength="2048" inputmode="url" autocapitalize="none" spellcheck="false" autocomplete="url"') : '') +
+      '<label class="ap-sheet-check"><input type="checkbox" name="terms"> ' + esc(t('terms')) + '</label>' +
+      '<label class="ap-sheet-check"><input type="checkbox" name="privacy"> ' + esc(t('privacy')) + '</label>';
+  }
+  function readProfile(f, age) {   // null (with the reason shown) or the checked values
+    var stop = function (key, node) { msg(t(key), true); node.focus(); return null; };
+    var link = f.link ? f.link.value.trim() : '', kr = f.nameKr.value.trim(), en = f.nameEn.value.trim();
+    if (!age.checked) return stop('ageNeeded', age);
+    if (!kr && !en) return stop('nameNeeded', mode() === 'en' ? f.nameEn : f.nameKr);
+    if (link && window.CollectorPrimaryLink && window.CollectorPrimaryLink.buildFromRaw({ url: link }).error) return stop('linkBad', f.link);
+    if (!f.terms.checked) return stop('consentNeeded', f.terms);
+    if (!f.privacy.checked) return stop('consentNeeded', f.privacy);
+    return { kr: kr, en: en, link: link };
+  }
+  var signupDraft = null;   // agreements already ticked before Google/Apple opened; kept in memory only
+
   function renderSignup() {
     frame.setAttribute('aria-label', t('signupLink'));
-    panel.innerHTML =
+    panel.innerHTML = heading('signupLink') + socialHtml() +
       '<form class="ap-sheet-form ap-sheet-signup" novalidate>' +
       '<input type="email" name="email" placeholder="' + esc(t('email')) + '" aria-label="' + esc(t('email')) + '" autocomplete="email" inputmode="email" autocapitalize="none" required>' +
       '<input type="password" name="password" placeholder="' + esc(t('passwordNew')) + '" aria-label="' + esc(t('passwordNew')) + '" autocomplete="new-password" minlength="6" required>' +
       '<input type="password" name="confirm" placeholder="' + esc(t('passwordConfirm')) + '" aria-label="' + esc(t('passwordConfirm')) + '" autocomplete="new-password" minlength="6" required>' +
-      '<label class="ap-sheet-check"><input type="checkbox" name="age"> ' + esc(t('age')) + '</label>' +
-      '<label class="ap-sheet-check"><input type="checkbox" name="terms"> ' + esc(t('terms')) + '</label>' +
-      '<label class="ap-sheet-check"><input type="checkbox" name="privacy"> ' + esc(t('privacy')) + '</label>' +
-      '<button type="submit" class="ap-sheet-btn">' + esc(t('signupBtn')) + '</button></form>' +
-      '<p class="ap-sheet-note">' + esc(t('signupNote')) + '</p>' + legal() +
-      '<button type="button" class="ap-sheet-link-btn ap-sheet-back">' + esc(t('back')) + '</button>' +
+      profileFields() + '<button type="submit" class="ap-sheet-btn">' + esc(t('signupBtn')) + '</button></form>' +
+      (feature('account-link') ? '<p class="ap-sheet-note">' + esc(t('signupNote')) + '</p>' : '') + legal() +
+      '<button type="button" class="ap-sheet-link-btn ap-sheet-back">' + esc(t('haveAccount')) + '</button>' +
       '<p class="ap-sheet-msg" role="status" aria-live="polite"></p>';
-    panel.querySelector('.ap-sheet-signup').addEventListener('submit', function (e) {
+    var form = panel.querySelector('.ap-sheet-signup'), age = panel.querySelector('input[name=age]');
+    bindSocial(function () { return true; }, function () {
+      signupDraft = { kr: form.nameKr.value.trim(), en: form.nameEn.value.trim(), link: form.link ? form.link.value.trim() : '', terms: form.terms.checked, privacy: form.privacy.checked };
+    });
+    form.addEventListener('submit', function (e) {
       e.preventDefault();
       var f = e.target, btn = f.querySelector('button[type=submit]');
       if (btn.disabled) return;
-      if (f.password.value !== f.confirm.value) { msg(t('pwMismatch'), true); return; }
-      if (!f.age.checked) { msg(t('ageNeeded'), true); return; }
-      if (!f.terms.checked || !f.privacy.checked) { msg(t('consentNeeded'), true); return; }
+      if (f.password.value !== f.confirm.value) { msg(t('pwMismatch'), true); f.confirm.focus(); return; }
+      var values = readProfile(f, age);
+      if (!values) return;
       busy(btn, true, t('signingUp'));
       engine.register({ email: f.email.value, password: f.password.value, consent: true })
-        .then(after, function (err) { msg(errText(err), true); }).then(function () { busy(btn, false); });
+        .then(function (s) { if (engine.saveSignup && s && /^(?:authenticated|verification-required)$/.test(s.status)) engine.saveSignup(values); return after(s); },
+          function (err) { msg(errText(err), true); }).then(function () { busy(btn, false); });
     });
+    panel.querySelector('.ap-sheet-back').addEventListener('click', function () { show('login'); });
+  }
+
+  // A new Google/Apple account: the same confirmation as the e-mail form, once, before the collection opens.
+  function renderConsent() {
+    frame.setAttribute('aria-label', t('finishTitle'));
+    panel.innerHTML = heading('finishTitle') + '<p class="ap-sheet-intro">' + esc(t('finishIntro')) + '</p>' +
+      '<form class="ap-sheet-form ap-sheet-consent" novalidate><label class="ap-sheet-check"><input type="checkbox" name="age"> ' + esc(t('age')) + '</label>' +
+      profileFields() + '<button type="submit" class="ap-sheet-btn">' + esc(t('finishBtn')) + '</button></form>' + legal() +
+      '<button type="button" class="ap-sheet-link-btn ap-sheet-cancel">' + esc(t('cancelSignup')) + '</button>' +
+      '<p class="ap-sheet-msg" role="status" aria-live="polite"></p>';
+    var f = panel.querySelector('.ap-sheet-consent');
+    if (signupDraft) {
+      f.age.checked = true; f.nameKr.value = signupDraft.kr; f.nameEn.value = signupDraft.en; if (f.link) f.link.value = signupDraft.link;
+      f.terms.checked = signupDraft.terms; f.privacy.checked = signupDraft.privacy;
+    }
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var values = readProfile(f, f.age);
+      if (!values) return;
+      engine.saveSignup(values);
+      signupDraft = null; view = 'login';
+      close();
+      window.dispatchEvent(new CustomEvent('collector:signup-saved'));
+    });
+    panel.querySelector('.ap-sheet-cancel').addEventListener('click', leaveConsent);
+  }
+  function leaveConsent() { signupDraft = null; view = 'login'; engine.signOut().then(function () { close(); }, function (e) { msg(errText(e), true); }); }
+  function askConsent() {   // true when the confirmation is on screen
+    if (!engine.needsConsent) return Promise.resolve(false);
+    return engine.needsConsent().then(function (need) {
+      if (!need) return false;
+      if (frame.hidden) open('consent'); else if (view !== 'consent') show('consent');
+      return true;
+    });
+  }
+
+  function renderFind() {
+    frame.setAttribute('aria-label', t('findId'));
+    panel.innerHTML = heading('findId') + '<p class="ap-sheet-intro">' + esc(t('idHint')) + '</p><p class="ap-sheet-intro">' + esc(t('findIntro')) + '</p>' +
+      '<p class="ap-sheet-note">' + esc(t('findHelp')) + ' <a class="ap-sheet-link" href="https://dungzaklab.art/collector/support/"' +
+      (window.CollectorNative?.platform ? '' : ' target="_blank" rel="noopener"') + '>' + esc(t('support')) + '</a></p>' +
+      '<button type="button" class="ap-sheet-link-btn ap-sheet-reset">' + esc(t('reset')) + '</button>' +
+      '<button type="button" class="ap-sheet-link-btn ap-sheet-back">' + esc(t('back')) + '</button>' +
+      '<p class="ap-sheet-msg" role="status" aria-live="polite"></p>';
+    panel.querySelector('.ap-sheet-reset').addEventListener('click', function () { show('reset'); });
     panel.querySelector('.ap-sheet-back').addEventListener('click', function () { show('login'); });
   }
 
   function renderReset() {
     frame.setAttribute('aria-label', t('reset'));
-    panel.innerHTML =
+    panel.innerHTML = heading('reset') +
       '<p class="ap-sheet-intro">' + esc(t('idHint')) + '<br>' + esc(t('resetIntro')) + '</p>' +
       '<form class="ap-sheet-form ap-sheet-reset-form" novalidate>' +
       '<input type="email" name="email" placeholder="' + esc(t('email')) + '" aria-label="' + esc(t('email')) + '" autocomplete="email" inputmode="email" autocapitalize="none" required>' +
       '<button type="submit" class="ap-sheet-btn">' + esc(t('resetSend')) + '</button></form>' +
+      (engine.requestArtistReset ? '<button type="button" class="ap-sheet-link-btn ap-sheet-artist-reset">' + esc(t('artistReset')) + '</button>' : '') +
       '<button type="button" class="ap-sheet-link-btn ap-sheet-back">' + esc(t('back')) + '</button>' +
       '<p class="ap-sheet-msg" role="status" aria-live="polite"></p>';
+    var artistReset = panel.querySelector('.ap-sheet-artist-reset');
+    if (artistReset) artistReset.addEventListener('click', function () {
+      var field = panel.querySelector('.ap-sheet-reset-form').email;
+      if (!field.value.trim() || !field.checkValidity()) { msg(t('auth/invalid-email', ERR), true); field.focus(); return; }
+      busy(artistReset, true);
+      engine.requestArtistReset({ email: field.value }).then(function () { msg(t('resetSent')); }, function (err) { msg(errText(err), true); }).then(function () { busy(artistReset, false); });
+    });
     panel.querySelector('.ap-sheet-reset-form').addEventListener('submit', function (e) {
       e.preventDefault();
       var f = e.target, btn = f.querySelector('button[type=submit]');
@@ -7368,6 +7881,10 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-link-btn { min-height: 48px;
   }
 
   function after(s) {
+    if (s && s.status === 'authenticated') return askConsent().then(function (asked) { if (!asked) finish(s); });
+    finish(s);
+  }
+  function finish(s) {
     if (s && s.status === 'authenticated' && s.linked === 'failed') { msg(t('linkFailed'), true); setTimeout(close, 2500); return; }
     if (s && s.status === 'authenticated' && s.linked === 'ok') { msg(t('linked')); setTimeout(close, 1800); return; }
     if (s && s.status === 'authenticated') { close(); return; }
@@ -7379,7 +7896,7 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-link-btn { min-height: 48px;
 
   function render() {
     closeBtn.setAttribute('aria-label', t('close'));
-    ({ login: renderLogin, signup: renderSignup, reset: renderReset, verify: renderVerify }[view] || renderLogin)();
+    ({ login: renderLogin, signup: renderSignup, reset: renderReset, verify: renderVerify, find: renderFind, consent: renderConsent }[view] || renderLogin)();
     if (engine.standby) {   // ELSOL 2026-12-15: clear status while Collector sign-in is on standby
       var note = document.createElement('p');
       note.className = 'ap-sheet-note ap-sheet-standby';
@@ -7389,7 +7906,7 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-link-btn { min-height: 48px;
     }
     panel.scrollTop = 0;
   }
-  function show(v) { view = v; render(); var first = panel.querySelector('input, button:not([disabled])'); if (first) first.focus(); }
+  function show(v) { view = v; render(); var first = panel.querySelector('.ap-sheet-title, input, button:not([disabled])'); if (first) first.focus(); }
 
   // ELSOL 2026-12-15 AUTHENTICATION FINAL 05: follow the visible viewport (Safari address bar, on-screen keyboard,
   // split view) so the sheet's bottom is never cut off; the panel scrolls inside when Aa 100–400% needs more room.
@@ -7417,13 +7934,16 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-link-btn { min-height: 48px;
     document.documentElement.classList.add('ap-sheet-open');
     fitViewport();
     show(v || 'login');
+    window.dispatchEvent(new CustomEvent('collector:auth-sheet', { detail: 'open' }));
   }
   function close() {
     if (frame.hidden) return;
+    if (view === 'consent') { leaveConsent(); return; }   // closing without the confirmation leaves the new account signed out
     frame.hidden = true; shade.hidden = true;
     document.documentElement.classList.remove('ap-sheet-open');
     var aa = document.getElementById('aa-settings');
     if (aa && aaHome) { aaHome.parent.insertBefore(aa, aaHome.next); aaHome = null; }
+    window.dispatchEvent(new CustomEvent('collector:auth-sheet', { detail: 'closed' }));
     if (returnFocus && returnFocus.isConnected) returnFocus.focus();
   }
   closeBtn.addEventListener('click', close);
@@ -7455,7 +7975,10 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-link-btn { min-height: 48px;
     open(target);
   }, true);
   engine.onChange(function (s) {
-    if (!frame.hidden && s.status === 'authenticated' && view !== 'verify' && !(engine.linkPending && engine.linkPending())) close();
+    if (s.status !== 'authenticated') return;
+    askConsent().then(function (asked) {
+      if (!asked && !frame.hidden && view !== 'verify' && view !== 'consent' && !(engine.linkPending && engine.linkPending()) && !(engine.artistLinkPending && engine.artistLinkPending())) close();
+    });
   });
 
   // 2026-12-12: explain a failed Google/Apple redirect (e.g. same e-mail on another sign-in method — never merged automatically).
@@ -7629,7 +8152,10 @@ window.CollectorPrimaryLink = (function () {
 // Only bundled into Collector. The shared Artist engine keeps its original behavior.
 (function () {
   'use strict';
-  const host = location.origin === 'https://dungzaklab.art';
+  // Local automated tests only: the same calls against the Functions emulator (?archivepro-functions=<port>).
+  const testPort = /^(?:localhost|127\.0\.0\.1)$/.test(location.hostname) && /^\d{2,5}$/.test(new URLSearchParams(location.search).get('archivepro-functions') || '')
+    ? Number(new URLSearchParams(location.search).get('archivepro-functions')) : 0;
+  const host = location.origin === 'https://dungzaklab.art' || testPort > 0;
   const root = host && /^\/collector(?:\/(?:index\.html)?)?$/.test(location.pathname);
   const ios = root && window.webkit?.messageHandlers?.CollectorIOS;
   const android = root && window.CollectorAndroid;
@@ -7663,16 +8189,21 @@ window.CollectorPrimaryLink = (function () {
     });
   }
   const app = () => window.firebase.app('archivepro-collector');
+  function callable() {
+    const functions = app().functions('us-east1');
+    if (testPort) functions.useEmulator('127.0.0.1', testPort);
+    return functions.httpsCallable('collectorGateway');
+  }
   const current = () => window.archiveProAuthUi?.uid?.();
   const same = uid => { if (!uid || current() !== uid) throw error('auth/user-mismatch'); };
   async function readPage(slug) {
     if (!host || !enabled) throw error('unavailable');
-    return (await app().functions('us-east1').httpsCallable('collectorGateway')({action:'readPage',slug})).data;
+    return (await callable()({action:'readPage',slug})).data;
   }
   async function gateway(action, fields = {}, uid = current()) {
     if (!enabled || !host) throw error('unavailable');
     same(uid);
-    const result = await app().functions('us-east1').httpsCallable('collectorGateway')({...fields, action, expectedUid:uid});
+    const result = await callable()({...fields, action, expectedUid:uid});
     same(uid);
     return result.data;
   }
@@ -8827,6 +9358,8 @@ let query = '';
 let kind = 'all';
 // ELSOL 2026-12-15 unified search: 'all' | 'unfiled' | a Collection ID (collector-search.js). Kept while the viewer is open.
 let collectionScope = 'all';
+// ELSOL 2026-12-25: order of the owner's work list on screen only. Stored works and collection order never change.
+let workSort = 'default';
 let pdfSelection = new Set();
 let previewItem;
 let viewerTrigger;
@@ -9000,8 +9533,10 @@ function ensureCloud(generation) {
 function cloudMessage(error) {
   if (error?.code === 'version-conflict') return t('다른 기기에서 먼저 저장했습니다. 최신 내용을 불러왔으니 다시 시도해 주세요.',
     'Another device saved first. The latest version is loaded; please try again.');
-  if (error?.code === 'unavailable' || error?.code === 'storage/retry-limit-exceeded' || !navigator.onLine)
-    return t('네트워크에 연결할 수 없어 저장하지 않았습니다. 연결 후 다시 시도해 주세요.', 'No network connection, so nothing was saved. Try again when online.');
+  if (error?.code === 'unavailable' || error?.code === 'storage/retry-limit-exceeded' || (typeof navigator !== 'undefined' && navigator.onLine === false))
+    return t('인터넷 연결을 확인해 주세요. 연결되면 다시 시도해 주세요.', 'Check your internet connection, then try again.');
+  if (['permission-denied', 'storage/unauthorized'].includes(error?.code)) return t('이 계정은 아직 작품을 등록하거나 수정할 수 없습니다. 관리 메뉴의 ‘구독 및 계정 관리’에서 이용 상태를 확인해 주세요.',
+    'This account cannot add or edit artworks yet. Check your access under Manage → Subscription and account.');
   return '';
 }
 async function commitCloud(update) {
@@ -9013,7 +9548,14 @@ async function commitCloud(update) {
       throw new Error(t('작업공간이 변경되었습니다. 다시 열어 주세요.', 'The workspace changed. Please reopen it.'));
     }
   };
+  // Two saves of this same page wait for each other (e.g. the sign-up details and a first artwork saved at once), so the page
+  // never reports its own save as a change made on another device. Changes from other devices are still refused.
+  const before = commitCloud.last;
+  let release;
+  commitCloud.last = new Promise(done => { release = done; });
+  await before;
   try {
+    checkOwner();
     const current = await window.archiveProCloud.workspace.read();
     checkOwner();
     if (current.version !== cloudVersion) {
@@ -9032,9 +9574,10 @@ async function commitCloud(update) {
         state = toApp({profile: latest.profile, works: latest.works}); } catch {}
     }
     const message = cloudMessage(error);
-    throw message ? new Error(message) : error;
-  }
+    throw message ? Object.assign(new Error(message), {offline: isOffline(error)}) : error;
+  } finally { release(); }
 }
+const isOffline = error => error?.offline === true || error?.code === 'unavailable' || error?.code === 'storage/retry-limit-exceeded' || (typeof navigator !== 'undefined' && navigator.onLine === false);
 const BROWSER_OWNER_KEY = 'archivepro-collector-browser-moved-to';
 async function openCloudWorkspace() {
   const generation = authGeneration;
@@ -9114,7 +9657,9 @@ const go = page => button('navigate', label(page), page);
 const actions = (...items) => '<div class="actions">' + items.join('') + '</div>';
 const heading = page => '<h2>' + label(page) + '</h2>';
 const notice = txt => '<p class="notice">' + txt + '</p>';
-const empty = () => notice(t('표시할 작품이 없습니다.', 'No works to display.'));
+const empty = () => active === 'collection' && localMode && !collectionView.id && !state.works.some(item => !item.trashedAt)
+  ? '<div class="cs-empty first-work"><p>' + t('아직 등록된 작품이 없습니다.<br>첫 작품을 등록해 보세요.', 'No artworks yet.<br>Register your first artwork.') + '</p></div>'   // the one register button is right above, in the page toolbar
+  : notice(t('표시할 작품이 없습니다.', 'No works to display.'));
 // ELSOL 2026-12-15 (03): a search or filter that finds nothing says so and offers its reset right there.
 const emptyResults = () => query.trim() || kind !== 'all' || (active === 'collection' && collectionScope !== 'all')
   ? '<div class="cs-empty" role="status"><p>' + t('검색 조건과 일치하는 작품이 없습니다. 다른 검색어로 찾거나 검색을 초기화해 주세요.',
@@ -9212,8 +9757,41 @@ function paintAccountBar() {
 // (goMyArchive): straight to this account's own archive (UID-bound cloud workspace), or back to its start when already
 // there. My Archive is hidden inside one's own archive. Shown only for a confirmed Collector account.
 const identityReady = () => cloudAvailable();
+// Features that wait for the revised privacy policy (build.py --features). A missing mark means off; tests without a page see them on.
+const FEATURES = typeof document === 'undefined' || !document.querySelector ? null : String(document.querySelector('meta[name="collector-features"]')?.content || '').split(/\s+/);
+const feature = name => !FEATURES || FEATURES.includes(name);
 const inOwnArchive = () => localMode && cloudLoaded;
+// ELSOL 2026-12-25: what a new collector entered while creating the account (names, optional link, time of the age and
+// terms confirmation). Kept for this UID on this device until it can be written to the account workspace: the server
+// accepts workspace writes only while the account may manage a collection, and that policy is unchanged.
+const SIGNUP_KEY = 'collector.signup.v1.';
+function signupRecord(owner = window.archiveProAuthUi?.uid?.() || '') {
+  try {
+    const saved = owner ? JSON.parse(localStorage.getItem(SIGNUP_KEY + owner) || 'null') : null;
+    return saved && typeof saved === 'object' ? saved : null;
+  } catch { return null; }
+}
+const signupName = () => { const name = signupRecord()?.name; return name?.kr || name?.en ? {kr: String(name.kr || ''), en: String(name.en || '')} : null; };
+const hasName = profile => Boolean(profile?.name?.kr?.trim() || profile?.name?.en?.trim());
+async function applySignup() {
+  const owner = window.archiveProAuthUi?.uid?.() || '';
+  const record = signupRecord(owner);
+  if (!record || record.applied || !cloudLoaded) return;
+  const link = window.CollectorPrimaryLink?.buildFromRaw({url: record.link || ''}).primaryLink;
+  try {
+    await commit(current => {
+      const profile = current.profile || {id: uid(), name: {kr: '', en: ''}, title: {kr: '', en: ''}, bio: {kr: '', en: ''}, country: '', public: false, avatar: ''};
+      return {...current, profile: {...profile, name: hasName(profile) ? profile.name : signupName() || profile.name,
+        ...(!profile.primaryLink && link?.url ? {primaryLink: link} : {}), ...(record.consent && feature('profile-extended') ? {consent: record.consent} : {})}};
+    });
+    localStorage.setItem(SIGNUP_KEY + owner, JSON.stringify({consent: record.consent, applied: true}));
+  } catch { /* not allowed or offline: the record stays and is tried again the next time the collection opens */ }
+}
 function identityProfile() {
+  const profile = savedIdentityProfile();
+  return profile !== undefined && !hasName(profile) && signupName() ? {...(profile || {}), name: signupName()} : profile;
+}
+function savedIdentityProfile() {
   if (inOwnArchive()) return state.profile;
   const current = window.archiveProAuthUi?.uid?.() || '';
   return current && ownProfileUid === current ? ownProfile : undefined;
@@ -9227,7 +9805,7 @@ async function loadOwnProfile(generation) {
   catch { return; } // unreadable: the header keeps 내 아카이브 only, never a guessed name or the e-mail
   if (generation !== authGeneration || owner !== window.archiveProAuthUi?.uid?.()) return;
   ownProfile = profile; ownProfileUid = owner;
-  collectorNameBar();
+  collectorNameBar(); accountBar();
 }
 function collectorNameBar() { return chrome(paintNameBar); }
 function paintNameBar() {
@@ -9244,11 +9822,11 @@ function paintNameBar() {
     // 내 아카이브로 이동 · Go to My Archive. The logo and the 내 아카이브 button go to the own archive directly.
     const name = headerName(profile?.name || {});
     html = (name ? '<h2 class="collector-name-heading"><button type="button" class="collector-name-text" data-action="navigate" data-id="manage" aria-label="' +
-        h(plainText(name) + ' · ' + t('관리 메뉴 열기', 'Open manage menu')) + '">' + name + '</button></h2>'
+        h(plainText(name) + ' · ' + t('관리 메뉴 열기', 'Open manage menu')) + '">' + name + '<span class="name-menu" aria-hidden="true">☰</span></button></h2>'
       : profile === undefined && !own ? '' // still reading: no placeholder, never the e-mail
       : '<button type="button" class="collector-name-setup" data-action="navigate" data-id="profile">' +
         t('컬렉터 이름을 등록해 주세요', 'Add your collector name') + '</button>') +
-      (own ? '' : '<button type="button" class="my-archive" data-action="my-archive">' + t('내 아카이브', 'My Archive') + '</button>');
+      (own ? '' : '<button type="button" class="my-archive" data-action="my-archive">' + t('내 컬렉션', 'My Collection') + '</button>');
   }
   // Repaint only when something changed, so VoiceOver/TalkBack do not re-announce the same name on every screen.
   const memo = box.dataset || box; // plain test doubles have no dataset
@@ -9299,7 +9877,7 @@ function render(focus = false) {
 function brandLabel() { chrome(paintBrandLabel); }
 function paintBrandLabel() {
   byId('collector-home-reset')?.setAttribute('aria-label', 'Collector Edition · ' + (identityReady()
-    ? (inOwnArchive() ? t('내 아카이브 처음 화면으로', 'Back to the start of My Archive') : t('내 아카이브로 이동', 'Go to My Archive'))
+    ? (inOwnArchive() ? t('내 컬렉션 처음 화면으로', 'Back to the start of My Collection') : t('내 컬렉션으로 이동', 'Go to My Collection'))
     : localMode ? t('홈 화면 초기화', 'Reset and return home') : t('대표 공개 컬렉션으로 이동', 'Go to Public Collection')));
 }
 function paintScreen() {
@@ -9316,17 +9894,27 @@ function paintScreen() {
     collectorLinkButton());
   const screens = {home, cosmos, collection, add, pdf, profile, settings, auth, preview, manage, admin: adminScreen,
     mypage: myPageScreen, publicpage: publicPageScreen, weblink: weblinkScreen};
+  const kept = keepEntries();
   clearUploadPreviews();
   main.innerHTML = screens[active]();
   if (active === 'add') {
     const form = byId('art-form');
     if (form) artworkForms.set(form, artworkContext());
-    refreshCollectionPicker(form);
+    if (entryForm()) {
+      if (kept) {
+        for (const saved of kept.entries) restoreEntry(saved);
+        if (kept.stamp) form.dataset.draftStamp = kept.stamp;
+        form.dataset.dirty = 'true';
+      }
+      startEntries(form);
+      refreshEntries(form);
+      if (kept) queueAutosave(); else void resumeAuto(form);
+    } else refreshCollectionPicker(form);
   }
   if (active === 'cosmos' || active === 'collection' || active === 'pdf') updateResults();
   if (active === 'profile' || active === 'preview') setQR();
   if (active === 'mypage' || active === 'publicpage') afterPublicRender();
-  if (active === 'mypage') void paintPermanentUrl();
+  if (active === 'mypage') { void paintPermanentUrl(); void paintCosmosOwn(); }
   if (viewer.open && previewItem) drawViewer(previewItem);
 }
 
@@ -9548,8 +10136,11 @@ async function refreshServices() {
   const browserPreviewOnly = localMode && !cloudLoaded && !serverWorkspace;
   const freshSignIn = cloudAvailable() && signInIntent(true);
   const keptPage = cloudAvailable() ? ownArchiveSession() : '';
-  if ((freshSignIn || keptPage) && (!localMode || browserPreviewOnly) && !requestedPublic && !requestedPreview && !requestedCollectorSlug) {
-    await enterLocal(freshSignIn ? (['auth', 'home'].includes(active) ? 'home' : active) : keptPage);
+  // ELSOL 2026-12-25 (directive 06, Artist Edition parity): a signed-in collector always lands in their own collection —
+  // its first screen after a sign-in or a restart, the page they were on after a reload of the same tab.
+  const ownFirst = publicEntry && cloudAvailable();
+  if ((freshSignIn || keptPage || ownFirst) && (!localMode || browserPreviewOnly) && !requestedPublic && !requestedPreview && !requestedCollectorSlug) {
+    await enterLocal(freshSignIn || !keptPage ? 'home' : keptPage);
     if (generation !== authGeneration) return;
   }
   if (cloudAvailable() && !inOwnArchive()) void loadOwnProfile(generation);
@@ -9575,7 +10166,10 @@ async function refreshServices() {
 }
 // ELSOL 2026-12-15 (identity 06): until the first session check answers, the header holds its sign-in area still
 // (no SIGN IN that turns into a name a moment later). A safety timer releases it if the check never answers.
-function authSettled() { if (document.documentElement.dataset) delete document.documentElement.dataset.authPending; }
+function authSettled() {
+  if (document.documentElement.dataset) delete document.documentElement.dataset.authPending;
+  if (typeof CustomEvent === 'function') window.dispatchEvent?.(new CustomEvent('collector:auth-settled')); // entry-gate.js
+}
 
 // ===== ELSOL 2026-12-15 · SUPER ADMIN & MANAGEMENT UI (Collector) ==========================================
 // Role = custom claim of this account in the Collector Firebase project (role: super_admin | admin), set only by the
@@ -9623,7 +10217,10 @@ async function refreshAdminRole(generation) {
   if (before !== adminRole || ['manage', 'admin', 'home', 'settings'].includes(active)) render();
   else accountBar();
 }
+// The collector's own name in the header already opens the manage menu; a second button is shown only while there is no name.
+const headerNamed = () => identityReady() && Boolean(headerName(identityProfile()?.name || {}));
 function manageButton() {
+  if (headerNamed()) return '';
   return '<button type="button" class="manage-entry" data-action="navigate" data-id="manage" aria-haspopup="dialog">' + t('관리 메뉴', 'Manage') + '</button>';
 }
 const fmtDate = value => {
@@ -9674,19 +10271,19 @@ function manageMenuHtml() {
   const who = '<section class="md-account" aria-label="' + h(t('로그인한 계정', 'Signed-in account')) + '">' +
     (name ? '<p class="md-name">' + name + '</p>' : '') +
     (email ? '<p class="md-email">' + h(email) + '</p>' : '') +
-    '<p class="md-role' + (isAdminRole() ? ' md-role-admin' : '') + '">' + t('권한', 'Role') + ': <strong>' + h(roleName(adminRole)) + '</strong></p></section>';
+    (isAdminRole() ? '<p class="md-role md-role-admin"><strong>' + t('관리자 계정', 'Administrator') + '</strong></p>' : '') + '</section>';
   const items = MANAGE_ITEMS.map(([page, focus, kr, en]) => menuRow((page === 'my-qr' ? 'data-action="my-qr" data-id=""' : 'data-action="navigate" data-id="' + page + '"') +
     (focus ? ' data-focus="' + focus + '"' : ''), page === 'weblink' && ownPrimaryLink() ? t(kr, en) + ' <span class="md-sub">' + h(ownPrimaryLink().display) + '</span>' : t(kr, en))).join('');
-  const admin = isAdminRole() ? '<section class="md-admin" aria-labelledby="md-admin-title"><h3 id="md-admin-title" class="md-group">' +
-    t('시스템 관리', 'System administration') + '</h3><ul class="md-list">' +
-    ADMIN_TABS.map(([tab, kr, en]) => menuRow('data-action="admin-tab" data-id="' + tab + '"', t(kr, en), 'md-admin-item')).join('') + '</ul></section>' : '';
+  const admin = isAdminRole() ? '<details class="md-admin"><summary id="md-admin-title" class="md-group">' +
+    t('시스템 관리', 'System administration') + '</summary><ul class="md-list" aria-labelledby="md-admin-title">' +
+    ADMIN_TABS.map(([tab, kr, en]) => menuRow('data-action="admin-tab" data-id="' + tab + '"', t(kr, en), 'md-admin-item')).join('') + '</ul></details>' : '';
   const foot = '<ul class="md-list md-foot">' +
     menuRow('data-action="manage-view" data-id="account"', t('구독 및 계정 관리', 'Subscription and account')) +
     '<li class="md-row"><a class="md-item" href="https://dungzaklab.art/">' + h(labHomeLabel()) + '</a></li>' +
     (connectedAuth.capabilities.signOut ? menuRow('data-action="sign-out"', t('로그아웃', 'Sign out'), 'md-signout') : '') + '</ul>';
   return who + '<ul class="md-list md-main">' +
-    (identityReady() ? menuRow('data-action="my-archive"', t('내 아카이브로 이동', 'Go to My Archive'), 'md-my-archive') : '') +
-    items + '</ul>' + admin + foot;
+    (identityReady() ? menuRow('data-action="my-archive"', t('내 컬렉션으로 이동', 'Go to My Collection'), 'md-my-archive') : '') +
+    items + '</ul>' + foot + admin;   // ELSOL 2026-12-25: 13 collector items first; administration is a separate closed group
 }
 function accountPanelHtml() {
   const access = ownAccess === undefined ? t('확인 중', 'Checking') : accessLabel(ownAccess);
@@ -9846,7 +10443,51 @@ function publicProfileFrom(page) {
   const own = state.profile || {};
   const filled = v => Boolean(String(v?.kr || '').trim() || String(v?.en || '').trim());
   return {name: pairOf(filled(own.name) ? own.name : page?.profile?.name), bio: {kr: String((filled(own.bio) ? own.bio : page?.profile?.bio)?.kr || '').slice(0, 600),
-    en: String((filled(own.bio) ? own.bio : page?.profile?.bio)?.en || '').slice(0, 600)}};
+    en: String((filled(own.bio) ? own.bio : page?.profile?.bio)?.en || '').slice(0, 600)},
+    philosophy: {kr: String(own.philosophy?.kr || '').slice(0, 1000), en: String(own.philosophy?.en || '').slice(0, 1000)}};
+}
+// COSMOS on or off for all of one's works at once. Taking them out always works, with or without a subscription.
+let cosmosOwn;
+async function paintCosmosOwn() {
+  const box = byId('cosmos-own'), bridge = window.CollectorNative;
+  if (!box || !bridge?.enabled) return;
+  const owner = window.archiveProAuthUi?.uid?.();
+  try { cosmosOwn = await bridge.gateway('cosmosStatus'); } catch { cosmosOwn = null; }
+  if (box !== byId('cosmos-own') || owner !== window.archiveProAuthUi?.uid?.()) return;
+  const owned = cosmosChoices(), waiting = owned.filter(item => item.public && !item.cosmosConsent).length;
+  const state0 = !cosmosOwn ? t('COSMOS 상태를 확인하지 못했습니다. 잠시 후 다시 열어 주세요.', 'Could not check COSMOS. Please open this page again shortly.')
+    : cosmosOwn.hidden ? t('내 작품을 모두 내린 상태입니다.', 'All your artworks are withdrawn.')
+    : cosmosOwn.review === 'pending' ? t('운영자가 첫 공개를 확인하고 있습니다. 확인이 끝나면 COSMOS에 나타납니다.', 'An operator is reviewing your first publication. It appears in COSMOS once approved.')
+    : cosmosOwn.review === 'refused' ? t('COSMOS 공개가 승인되지 않았습니다. 문의 페이지로 연락해 주세요.', 'Publication in COSMOS was not approved. Please contact support.')
+    : cosmosOwn.count ? t('COSMOS에 작품 ' + cosmosOwn.count + '점이 공개되어 있습니다.', cosmosOwn.count + ' of your artworks are shown in COSMOS.')
+    : t('COSMOS에 공개된 작품이 없습니다.', 'None of your artworks are in COSMOS.');
+  chrome(() => { box.innerHTML = '<h3>COSMOS</h3><p>' + state0 + '</p>' +
+    (cosmosOwn?.waiting ? notice(t('확인 중인 작품 ' + cosmosOwn.waiting + '점', cosmosOwn.waiting + ' artworks are being reviewed')) : '') + (cosmosOwn?.refused ? notice(t('승인되지 않은 작품 ' + cosmosOwn.refused + '점 · 작품 정보를 고치면 다시 확인합니다.', cosmosOwn.refused + ' artworks were not approved. Edit their details to have them reviewed again.')) : '') +
+    (cosmosOwn && (cosmosOwn.hidden || cosmosOwn.count) ? actions(button('cosmos-visibility', cosmosOwn.hidden ? t('COSMOS에 다시 공개', 'Show in COSMOS again') : t('COSMOS에서 모두 내리기', 'Withdraw all from COSMOS'), cosmosOwn.hidden ? 'show' : 'hide')) : '') +
+    (!cosmosOwn || cosmosOwn.hidden || !cloudLoaded ? '' : !owned.length ? notice(t('이미지가 있는 소장 작품을 등록하면 여기에서 공개할 작품을 고를 수 있습니다.', 'Register an owned artwork with an image to choose it here.'))
+      : '<form id="cosmos-form" class="form-grid"><fieldset class="pub-works"><legend>' + t('COSMOS에 공개할 작품', 'Artworks to show in COSMOS') + '</legend>' +
+      (waiting ? notice(t('예전에 공개로 표시한 작품 ' + waiting + '점은 COSMOS 공개 동의가 아직 없습니다. 공개하려면 다시 선택해 주세요.', waiting + ' artworks were marked public before COSMOS consent existed. Select them again to show them.')) : '') +
+      owned.map(item => '<label class="pub-work"><input type="checkbox" name="work" value="' + h(item.id) + '"' + (item.public && item.cosmosConsent && item.rights ? ' checked' : '') + '> ' +
+        '<span class="art-code">' + h(item.code || '') + '</span> ' + (titleOf(item) || untitled()) + (item.public && !item.cosmosConsent ? ' <small>' + t('다시 동의 필요', 'Consent needed') + '</small>' : '') + '</label>').join('') +
+      '</fieldset><label><input type="checkbox" name="rights"> ' + t('선택한 작품의 이미지를 공개할 권한이 있습니다. 작품을 소장한 것만으로 이미지 공개 권한이 생기지는 않습니다.', 'I have the right to publish images of the selected artworks. Owning a work does not by itself give that right.') + '</label>' +
+      '<p class="form-hint">' + t('누구나 볼 수 있는 정보: 이미지, 작품명, 작가, 재료, 크기, 연도, 국가, 설명, 내 이름·소개·소장 철학·국가. 구입 정보·메모·문서는 공개되지 않습니다.', 'Anyone can see: image, title, artist, medium, size, year, country, description, and your name, bio, collecting philosophy and country. Purchase details, notes and documents are never shown.') +
+      (state.profile?.public ? '' : ' ' + t('저장하면 ‘내 컬렉터 이야기’도 공개됩니다.', 'Saving also publishes My Collector Story.')) + '</p>' +
+      '<div class="actions"><button type="submit">' + t('저장', 'Save') + '</button></div></form>'); });
+}
+const cosmosChoices = () => (state.works || []).filter(item => !item.trashedAt && item.kind === 'owned' && !item.referenceId && !item.referenceKey && item.image);
+// One screen for every artwork: what is ticked is shown, what is unticked leaves COSMOS. Nothing is ticked beforehand without consent.
+async function saveCosmosChoice(form) {
+  const data = new FormData(form), ids = new Set(data.getAll('work'));
+  const added = cosmosChoices().filter(item => ids.has(item.id) && !(item.public && item.cosmosConsent && item.rights));
+  if (added.length && !data.has('rights')) throw new Error(t('이미지 공개 권한을 확인해 주세요.', 'Please confirm the image rights.'));
+  if (ids.size && !hasName(state.profile)) throw new Error(t('먼저 Collector Bio에서 공개할 이름을 입력해 주세요.', 'Add your public name in Collector bio first.'));
+  const offered = new Set(cosmosChoices().map(item => item.id));
+  await commit(current => ({...current,
+    profile: ids.size && current.profile && !current.profile.public ? {...current.profile, public: true} : current.profile,
+    works: current.works.map(item => !offered.has(item.id) ? item : ids.has(item.id) ? {...item, public: true, rights: true, cosmosConsent: true}
+      : item.public && item.cosmosConsent ? {...item, public: false, cosmosConsent: false} : item)}));
+  report(ids.size ? t('저장했습니다. 처음 공개는 운영자 확인 후 COSMOS에 나타납니다.', 'Saved. A first publication appears in COSMOS after an operator has reviewed it.') : t('저장했습니다. COSMOS에 공개된 작품이 없습니다.', 'Saved. None of your artworks are in COSMOS.'));
+  setTimeout(paintCosmosOwn, 2500);
 }
 function myPageScreen() {
   if (!(commonAccount() && authState === 'authenticated' && window.archiveProAdmin)) {
@@ -9871,11 +10512,11 @@ function myPageScreen() {
   return '<section class="manage-page pub-manage"><h2>' + label('mypage') + '</h2>' +
     '<dl class="manage-kv pub-summary"><div><dt>' + t('현재 상태', 'Status') + '</dt><dd>' + status + '</dd></div>' +
     '<div><dt>' + t('공개 아카이브 주소', 'Public archive address') + '</dt><dd><span id="pub-permanent-url">' + t('확인 중…', 'Checking…') + '</span></dd></div>' +
-    '<div><dt>' + t('공개 이름', 'Public name') + '</dt><dd>' + (bilingual(shown.name) || t('(Collector Bio에서 입력)', '(add it in Collector bio)')) + '</dd></div></dl>' +
+    '<div><dt>' + t('공개 이름', 'Public name') + '</dt><dd>' + (bilingual(shown.name) || t('(Collector Bio에서 입력)', '(add it in Collector bio)')) + '</dd></div></dl>' + philosophyBlock(shown) +
     actions(button('my-qr', t('내 QR 코드 보기', 'Show my QR code')), button('navigate', t('Collector Bio 수정', 'Edit Collector bio'), 'profile')) +
     notice(t('주소와 QR은 영구히 같습니다. 공개를 중지하면 작품만 볼 수 없고, 다시 공개하면 같은 QR로 이어집니다. 메모·구입처·구입가·소장 이력·문서는 공개되지 않습니다.',
       'Your address and QR never change. Unpublishing hides the works only; publishing again uses the same QR. Notes, sources, prices, provenance and documents are never public.')) +
-    '<form id="mypage-form" class="cform form-grid">' +
+    '<form id="mypage-form" class="cform form-grid"><h3>' + t('QR 공개 페이지', 'QR public page') + '</h3>' +
     '<fieldset class="pub-works"><legend>' + t('공개할 작품 (최대 36점, 선택한 것만 공개)', 'Works to show (up to 36, only those selected)') + '</legend>' + list + '</fieldset>' +
     (window.CollectorNative?.enabled ? '<label><input type="checkbox" name="groupPublicWorks"' +
       (page.groupPublicWorks === true ? ' checked' : '') + '> ' +
@@ -9884,10 +10525,10 @@ function myPageScreen() {
     notice(t('이미지 공개 권한을 확인한 소장품만 썸네일을 표시합니다. 나머지는 작품 정보만 공개됩니다.',
       'Only owned works with confirmed image rights include a thumbnail. Other selections show artwork details only.')) +
     '<label><input type="checkbox" name="published"' + (page.published ? ' checked' : '') + '> ' +
-    t('내 공개 아카이브를 공개합니다', 'Publish my public archive') + '</label>' +
+    t('내 공개 페이지를 공개합니다', 'Publish my public page') + '</label>' +
     '<div class="actions"><button type="submit">' + t('저장', 'Save') + '</button>' +
     (page.slug && page.published ? button('mypage-unpublish', t('공개 중지', 'Unpublish')) : '') +
-    button('navigate', t('관리 메뉴', 'Manage'), 'manage') + '</div></form></section>';
+    button('navigate', t('관리 메뉴', 'Manage'), 'manage') + '</div></form>' + (feature('cosmos-publish') ? '<section id="cosmos-own"></section>' : '') + '</section>';
 }
 async function paintPermanentUrl() {
   const box = byId('pub-permanent-url');
@@ -10160,7 +10801,7 @@ async function saveMyPage(formEl) {
   }
   const shown = publicProfileFrom(myPage);
   const page = {published: data.get('published') === 'on',
-    profile: {name: {kr: shown.name.kr.slice(0, 80), en: shown.name.en.slice(0, 80)}, title: '', bio: shown.bio, country: ''},
+    profile: {name: {kr: shown.name.kr.slice(0, 80), en: shown.name.en.slice(0, 80)}, title: '', bio: shown.bio, ...(feature('profile-extended') ? {philosophy: shown.philosophy} : {}), country: ''},
     works};
   try {
     if (window.CollectorNative?.enabled) {
@@ -10239,7 +10880,7 @@ function publicPageScreen() {
       details ? '<p class="form-hint">' + details + '</p>' : '', links ? [links] : []);
   }).join('');
   return '<section class="manage-page pub-view"><h2>' + (bilingual(p.name) || label('publicpage')) + '</h2>' +
-    (bilingual(p.bio) ? '<p class="reader-bio">' + bilingual(p.bio) + '</p>' : '') +
+    (bilingual(p.bio) ? '<p class="reader-bio">' + bilingual(p.bio) + '</p>' : '') + philosophyBlock(p) +
     '<div class="pub-grid card-grid feed-grid">' + (works || empty()) + '</div>' + qrBlock(publicView.slug,code,group) + (window.CollectorNative?.enabled ? safetyPanel(publicView.slug,true) : '') + '</section>';
 }
 function afterPublicRender() {
@@ -10330,8 +10971,8 @@ async function loadAdmin(tab, force = false) {
       const [audit, security] = await Promise.all([bridge.gateway('adminLogs', {kind: 'audit'}, uid), bridge.gateway('adminLogs', {kind: 'security'}, uid)]);
       data = {audit: audit.rows || [], security: security.rows || []};
     } else if (tab === 'content') {
-      const [pages, reports] = await Promise.all([bridge.gateway('adminPages', {}, uid), bridge.gateway('adminReports', {}, uid)]);
-      data = {pages: pages.pages || [], reports: reports.reports || []};
+      const [pages, reports, review] = await Promise.all([bridge.gateway('adminPages', {}, uid), bridge.gateway('adminReports', {}, uid), feature('cosmos-publish') ? bridge.gateway('cosmosQueue', {}, uid) : null]);
+      data = {pages: pages.pages || [], reports: reports.reports || [], review};
     } else data = await bridge.gateway(action, {}, uid);
   } catch {
     error = t('관리자 정보를 불러오지 못했습니다. 권한이 없거나 서버 연결이 끊겼습니다.', 'Could not load admin data. You may not have permission, or the server did not answer.');
@@ -10374,6 +11015,12 @@ async function adminAct(action, id) {
     catch { report(chrome(() => t('처리하지 못했습니다.', 'Could not save.'))); }
     await loadAdmin('content', true);
   }
+  if (action === 'admin-cosmos' && window.CollectorNative?.enabled) {
+    const [kind, key] = [tail.slice(0, tail.indexOf(':')), tail.slice(tail.indexOf(':') + 1)];
+    try { await window.CollectorNative.gateway('cosmosReview', {kind, id: key, decision: head}, window.archiveProAuthUi?.uid?.()); report(chrome(() => t('처리했습니다.', 'Done.'))); }
+    catch { report(chrome(() => t('처리하지 못했습니다.', 'Could not save.'))); }
+    await loadAdmin('content', true);
+  }
   if (action === 'admin-integrity' && isSuperAdmin() && window.CollectorNative?.enabled) {
     adminCache.integrity = {loading: true, data: adminCache.integrity?.data || null, error: ''}; render();
     try { adminCache.integrity = {loading: false, data: await window.CollectorNative.gateway('adminIntegrity', {}, window.archiveProAuthUi?.uid?.()), error: ''}; }
@@ -10389,6 +11036,17 @@ function focusSection(id) {
     if (!node.hasAttribute?.('tabindex')) node.setAttribute('tabindex', '-1');
     try { node.scrollIntoView?.({block: 'start'}); node.focus({preventScroll: true}); } catch { node.focus?.(); }
   }, 0);
+}
+// First publications and texts the content filter stopped. Shows only what would become public.
+function cosmosReviewList(review) {
+  const words = {contact: t('연락처', 'contact details'), link: t('링크', 'link'), promotion: t('광고', 'promotion'), sexual: t('성적 표현', 'sexual wording'), hate: t('혐오 표현', 'hateful wording')};
+  const why = list => (list || []).length ? '<p><strong>' + t('자동 감지', 'Detected') + ': ' + list.map(x => h(plainText(words[x] || x))).join(', ') + '</strong></p>' : '';
+  const both = p => h([p?.kr, p?.en].filter(Boolean).join(' / '));
+  const work = w => '<figure class="review-work">' + (/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(w.image || '') ? '<img src="' + w.image + '" alt="' + both(w.title) + '">' : '') + '<figcaption>' + both(w.artist) + ' · ' + both(w.title) + (both(w.description) ? '<br>' + both(w.description) : '') + '</figcaption></figure>';
+  const act = (kind, id) => actions(button('admin-cosmos', t('승인', 'Approve'), 'approve:' + kind + ':' + id), button('admin-cosmos', t('거절', 'Refuse'), 'refuse:' + kind + ':' + id));
+  const items = [...(review.collectors || []).map(c => '<section class="review-item"><h4>' + t('첫 공개', 'First publication') + ' · ' + (both(c.name) || '—') + '</h4>' + why(c.reasons) + (both(c.bio) ? '<p>' + both(c.bio) + '</p>' : '') + (both(c.philosophy) ? '<p>' + both(c.philosophy) + '</p>' : '') + (c.works || []).map(work).join('') + act('collector', c.uid) + '</section>'),
+    ...(review.works || []).map(w => '<section class="review-item"><h4>' + t('작품 확인', 'Artwork review') + '</h4>' + why(w.reasons) + work(w) + act('work', w.key) + '</section>')];
+  return '<h3>' + t('COSMOS 공개 확인', 'COSMOS review') + '</h3>' + (items.join('') || notice(t('확인할 항목이 없습니다.', 'Nothing to review.')));
 }
 function adminScreen() { return chrome(paintAdmin); }
 function paintAdmin() {
@@ -10449,7 +11107,7 @@ function paintAdmin() {
   } else if (tab === 'content' && d) {
     const pageAct = p => !isSuperAdmin() ? '' : p.held ? button('admin-page', t('보류 해제', 'Release'), 'release:' + p.slug)
       : (p.published ? button('admin-page', t('공개 중지', 'Unpublish'), 'unpublish:' + p.slug) : '') + button('admin-page', t('공개 보류', 'Hold'), 'hold:' + p.slug);
-    body = '<h3>' + t('신고', 'Reports') + '</h3>' + table(d.reports, [[t('대상', 'Target'), r => h(r.target)], [t('사유', 'Reason'), r => h(r.reason)],
+    body = (d.review ? cosmosReviewList(d.review) : '') + '<h3>' + t('신고', 'Reports') + '</h3>' + table(d.reports, [[t('대상', 'Target'), r => h(r.target)], [t('사유', 'Reason'), r => h(r.reason)],
       [t('접수', 'Received'), r => fmtTime(r.createdAt)], ['', r => isSuperAdmin() || isAdminRole() ? ['dismiss', 'hold', 'escalate'].map(x =>
         button('admin-report', {dismiss: t('기각', 'Dismiss'), hold: t('보류', 'Hold'), escalate: t('상위 검토', 'Escalate')}[x], x + ':' + r.key)).join(' ') : '']]) +
       '<h3>' + t('공개 페이지', 'Public pages') + '</h3>' + table(d.pages, [[t('주소', 'Address'), p => '<a href="/collector/' + h(p.slug) + '" rel="noreferrer">' + h(p.slug) + '</a>'],
@@ -10528,28 +11186,31 @@ function readPair(data, key) {
 }
 function profile() {
   if (!localMode) return locked('profile');
-  const p = state.profile || {};
+  const p = {...(state.profile || {}), name: hasName(state.profile) || !cloudLoaded ? state.profile?.name : signupName() || state.profile?.name};
   return '<section class="panel"><h2>' + label('profile') + '</h2>' +
     profileIdentity(p) + '<form class="form-grid" id="profile-form">' +
     pairFields('name', '컬렉터 이름', 'Collector Name', p.name) +
     pairFields('title', '컬렉터 이야기 제목', 'Collector Story Title', p.title) +
     pairFields('bio', '컬렉터 소개', 'Collector Bio', p.bio, true) +
-    field('country', t('국가', 'Country'), p.country) +
+    (feature('profile-extended') ? pairFields('philosophy', '소장 철학', 'Collecting Philosophy', p.philosophy, true) : '') +
+    countryNames() + field('country', t('국가', 'Country'), p.country).replace('name="country"', 'name="country" list="country-names"') +
     '<label>' + t('프로필 이미지', 'Profile Image') + '<input type="file" name="avatar" accept="image/jpeg,image/png,image/webp"></label>' +
     '<label><input type="checkbox" name="public"' + (p.public ? ' checked' : '') + '> ' +
     t('내 컬렉터 이야기 공개', 'Publish My Collector Story') +
-    (!serverWorkspace ? ' <small>' + t('(이 브라우저에서만 미리보기)', '(Preview in this browser only)') + '</small>' : '') +
+    (!serverWorkspace && !cloudLoaded ? ' <small>' + t('(이 브라우저에서만 미리보기)', '(Preview in this browser only)') + '</small>' : '') +
     '</label><div class="actions"><button type="submit">' + t('저장', 'Save') + '</button></div></form>' +
     (p.public ? actions('<a class="button" href="' + h(serverWorkspace ? publicURL(p.id) : localPreviewURL(p.id)) + '">' +
        t('컬렉터 이야기 미리보기', 'Preview Collector Story') + '</a>') + '<div id="qr"></div>' : '') +
     (commonAccount() && authState === 'authenticated' ? actions('<button type="button" class="story-qr" data-action="my-qr" data-id="">' +
       t('내 QR 코드', 'My QR code') + '</button>') : '') +
-    actions(go('collection'), go('add'), go('cosmos'), go('pdf'), ...(serverWorkspace ? [go('settings')] : [])) + '</section>';
+    actions(button('navigate', t('외부 웹 링크 설정', 'External web link'), 'weblink'), button('navigate', t('공개 페이지 관리', 'Manage public page'), 'mypage'), go('collection'), go('add'), go('cosmos'), go('pdf'), ...(serverWorkspace ? [go('settings')] : [])) + '</section>';
 }
 function profileIdentity(p) {
   return imageMarkup(p.avatar, 'avatar') + '<p>' + bilingual(p.name) +
-    '</p><p class="reader-bio">' + bilingual(p.bio) + '</p>';
+    '</p><p class="reader-bio">' + bilingual(p.bio) + '</p>' +
+    philosophyBlock(p);
 }
+const philosophyBlock = p => feature('profile-extended') && plainText(bilingual(p.philosophy)) ? '<section class="collector-philosophy"><h3>' + t('소장 철학', 'Collecting Philosophy') + '</h3><p class="reader-bio">' + bilingual(p.philosophy) + '</p></section>' : '';
 function settings() {
   if (window.collectorServer?.commonFirebase) {
     const canDelete = serverWorkspace && connectedAuth.capabilities.deleteAccount;
@@ -10631,6 +11292,29 @@ function preview() {
 // (archivepro #archiveSearchForm: icon · input · clear × · search button, hint line under it) with the Collector skin.
 // One box searches artist, title, collection name, medium, year, size, country, description (KR · EN · 漢字).
 // COSMOS never searches private collection names.
+// ELSOL 2026-12-25 country: optional free text, never filled in by the system. Known names in either language are treated
+// as one country for search and filters (countries.cjs, the same file the server uses).
+const Countries = window.CollectorCountries;
+let countryScope = 'all';                       // 'all' | 'none' | ISO code
+const countryOf = item => item?.countryCode || Countries?.codeOf(item?.country) || '';
+const countryName = code => Countries?.name(code, mode === 'KR' ? 'ko' : 'en') || code;
+// What the collector typed is stored untouched; a recognised country is only shown in the screen language.
+const countryText = value => { const code = Countries?.codeOf(value); return code ? pairT(Countries.name(code, 'ko'), Countries.name(code, 'en')) : String(value || ''); };
+const sortedCountries = codes => [...codes].sort((a, b) => countryName(a).localeCompare(countryName(b), mode === 'KR' ? 'ko' : 'en'));
+const countryNames = () => Countries ? '<datalist id="country-names">' + sortedCountries(Countries.CODES).map(code => '<option value="' + h(countryName(code)) + '"></option>').join('') + '</datalist>' : '';
+const seenCountries = new Set();
+function countrySelect() {
+  if (!Countries) return '';
+  const own = active === 'collection';
+  const pool = own ? state.works.filter(item => !item.trashedAt) : [];
+  const near = sortedCountries(new Set(own ? pool.map(countryOf).filter(Boolean) : seenCountries));
+  if (own && !near.length && countryScope === 'all') return '';
+  const option = (value, text) => '<option value="' + value + '"' + (countryScope === value ? ' selected' : '') + '>' + h(text) + '</option>';
+  const rest = own ? [] : sortedCountries(Countries.CODES.filter(code => !seenCountries.has(code)));
+  return '<label>' + t('국가', 'Country') + '<select id="country-scope">' + option('all', t('전체 국가', 'All countries')) + near.map(code => option(code, countryName(code))).join('') +
+    (own ? option('none', t('국가 미지정', 'No country')) : (rest.length ? '<optgroup label="' + h(t('다른 국가', 'Other countries')) + '">' + rest.map(code => option(code, countryName(code))).join('') + '</optgroup>' : '')) + '</select></label>';
+}
+const inCountry = item => countryScope === 'all' || (countryScope === 'none' ? !countryOf(item) : countryOf(item) === countryScope);
 function searchPlaceholder() {
   return active === 'cosmos' ? t('작품 · 작가 · 국가 검색', 'Search works, artists, countries')
     : t('작가 · 작품 · 컬렉션 검색', 'Search artists, works, collections');
@@ -10660,6 +11344,23 @@ function collectionScopeSelect() {
     option('all', t('전체 컬렉션', 'All collections')) + option('unfiled', t('미분류 작품', 'Unfiled works')) +
     collections.map(entry => option(entry.id, plainPair(entry.label) || entry.names[0] || '')).join('') + '</select></label>';
 }
+const workSorts = () => [['default', t('기본 순서', 'Default order')], ['newest', t('최근 등록순', 'Recently added')],
+  ['title', t('작품명순', 'Title')], ['artist', t('작가명순', 'Artist')], ['year-new', t('연도 최신순', 'Year, newest')], ['year-old', t('연도 오래된순', 'Year, oldest')]];
+function sortWorks(works) {
+  if (workSort === 'default') return works;
+  if (workSort === 'newest') {
+    const place = new Map(state.works.map((item, index) => [item.id, index]));
+    return [...works].sort((a, b) => place.get(b.id) - place.get(a.id));
+  }
+  const year = item => Number(/\d{4}/.exec(item.year || '')?.[0]) || null;
+  const text = item => plainPair(workSort === 'artist' ? item.artist : item.title);
+  // Works without the value are listed last in every order.
+  const compare = workSort.startsWith('year') ? (a, b) => {
+    const x = year(a), y = year(b);
+    return x === null || y === null ? (x === null) - (y === null) : workSort === 'year-new' ? y - x : x - y;
+  } : (a, b) => (!text(a) - !text(b)) || text(a).localeCompare(text(b), mode === 'EN' ? 'en' : 'ko', {numeric: true});
+  return [...works].sort(compare);
+}
 function filters(searchOnly = false) {
   const box = '<div class="cs-field"><label for="query" id="query-label">' + t('검색', 'Search') + '</label>' +
     '<form id="collector-search-form" class="archive-search" role="search" action="#">' +
@@ -10682,7 +11383,8 @@ function filters(searchOnly = false) {
     t('관심 작품', 'Works of interest') + '</option></select></label>';
   return '<div class="form-grid collector-search">' + box +
     (searchOnly ? '' : '<div class="cs-selects">' + (active === 'collection' && localMode && !collectionView.id ? collectionScopeSelect() : '') +
-      kindSelect + '</div>') + '</div>' +
+      kindSelect + ((active === 'cosmos' && feature('cosmos-publish')) || (active === 'collection' && localMode) ? countrySelect() : '') + (active === 'collection' && localMode ? '<label>' + t('정렬', 'Sort') + '<select id="work-sort">' + workSorts().map(([value, text]) =>
+        '<option value="' + value + '"' + (workSort === value ? ' selected' : '') + '>' + h(text) + '</option>').join('') + '</select></label>' : '') + '</div>') + '</div>' +
     '<div class="cs-status"><p id="query-count" class="cs-count"></p>' +
     '<button type="button" class="cs-reset" data-search-action="reset" hidden>' + t('검색 초기화', 'Reset search') + '</button></div>' +
     '<div id="collection-matches" class="cs-matches"></div>';
@@ -10691,7 +11393,7 @@ function filters(searchOnly = false) {
 // model and driver contract; its tab shows only when the connected COSMOS declares Collector publishing live.
 const feedTypes = {
   works: ['작품', 'Works'], artists: ['예술가', 'Artists'],
-  collectors: ['소장자', 'Collectors'], collections: ['공개 컬렉션', 'Public collections']
+  collectors: ['컬렉터', 'Collectors'], collections: ['공개 컬렉션', 'Public collections']
 };
 const shownFeedType = type => type !== 'collectors' || connectedCosmos.collectorsAvailable === true || feedType === type;
 const hiddenCreatorsStorageKey = 'collector.cosmos.hidden-creators.v1';
@@ -10716,7 +11418,7 @@ function isCosmosCreatorHidden(item, type = feedType) {
 function hideCreatorButton(item, type) {
   return cosmosCreatorKey(item, type) ? button('hide-cosmos-creator',
     t('이 브라우저에서 작성자 숨기기', 'Hide creator in this browser'), remoteKey(item)) +
-    (window.CollectorNative?.enabled ? safetyPanel(remoteKey(item)) : '') : '';
+    (window.CollectorNative?.enabled ? safetyPanel(item.edition === 'collector' && item.creatorId ? item.creatorId : item.edition === 'collector' && type === 'collectors' ? item.id : remoteKey(item)) : '') : '';
 }
 function saveHiddenCosmosCreators() {
   try {
@@ -10771,6 +11473,7 @@ async function loadFeed(append = false) {
   feedState = 'loading';
   updateResults();
   const options = {query: query.trim(), cursor: append ? feedCursor : null, limit: 24, signal: feedRequest.signal};
+  if (feedType === 'works' && !feedScope && /^[A-Z]{2}$/.test(countryScope)) options.country = countryScope;
   if (feedScope) {
     options.edition = feedScope.edition;
     if (feedScope.creatorId !== undefined) options.collectionId = feedScope.id;
@@ -10787,6 +11490,7 @@ async function loadFeed(append = false) {
   for (const item of response.items || []) items.set(remoteKey(item), item);
   const before = feedItems.length;
   feedItems = Array.from(items.values());
+  for (const item of response.items || []) if (countryOf(item)) seenCountries.add(countryOf(item));
   feedCursor = response.nextCursor;
   feedState = response.status;
   updateResults();
@@ -10862,7 +11566,7 @@ function remoteCard(item) {
 }
 function directoryCard(item) {
   const title = bilingual(item.name || item.title);
-  const owner = bilingual(item.artist || {}) || h(item.country || '');
+  const owner = bilingual(item.artist || {}) || h(countryText(item.country));
   const count = Number.isSafeInteger(item.count) && item.count > 0 ? t(item.count + '점', item.count + ' works') : '';
   return '<article class="art-card">' + remoteImage(item.image) + '<h3>' + (title || untitled()) + '</h3>' +
     (owner || count ? '<p>' + [owner, count].filter(Boolean).join(' · ') + '</p>' : '') + actions(
@@ -10878,7 +11582,7 @@ function directoryDetail(item, trigger) {
   delete viewer.dataset.captionLarge;
   viewer.innerHTML = collectionFormCard(bilingual(item.name || item.title) || untitled(),
     '<div class="cform-body">' + (item.image ? '<div class="cf-artwork"><div class="cf-thumb-wrap">' + remoteImage(item.image, 'cf-thumb') + '</div></div>' : '') +
-    '<p class="reader-bio cf-text">' + bilingual(item.bio || item.description) + '</p>' +
+    '<p class="reader-bio cf-text">' + bilingual(item.bio || item.description) + '</p>' + philosophyBlock(item) +
     (item.sourceUrl ? '<p class="cf-text"><a class="cf-link" href="' + h(item.sourceUrl) + '" rel="noreferrer">' +
       (item.edition === 'collector' && feedType === 'collectors'
         ? t('공개 컬렉터 이야기', 'Public Collector Story') : t('공개 원본 페이지', 'Public source page')) + '</a></p>' : '') +
@@ -10962,6 +11666,9 @@ function dirtyForm(scope) {
 }
 function confirmDiscard(scope) {
   if (!dirtyForm(scope)) return true;
+  // A new registration is kept by the automatic draft and opens again on return: no question is needed.
+  const entries = entryForm();
+  if (entries && dirtyForm(scope) === entries && database && !autoBroken) { void saveAuto(entries); return true; }
   const ok = window.confirm?.(t('저장하지 않은 내용이 있습니다. 닫으면 입력한 내용이 사라집니다. 닫을까요?',
     'You have unsaved changes. Close and discard them?')) ?? true;
   if (ok) dirtyForm(scope).dataset.dirty = 'false';
@@ -10990,8 +11697,7 @@ document.addEventListener('change', event => {
       'Only the first 50 of ' + total + ' works in this collection were included.'));
   }
   if (event.target.matches?.('[data-kind-switch]')) {
-    const owned = event.target.value === 'owned';
-    for (const part of event.target.form?.querySelectorAll('[data-owned-only]') || []) part.hidden = !owned;
+    toggleOwned(entryScope(event.target));
   }
 }, true);
 viewer.addEventListener('cancel', event => {
@@ -10999,7 +11705,8 @@ viewer.addEventListener('cancel', event => {
   if (!confirmDiscard(viewer)) event.preventDefault();
 });
 window.addEventListener?.('beforeunload', event => {
-  if (dirtyForm(document)) { event.preventDefault(); event.returnValue = ''; }
+  const open = dirtyForm(document);
+  if (open && (open !== entryForm() || autoPending || autoBroken)) { event.preventDefault(); event.returnValue = ''; }
 });
 function collectionFormCard(title, body, closeAction = 'close-view') {
   return '<div class="cform" role="group" aria-labelledby="viewer-title"><div class="cf-head"><h2 id="viewer-title">' + title + '</h2>' +
@@ -11121,7 +11828,7 @@ function collectionGridBody() {
   return (shown.length ? '<ul class="collection-grid" id="collection-grid">' + shown.map(item =>
       collectionTile(item, count.get(item.id) || 0, list.indexOf(item), list.length, reorder)).join('') + '</ul>'
     : notice(list.length ? t('찾는 컬렉션이 없습니다.', 'No collection matches.')
-      : t('아직 컬렉션이 없습니다.', 'No collections yet.'))) +
+      : t('나만의 컬렉션을 만들어 보세요.', 'Create a collection of your own.'))) +
     (found.length > shown.length ? actions(button('collection-more', t('컬렉션 더 보기', 'Show more collections') +
       ' (' + (found.length - shown.length) + ')')) : '');
 }
@@ -11295,6 +12002,7 @@ async function collectionAction(action, id, target) {
       select: false, picked: new Set()};
     query = '';
     render(true);
+    rememberPage();
     if (action === 'collection-open') CC.pushRecent(window.localStorage, [id]);
     return;
   }
@@ -11393,7 +12101,7 @@ async function collectionAction(action, id, target) {
       'Only the first 50 of ' + total + ' works in this collection were included.'));
     return;
   }
-  const form = target.closest('form');
+  const form = entryScope(target);
   if (action === 'cpick-toggle' && form) {
     const {ids, pending} = pickerState(form);
     writePicker(form, ids.includes(id) ? ids.filter(item => item !== id) : [...ids, id], pending);
@@ -11421,29 +12129,25 @@ async function collectionAction(action, id, target) {
   if (action === 'reuse-general-info' && form) {
     const info = lastGeneralInfo();
     if (!info) return report(t('다시 쓸 작품 정보가 없습니다.', 'No earlier artwork details to reuse.'));
-    let filled = 0;
-    for (const [name, value] of Object.entries(info)) {
-      const control = form.elements.namedItem(name);
-      if (control && !control.value && value) { control.value = value; filled += 1; }
-    }
-    if (filled) form.dataset.dirty = 'true';
+    const filled = fillEmpty(form, info);
     return report(filled ? t('최근 작품의 일반 정보 ' + filled + '개를 채웠습니다. 비어 있던 칸만 채웠습니다.', filled + ' general details filled in empty fields.')
       : t('비어 있는 칸이 없어 바꾸지 않았습니다.', 'No empty fields to fill.'));
   }
 }
 
 // ----- Collection picker inside the registration form (select, search, recent, create without leaving) -----
-function pickerState(form) {
-  const ids = String(form?.elements.namedItem('collectionIds')?.value || '').split(',').filter(id => CC.ID.test(id));
+function pickerState(scope) {
+  const ids = String(scopeControl(scope, 'collectionIds')?.value || '').split(',').filter(id => CC.ID.test(id));
   let pending = [];
-  try { pending = CC.normalizeCollections(JSON.parse(form?.elements.namedItem('newCollections')?.value || '[]')); } catch {}
+  try { pending = CC.normalizeCollections(JSON.parse(scopeControl(scope, 'newCollections')?.value || '[]')); } catch {}
   return {ids: [...new Set(ids)], pending};
 }
-function writePicker(form, ids, pending) {
-  form.elements.namedItem('collectionIds').value = ids.join(',');
-  form.elements.namedItem('newCollections').value = JSON.stringify(pending.filter(item => ids.includes(item.id)));
-  form.dataset.dirty = 'true';
-  refreshCollectionPicker(form);
+function writePicker(scope, ids, pending) {
+  scopeControl(scope, 'collectionIds').value = ids.join(',');
+  scopeControl(scope, 'newCollections').value = JSON.stringify(pending.filter(item => ids.includes(item.id)));
+  (scope.elements ? scope : scope.closest('form')).dataset.dirty = 'true';
+  queueAutosave();
+  refreshCollectionPicker(scope);
 }
 function refreshCollectionPicker(form) {
   const root = form?.querySelector('[data-collection-picker]');
@@ -11479,8 +12183,9 @@ function collectionPicker(work, isNew) {
     const match = (state.collections || []).find(item => item.name.kr.trim() === CC.legacyName(work) || item.name.en.trim() === CC.legacyName(work));
     if (match) ids = [match.id];
   }
-  return '<div class="cpick artwork-wide" data-collection-picker role="group" aria-labelledby="cpick-label">' +
-    '<p class="cpick-label" id="cpick-label">' + t('컬렉션 선택', 'Collection') + ' <small>' + t('선택 사항 · 여러 개 가능', 'Optional · several allowed') + '</small></p>' +
+  const labelId = 'cpick-label-' + uid().slice(0, 8);
+  return '<div class="cpick artwork-wide" data-collection-picker role="group" aria-labelledby="' + labelId + '">' +
+    '<p class="cpick-label" id="' + labelId + '">' + t('컬렉션 선택', 'Collection') + ' <small>' + t('선택 사항 · 여러 개 가능', 'Optional · several allowed') + '</small></p>' +
     '<input type="hidden" name="collectionIds" value="' + h(ids.join(',')) + '">' +
     '<input type="hidden" name="newCollections" value="[]">' +
     '<div class="cpick-chosen" aria-live="polite"></div>' +
@@ -11503,12 +12208,9 @@ function detailCard(number, title, hint, fields, extra = '') {
     String(number).padStart(2, '0') + '</span><span class="detail-card-title">' + title + '</span><span class="detail-card-hint">' + hint +
     '</span></summary><div class="artwork-fields">' + fields + '</div></details>';
 }
-function add() {
-  if (!localMode) return locked('add');
-  const work = state.works.find(item => item.id === editId) || {};
-  if (work.referenceKey) return '<section class="cform-page">' +
-    collectionFormCard(t('컬렉션 기록 수정', 'Edit collection record'), referenceRecordForm(work, true, work), 'leave-form') +
-    '<div class="cf-after">' + button('trash-work', t('휴지통으로 이동', 'Move to trash'), work.id) + '</div></section>';
+// ELSOL 2026-12-25 · ONE ARTWORK · ONE CAPTION · ONE RECORD. The caption, private records, documents and publication
+// fields of one artwork. An edit shows them once; a new registration shows one full set per image (artworkEntry).
+function artworkFields(work, isNew) {
   const ownedWork = work.kind !== 'interest';
   // Main fields use the reading language; the other language sits in card 01.
   const first = mode === 'EN' ? 'en' : 'kr';
@@ -11517,37 +12219,24 @@ function add() {
   const main1 = (name, kr, en) => field(name + first, t(kr, en), work[name]?.[first]);
   const other = (name, kr, en) => field(name + second, t(kr, en) + ' · ' + otherLabel, work[name]?.[second]);
   const optional = t('선택 입력', 'Optional');
-  return '<section class="panel artwork-registration"><h2>' + (editId ? t('작품 수정', 'Edit Artwork') :
-    t('작품 등록', 'Register Artwork')) + '</h2><p class="form-hint">' +
-    t('이미지, 작가명, 작품명만으로도 비공개로 저장할 수 있습니다. 나머지는 아래 카드에서 언제든 추가합니다.',
-      'An image, artist and title are enough to save a private record. Add the rest any time in the cards below.') +
-    '</p><form id="art-form" class="form-grid">' +
-    '<section class="artwork-upload-field" aria-labelledby="artwork-image-title" data-artwork-drop>' +
-    '<span class="artwork-image-icon" aria-hidden="true">＋</span><h3 id="artwork-image-title">' +
-    (editId ? t('이미지 교체', 'Replace image') : t('작품 이미지 등록', 'Add artwork images')) + '</h3>' +
-    '<p>' + (editId ? t('1점 · 원본 비율 유지', '1 image · original proportions') :
-      t('최대 7점 · 원본 비율 유지', 'Up to 7 images · original proportions')) + '</p>' +
-    '<input hidden id="artwork-images" type="file" name="images" accept="image/jpeg,image/png,image/webp"' +
-    (editId ? '' : ' multiple') + '>' +
-    '<button class="artwork-file-button" type="button" data-action="choose-artwork-files">' +
-    t('파일 선택', 'Choose files') + '</button><p class="form-hint">' +
-    t('이곳에 이미지를 끌어다 놓을 수도 있습니다.', 'You can also drag images here.') +
-    '</p><small class="form-hint">JPEG · PNG · WebP</small></section>' +
-    '<div id="upload-preview" class="card-grid"></div>' +
-    '<fieldset class="artwork-section artwork-basics"><legend>' + t('기본 작품 정보', 'Artwork details') + '</legend><div class="artwork-fields">' +
-    main1('artist', '작가명', 'Artist name') + main1('title', '작품명', 'Work title') +
-    main1('material', '재료', 'Medium') + field('size', t('크기', 'Dimensions'), work.size) +
-    field('year', t('제작 연도', 'Year'), work.year) + collectionPicker(work, !editId) +
-    (editId ? '' : '<div class="artwork-wide">' + button('reuse-general-info', t('최근 작품 정보 다시 쓰기', 'Reuse recent artwork details')) +
-      '<p class="form-hint">' + t('작가명·재료·크기·연도·국가만 채웁니다. 구입·증명서·공개 정보는 복사하지 않습니다.',
-        'Fills artist, medium, size, year and country only. Purchase, documents and permissions are never copied.') + '</p></div>') +
+  return '<fieldset class="artwork-section artwork-basics"><legend>' + t('기본 작품 정보', 'Artwork details') + '</legend><div class="artwork-fields">' +
+    (isNew ? main1('artist', '작가명 (필수)', 'Artist name (required)') + main1('title', '작품명 (필수)', 'Work title (required)')
+      : main1('artist', '작가명', 'Artist name') + main1('title', '작품명', 'Work title')) +
+    main1('material', '재료', 'Medium') + '<div class="size-field">' + field('size', t('크기', 'Dimensions'), work.size) + sizeHelper() + '</div>' +
+    field('year', t('제작 연도', 'Year'), work.year) + collectionPicker(work, isNew) +
+    (!isNew ? '' : '<div class="artwork-wide entry-tools">' +
+      '<span data-entry-multi hidden>' + button('entry-collection-all', t('이 컬렉션을 모든 작품에 적용', 'Use this collection for all artworks')) + '</span>' +
+      '<span data-entry-copy hidden>' + button('entry-copy-previous', t('이전 작품의 기본 캡션 복사', 'Copy the previous caption')) + '</span>' +
+      button('reuse-general-info', t('최근 작품 정보 다시 쓰기', 'Reuse recent artwork details')) +
+      '<p class="form-hint">' + t('작가명·재료·크기·연도·국가만, 비어 있는 칸에 채웁니다. 구입·증명서·공개 정보는 복사하지 않습니다.',
+        'Fills artist, medium, size, year and country in empty fields only. Purchase, documents and permissions are never copied.') + '</p></div>') +
     '</div></fieldset>' +
     detailCard(1, t('작품 상세 정보', 'Artwork details'), optional,
       '<p class="work-code-line">' + t('작품 고유번호', 'Artwork ID') + ' · <strong>' +
         (work.code ? h(work.code) : t('저장할 때 자동 생성 (예: DES-0001)', 'Created on save (e.g. DES-0001)')) + '</strong></p>' +
       other('artist', '작가명', 'Artist name') + other('title', '작품명', 'Work title') + other('material', '재료', 'Medium') +
       pairFields('description', '작품 설명', 'Artwork description', work.description, true) +
-      field('country', t('국가', 'Country'), work.country) + field('source', t('출처', 'Source'), work.source) +
+      field('country', t('국가', 'Country'), work.country).replace('name="country"', 'name="country" list="country-names"') + field('source', t('출처', 'Source'), work.source) +
       '<p class="form-hint cf-hint-inline">' + t('한글과 한문은 같은 칸에 함께 적을 수 있습니다.', 'Korean and Hanja can share one field.') + '</p>') +
     detailCard(2, t('소장 정보 및 개인 기록', 'Ownership and private records'), t('비공개', 'Private'),
       '<label>' + t('기록 유형', 'Record type') + '<select name="kind" data-kind-switch><option value="owned">' +
@@ -11577,18 +12266,374 @@ function add() {
       (work.public ? ' checked' : '') + '> ' + (serverWorkspace
       ? t('컬렉터 이야기가 공개 상태이면 이 작품을 COSMOS에 자동 게시',
         'Publish this work to COSMOS automatically when My Collector Story is public')
+      : cloudLoaded ? (feature('cosmos-publish') ? t('이 작품을 COSMOS에 공개합니다.', 'Show this artwork in COSMOS.') : t('이 작품을 공개용으로 표시합니다. 실제 공개는 ‘공개 페이지 관리’에서 정합니다.', 'Mark this artwork as public. What visitors see is chosen in Manage public page.'))
       : t('COSMOS 공개 미리보기 허용', 'Allow COSMOS public preview')) +
       '</label><label><input type="checkbox" name="rights"' + (work.rights ? ' checked' : '') + '> ' +
       t('이미지 공개에 필요한 권한을 확인했습니다.', 'I have the rights required to publish this image.') +
       '</label><label><input type="checkbox" name="pdfRights"' + (work.pdfRights ? ' checked' : '') + '> ' +
       t('PDF 도록에 이미지를 넣을 권한을 확인했습니다.', 'I have permission to include the image in a PDF catalogue.') +
-      '</label><p class="form-hint cf-hint-inline">' + t('원작자와 작품 출처는 그대로 표시되며, 공개해도 소유권·저작권이 바뀌지 않습니다.',
-        'The original artist and source stay credited. Publishing never changes ownership or copyright.') + '</p>') +
+      '</label><p class="form-hint cf-hint-inline">' + (cloudLoaded && feature('cosmos-publish') ? t('‘내 컬렉터 이야기’가 공개 상태일 때 나타나며, 언제든 끄면 COSMOS에서 사라집니다. 구입 정보·메모·문서는 공개되지 않습니다. ',
+        'It appears while My Collector Story is public and disappears whenever you turn it off. Purchase details, notes and documents are never shown. ') : '') + t('원작자와 작품 출처는 그대로 표시되며, 공개해도 소유권·저작권이 바뀌지 않습니다.',
+        'The original artist and source stay credited. Publishing never changes ownership or copyright.') + '</p>');
+}
+// Width, height, depth and unit typed separately become the same one-line text the size field has always stored.
+function sizeHelper() {
+  const part = (key, kr, en) => '<label>' + t(kr, en) + '<input type="text" inputmode="decimal" autocomplete="off" maxlength="12" data-size-part="' + key + '"></label>';
+  return '<details class="size-helper"><summary>' + t('가로·세로·깊이로 입력', 'Enter width, height, depth') + '</summary><div class="size-parts">' +
+    part('w', '가로', 'Width') + part('h', '세로', 'Height') + part('d', '깊이', 'Depth') +
+    '<label>' + t('단위', 'Unit') + '<select data-size-part="unit"><option>cm</option><option>mm</option><option>m</option><option>in</option></select></label></div></details>';
+}
+function composeSize(helper) {
+  const value = key => String(helper.querySelector('[data-size-part="' + key + '"]')?.value || '').trim();
+  const parts = [['w', '가로', 'W'], ['h', '세로', 'H'], ['d', '깊이', 'D']].filter(([key]) => value(key));
+  return parts.length ? parts.map(([key, kr, en]) => t(kr, en) + ' ' + value(key)).join(' × ') + ' ' + (value('unit') || 'cm') : '';
+}
+const draftControls = () => !serverWorkspace || window.collectorServer?.draftUid?.();
+function add() {
+  if (!localMode) return locked('add');
+  const work = state.works.find(item => item.id === editId) || {};
+  if (work.referenceKey) return '<section class="cform-page">' +
+    collectionFormCard(t('컬렉션 기록 수정', 'Edit collection record'), referenceRecordForm(work, true, work), 'leave-form') +
+    '<div class="cf-after">' + button('trash-work', t('휴지통으로 이동', 'Move to trash'), work.id) + '</div></section>';
+  return '<section class="panel artwork-registration"><h2>' + (editId ? t('작품 수정', 'Edit Artwork') :
+    t('작품 등록', 'Register Artwork')) + '</h2><p class="form-hint">' +
+    t('작가명과 작품명만 적으면 저장됩니다. 나머지는 나중에 추가해도 됩니다. 처음에는 나만 볼 수 있습니다.',
+      'Artist name and work title are enough to save. Add the rest any time. Only you can see it at first.') +
+    '</p>' + (editId ? '' : '<ol class="reg-steps" aria-label="' + h(t('등록 순서', 'Steps')) + '">' + [t('이미지 선택', 'Choose images'), t('작품별 캡션 입력', 'Add captions'), t('작품 저장', 'Save')]
+      .map((text, index) => '<li data-step="' + (index + 1) + '"><span aria-hidden="true">' + (index + 1) + '</span><span class="reg-step-text">' + text + '</span></li>').join('') + '</ol>') + countryNames() +
+    '<form id="art-form" class="form-grid"' + (editId ? '' : ' data-entries') + '>' +
+    (editId ? '' : '<div id="entry-restored" class="entry-restored" role="status" hidden><p>' + t('작성하던 내용을 불러왔습니다.', 'Your unfinished entry is back.') + '</p>' +
+      button('entry-fresh', t('새로 시작', 'Start over')) + '</div>') +
+    '<section class="artwork-upload-field" aria-labelledby="artwork-image-title" data-artwork-drop>' +
+    '<span class="artwork-image-icon" aria-hidden="true">＋</span><h3 id="artwork-image-title">' +
+    (editId ? t('이미지 교체', 'Replace image') : t('작품 이미지 등록', 'Add artwork images')) + '</h3>' +
+    '<p>' + (editId ? t('1점 · 원본 비율 유지', '1 image · original proportions') :
+      t('최대 7점 · 원본 비율 유지 · 이미지마다 캡션 하나', 'Up to 7 images · original proportions · one caption each')) + '</p>' +
+    '<input hidden id="artwork-images" type="file" name="images" accept="image/jpeg,image/png,image/webp"' +
+    (editId ? '' : ' multiple') + '>' +
+    '<button class="artwork-file-button" type="button" data-action="choose-artwork-files">' +
+    t('파일 선택', 'Choose files') + '</button><p class="form-hint">' +
+    t('이곳에 이미지를 끌어다 놓을 수도 있습니다.', 'You can also drag images here.') +
+    '</p><small class="form-hint">JPEG · PNG · WebP</small></section>' +
+    '<div id="upload-preview" class="' + (editId ? 'card-grid' : 'artwork-entries') + '"></div>' +
+    (editId ? artworkFields(work, false) : '<div id="artwork-result" class="artwork-result" role="alert" tabindex="-1" hidden></div>' +
+      '<div id="entry-progress" class="entry-progress" hidden><label for="entry-progress-bar"></label><progress id="entry-progress-bar" max="1" value="0"></progress></div>') +
     '<div class="artwork-save-row">' +
-    (!serverWorkspace || window.collectorServer?.draftUid?.() ? button('save-artwork-draft', t('임시 저장', 'Save draft')) : '') +
+    (draftControls() ? button('save-artwork-draft', t('임시 저장', 'Save draft')) : '') +
     '<button class="artwork-submit" type="submit">' + t('작품 저장', 'Save artwork') + '</button></div>' +
-    (!serverWorkspace || window.collectorServer?.draftUid?.() ? actions(button('restore-artwork-draft', t('임시 저장 불러오기', 'Restore draft'))) : '') +
+    (draftControls() ? actions(button('restore-artwork-draft', t('임시 저장 불러오기', 'Restore draft'))) : '') +
+    (editId ? '' : '<p id="entry-autosave" class="form-hint entry-autosave"></p>') +
     '</form>' + (editId ? actions(button('trash-work', t('휴지통으로 이동', 'Move to trash'), editId)) : '') + '</section>';
+}
+
+// ===== ELSOL 2026-12-25 · one card per artwork ==============================================================
+// The card element is the model: its fields, chosen documents, open sections and collections stay inside it when cards
+// move or a neighbour is removed. The image belongs to the card's own id (never to a position), and that id becomes the
+// id of the saved work, so a retry after an unclear network failure can never register the same artwork twice.
+const ENTRY_LIMIT = 7;
+const entryFiles = new WeakMap();   // card element -> {file, url, ready}
+const entryForm = () => { const form = byId('art-form'); return form?.dataset && 'entries' in form.dataset ? form : null; };
+const entriesOf = form => Array.from(form?.querySelectorAll?.('[data-entry]') || []);
+const entryImage = card => entryFiles.get(card)?.file || null;
+const entryScope = node => node?.closest?.('[data-entry]') || node?.closest?.('form') || null;
+const scopeControl = (scope, name) => scope?.elements ? scope.elements.namedItem(name) : scope?.querySelector?.('[name="' + name + '"]') || null;
+function createEntry(id = uid()) {
+  const card = document.createElement('article');
+  card.className = 'artwork-entry';
+  card.dataset.entry = id;
+  card.setAttribute('aria-labelledby', 'entry-title-' + id);
+  card.innerHTML = '<header class="entry-head"><h3 id="entry-title-' + id + '" class="entry-title" tabindex="-1"></h3><p class="entry-file"></p></header>' +
+    '<div class="entry-body"><div class="entry-media"><div class="entry-image"></div><div class="entry-actions">' +
+    button('entry-replace', t('이미지 교체', 'Replace image'), id) + button('entry-up', t('앞으로', 'Move earlier'), id) +
+    button('entry-down', t('뒤로', 'Move later'), id) + button('entry-remove', t('이 작품 빼기', 'Remove this artwork'), id) +
+    '</div><input hidden type="file" data-entry-image accept="image/jpeg,image/png,image/webp" aria-label="' + h(t('교체할 이미지', 'Replacement image')) + '"></div>' +
+    '<div class="entry-fields">' + artworkFields({}, true) + '</div></div>' +
+    '<p class="entry-error" role="alert" hidden></p>';
+  return card;
+}
+function setEntryImage(card, file) {
+  const old = entryFiles.get(card);
+  if (old?.url) { URL.revokeObjectURL(old.url); uploadUrls = uploadUrls.filter(url => url !== old.url); }
+  const url = file ? URL.createObjectURL(file) : '';
+  if (url) uploadUrls.push(url);
+  entryFiles.set(card, {file: file || null, url, ready: null});
+  card.querySelector('.entry-image').innerHTML = url ? '<img src="' + h(url) + '" alt="">'
+    : '<span class="entry-empty">' + t('이미지 없음', 'No image') + '</span>';
+  card.querySelector('.entry-file').textContent = file ? file.name : '';
+  setEntryError(card, '');
+}
+function setEntryError(card, message) {
+  const box = card.querySelector('.entry-error');
+  box.hidden = !message;
+  box.textContent = message || '';
+  card.classList.toggle('entry-failed', Boolean(message));
+}
+const entryLabel = (index, total) => t('작품 ' + (index + 1), 'Artwork ' + (index + 1)) + (total > 1 ? ' / ' + total : '');
+function refreshEntries(form = entryForm()) {
+  if (!form) return;
+  const list = entriesOf(form);
+  const images = list.filter(entryImage).length;
+  list.forEach((card, index) => {
+    card.querySelector('.entry-title').textContent = entryLabel(index, list.length);
+    const set = (action, hidden) => { const node = card.querySelector('[data-action="' + action + '"]'); if (node) node.hidden = hidden; };
+    set('entry-replace', !entryImage(card));
+    set('entry-up', index === 0);
+    set('entry-down', index === list.length - 1);
+    set('entry-remove', !entryImage(card) && list.length === 1);
+    card.querySelector('[data-entry-multi]').hidden = list.length < 2;
+    card.querySelector('[data-entry-copy]').hidden = index === 0;
+  });
+  const named = list.every(card => ['title', 'artist'].every(name => scopeControl(card, name + 'kr')?.value.trim() || scopeControl(card, name + 'en')?.value.trim()));
+  const step = !images ? '1' : named ? '3' : '2';
+  for (const item of main.querySelectorAll('.reg-steps [data-step]')) {
+    if (item.dataset.step === step) item.setAttribute('aria-current', 'step'); else item.removeAttribute('aria-current');
+    item.classList.toggle('done', item.dataset.step < step);
+  }
+  // The number on the button is the number of artworks that will be registered.
+  const submit = form.querySelector('.artwork-submit');
+  if (submit) submit.textContent = images ? t('작품 ' + images + '점 저장', images === 1 ? 'Save 1 Artwork' : 'Save ' + images + ' Artworks')
+    : t('작품 저장', 'Save artwork');
+}
+function entryProgress(done, total, text) {
+  const box = byId('entry-progress');
+  if (!box) return;
+  box.hidden = !total;
+  if (!total) return;
+  box.querySelector('label').textContent = text;
+  Object.assign(box.querySelector('progress'), {max: total, value: done});
+}
+
+// ----- Automatic draft (ELSOL 2026-12-25) -----
+// Everything typed or chosen is kept in this browser a moment later, without any server call. The key is the same
+// account-bound key as the manual draft (project + account + workspace), so another account can never open it. Images and
+// documents are written once when they change; typing rewrites only the text.
+let autoTimer, autoPending = false, autoBroken = false;
+const autoKey = scope => artworkDraftKey(scope) + ':auto';
+function autoStore(operation) {
+  return new Promise((resolve, reject) => {
+    const tx = database.transaction('workspace', 'readwrite');
+    const result = operation(tx.objectStore('workspace'));
+    tx.oncomplete = () => resolve(result?.result);
+    tx.onabort = tx.onerror = () => reject(tx.error || new Error('draft'));
+  });
+}
+const autoRange = key => IDBKeyRange.bound(key, key + '\uffff');
+const docMark = files => files.map(file => [file.name, file.size, file.lastModified].join(':')).join('|');
+function queueAutosave() {
+  const form = entryForm();
+  if (!form || form.dataset.dirty !== 'true') return;
+  autoPending = true;
+  clearTimeout(autoTimer);
+  autoTimer = setTimeout(() => void saveAuto(), 900);
+}
+async function saveAuto(form = entryForm()) {
+  clearTimeout(autoTimer);
+  if (!form || form.dataset.dirty !== 'true') { autoPending = false; return true; }
+  try {
+    const key = autoKey(artworkForms.get(form)), cards = entriesOf(form);
+    // Read everything before the first wait: the page may be replaced right after this call.
+    const kept = cards.filter(card => entryImage(card) || entryTyped(card)).map(card => ({card, held: entryFiles.get(card), ...entrySnapshot(card)}));
+    database ||= await openDatabase();
+    await autoStore(store => {
+      if (!kept.length) { store.delete(autoRange(key)); return; }
+      for (const item of kept) {
+        const mark = docMark(item.documents);
+        if (item.file && item.held.stored !== key) store.put(item.file, key + ':img:' + item.id);
+        if (item.card.docStored !== key + mark) store.put(item.documents, key + ':doc:' + item.id);
+      }
+      store.put({at: Date.now(), entries: kept.map(({id, fields, open, file}) => ({id, fields, open, image: Boolean(file)}))}, key);
+    });
+    for (const item of kept) { if (item.held) item.held.stored = key; item.card.docStored = key + docMark(item.documents); }
+    autoPending = false; autoBroken = false;
+    const note = byId('entry-autosave');
+    if (note && entryForm() === form) note.textContent = kept.length ? t('자동 임시 저장됨', 'Draft saved automatically') + ' · ' +
+      new Date().toLocaleTimeString(mode === 'KR' ? 'ko-KR' : 'en-GB', {hour: '2-digit', minute: '2-digit'}) : '';
+    return true;
+  } catch { autoBroken = true; return false; }   // e.g. private window or full storage: leaving then asks first, as before
+}
+async function loadAuto(scope) {
+  const key = autoKey(scope);
+  database ||= await openDatabase();
+  const saved = await artworkDraftTransaction(key, 'get');
+  if (!Array.isArray(saved?.entries)) return [];
+  const list = [];
+  for (const item of saved.entries) {
+    if (state.works.some(work => work.id === item.id)) continue;       // registered in the meantime
+    list.push({...item, file: item.image ? await artworkDraftTransaction(key + ':img:' + item.id, 'get') : null,
+      documents: await artworkDraftTransaction(key + ':doc:' + item.id, 'get') || []});
+  }
+  return list;
+}
+async function clearAuto(scope) {
+  clearTimeout(autoTimer); autoPending = false;
+  try { const key = autoKey(scope); database ||= await openDatabase(); await autoStore(store => { store.delete(autoRange(key)); }); } catch {}
+}
+async function resumeAuto(form) {
+  const scope = artworkForms.get(form);
+  try {
+    const saved = await loadAuto(scope);
+    checkArtworkContext(scope);
+    const cards = entriesOf(form);
+    if (!saved.length || form !== entryForm() || busy || cards.some(card => entryImage(card) || entryTyped(card))) return;
+    for (const card of cards) card.remove();
+    for (const item of saved) restoreEntry(item);
+    form.dataset.dirty = 'true';
+    refreshEntries(form);
+    byId('entry-restored').hidden = false;
+    srAnnounce(t('작성하던 내용을 불러왔습니다.', 'Your unfinished entry is back.'));
+  } catch { /* nothing to resume */ }
+}
+async function startFresh(form) {
+  if (!(window.confirm?.(t('작성하던 내용을 지우고 새로 시작할까요?', 'Clear what you entered and start over?')) ?? true)) return;
+  await clearAuto(artworkForms.get(form));
+  for (const card of entriesOf(form)) { setEntryImage(card, null); card.remove(); }
+  form.dataset.dirty = 'false';
+  hideResult(form);
+  byId('entry-restored').hidden = true;
+  byId('entry-autosave').textContent = '';
+  startEntries(form);
+  byId('upload-preview').querySelector('.entry-title').focus();
+}
+document.addEventListener('input', event => { if (event.target.closest?.('#art-form[data-entries]')) { queueAutosave(); refreshEntries(); } });
+document.addEventListener('change', event => { if (event.target.closest?.('#art-form[data-entries]')) queueAutosave(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && autoPending) void saveAuto(); });
+window.addEventListener?.('pagehide', () => { if (autoPending) void saveAuto(); });
+function startEntries(form = entryForm()) {
+  if (!form || entriesOf(form).length) return;
+  const card = createEntry();
+  byId('upload-preview').append(card);
+  setEntryImage(card, null);
+  refreshCollectionPicker(card);
+  refreshEntries(form);
+}
+function addEntryFiles(files) {
+  const form = entryForm();
+  if (!form || !files.length) return;
+  const list = entriesOf(form);
+  const current = list.map(entryImage).filter(Boolean);
+  validateArtworkFiles([...current, ...files]);
+  hideResult(form);
+  const blank = list.find(card => !entryImage(card));   // what was typed before choosing an image stays with the first image
+  let firstNew;
+  for (const [index, file] of files.entries()) {
+    const card = index === 0 && blank ? blank : createEntry();
+    if (card !== blank) byId('upload-preview').append(card);
+    setEntryImage(card, file);
+    refreshCollectionPicker(card);
+    firstNew ||= card;
+  }
+  form.dataset.dirty = 'true';
+  queueAutosave();
+  refreshEntries(form);
+  const total = entriesOf(form).length;
+  srAnnounce(t('작품 ' + total + '점, 캡션 입력칸 ' + total + '개', total + ' artworks, ' + total + ' caption forms'));
+  firstNew.querySelector('.entry-title').focus({preventScroll: true});
+}
+const entryTyped = card => Array.from(card.querySelectorAll('input, select, textarea')).some(node =>
+  node.name === 'kind' ? node.value !== 'owned' : node.type === 'checkbox' ? node.checked : node.type === 'file' ? node.name && node.files.length
+    : node.name && node.name !== 'newCollections' && node.value.trim());
+function entryAction(action, id) {
+  const form = entryForm();
+  const card = entriesOf(form).find(node => node.dataset.entry === id);
+  if (!card) return;
+  if (action === 'entry-replace') { card.querySelector('[data-entry-image]').click(); return; }
+  if (action === 'entry-remove') {
+    if (entryTyped(card) && !(window.confirm?.(t('이 작품의 이미지와 입력한 캡션을 함께 뺄까요?', 'Remove this image together with its caption?')) ?? true)) return;
+    const next = card.nextElementSibling || card.previousElementSibling;
+    setEntryImage(card, null);
+    card.remove();
+    if (!entriesOf(form).length) startEntries(form); else refreshEntries(form);
+    form.dataset.dirty = 'true';
+    queueAutosave();
+    (next || entriesOf(form)[0])?.querySelector('.entry-title').focus();
+    return;
+  }
+  const other = action === 'entry-up' ? card.previousElementSibling : card.nextElementSibling;
+  if (!other) return;
+  // Move the neighbour, not this card, so the pressed card keeps its focus, open sections and chosen files.
+  if (action === 'entry-up') card.after(other); else card.before(other);
+  form.dataset.dirty = 'true';
+  queueAutosave();
+  refreshEntries(form);
+  const list = entriesOf(form), index = list.indexOf(card);
+  srAnnounce(entryLabel(index, list.length));
+  const again = card.querySelector('[data-action="' + action + '"]');
+  (again.hidden ? card.querySelector('.entry-title') : again).focus();
+}
+// Only these general facts are ever copied between artworks. Title, purchase, documents, notes and permissions are not.
+const COPY_FIELDS = ['artistkr', 'artisten', 'materialkr', 'materialen', 'size', 'year', 'country'];
+function fillEmpty(scope, info) {
+  let filled = 0;
+  for (const name of COPY_FIELDS) {
+    const control = scopeControl(scope, name);
+    if (control && !control.value && info[name]) { control.value = info[name]; filled += 1; }
+  }
+  if (filled) { scope.closest('form').dataset.dirty = 'true'; queueAutosave(); refreshEntries(); }
+  return filled;
+}
+function copyPreviousCaption(card) {
+  const previous = card?.previousElementSibling;
+  if (!previous) return;
+  const filled = fillEmpty(card, Object.fromEntries(COPY_FIELDS.map(name => [name, scopeControl(previous, name)?.value])));
+  report(filled ? t('이전 작품의 기본 캡션 ' + filled + '개를 비어 있던 칸에 복사했습니다.', filled + ' caption details copied into empty fields.')
+    : t('복사할 기본 캡션이 없거나 비어 있는 칸이 없습니다.', 'Nothing to copy, or no empty fields.'));
+}
+function applyCollectionToAll(card) {
+  const {ids, pending} = pickerState(card);
+  const others = entriesOf(entryForm()).filter(node => node !== card);
+  for (const node of others) writePicker(node, ids, pending);
+  report(ids.length ? t('작품 ' + (others.length + 1) + '점에 같은 컬렉션을 적용했습니다.', 'The same collection is applied to ' + (others.length + 1) + ' artworks.')
+    : t('모든 작품을 컬렉션 미지정으로 바꿨습니다.', 'All artworks are now without a collection.'));
+}
+// FormData-like view of one card, so each artwork is read alone.
+function entryData(card) {
+  const data = new FormData();
+  for (const node of card.querySelectorAll('input[name], select[name], textarea[name]')) {
+    if (node.type === 'checkbox') { if (node.checked) data.append(node.name, node.value); }
+    else if (node.type === 'file') for (const file of node.files) data.append(node.name, file);
+    else data.append(node.name, node.value);
+  }
+  return data;
+}
+const entrySnapshot = card => ({id: card.dataset.entry, file: entryImage(card),
+  fields: Array.from(entryData(card)).filter(([, value]) => typeof value === 'string'),
+  documents: Array.from(card.querySelector('[name="documents"]').files),
+  open: Array.from(card.querySelectorAll('details')).map(node => node.open)});
+function restoreEntry(saved) {
+  const card = createEntry(/^[a-f0-9]{32}$/.test(saved.id || '') ? saved.id : uid());
+  byId('upload-preview').append(card);
+  setEntryImage(card, saved.file || null);
+  const values = new Map(saved.fields);
+  for (const node of card.querySelectorAll('[name]')) {
+    if (node.type === 'checkbox') node.checked = values.has(node.name);
+    else if (node.type !== 'file' && values.has(node.name)) node.value = values.get(node.name);
+  }
+  if (saved.documents?.length) replaceFiles(card.querySelector('[name="documents"]'), saved.documents);
+  card.querySelectorAll('details').forEach((node, index) => { node.open = Boolean(saved.open?.[index]); });
+  toggleOwned(card);
+  refreshCollectionPicker(card);
+  return card;
+}
+function toggleOwned(scope) {
+  const owned = scopeControl(scope, 'kind')?.value === 'owned';
+  for (const part of scope.querySelectorAll('[data-owned-only]')) part.hidden = !owned;
+}
+// A repaint of the same registration (language change, menu) keeps every image, document and typed value.
+function keepEntries() {
+  const form = entryForm();
+  if (!form || active !== 'add' || editId || form.dataset.dirty !== 'true') return null;
+  try { checkArtworkContext(artworkForms.get(form)); } catch { return null; }
+  return {stamp: form.dataset.draftStamp, entries: entriesOf(form).map(entrySnapshot)};
+}
+function hideResult(form) { const box = form?.querySelector('#artwork-result'); if (box) { box.hidden = true; box.innerHTML = ''; } }
+function showResult(form, saved, failures) {
+  const box = form.querySelector('#artwork-result');
+  box.innerHTML = '<h3>' + t('저장 결과', 'Result') + '</h3><p><strong>' + t('등록 성공 ' + saved + '점 · 등록 실패 ' + failures.length + '점',
+      saved + ' saved · ' + failures.length + ' failed') + '</strong></p><ul>' +
+    failures.map(({card, name, message}) => '<li>' + h(entryLabel(entriesOf(form).indexOf(card), 1) + (name ? ' · ' + name : '')) + ' — ' + h(message) + '</li>').join('') +
+    '</ul><p>' + t('실패한 작품의 이미지와 입력 내용은 아래에 그대로 있습니다.', 'The images and details of the failed artworks are kept below.') + '</p>' +
+    '<button type="submit" class="artwork-retry">' + t('실패한 작품 다시 저장', 'Retry failed artworks') + '</button>';
+  box.hidden = false;
 }
 
 function isWorkReference(item) {
@@ -11693,7 +12738,28 @@ function movePdfWork(id, direction) {
   const action = direction < 0 ? 'pdf-move-up' : 'pdf-move-down';
   (controls.find(control => control.dataset.action === action) || controls[0])?.focus();
 }
+// ELSOL 2026-12-25: a long collection is drawn in steps. The first screens appear at once, the rest follows while the page is
+// idle, in the same order; a new list stops the old one. Short lists are drawn exactly as before.
+const FIRST_CARDS = 60;
+let drawing = 0, listedCount = null;
+function drawCards(box, items, draw) {
+  const mine = ++drawing;
+  listedCount = items.length;
+  const long = items.length > FIRST_CARDS * 2;
+  box.classList?.toggle('long-list', long);
+  box.innerHTML = (long ? items.slice(0, FIRST_CARDS) : items).map(draw).join('') || emptyResults();
+  if (!long) return;
+  const language = mode, later = window.requestIdleCallback ? run => window.requestIdleCallback(run, {timeout: 400}) : run => setTimeout(run, 30);
+  const next = from => later(() => {
+    if (mine !== drawing || !box.isConnected || language !== mode) return;
+    box.insertAdjacentHTML('beforeend', items.slice(from, from + FIRST_CARDS).map(draw).join(''));
+    if (from + FIRST_CARDS < items.length) next(from + FIRST_CARDS);
+  });
+  next(FIRST_CARDS);
+}
 function updateResults() {
+  drawing++;
+  listedCount = null;
   const result = byId('results');
   if (!result) return;
   if (active === 'pdf') {
@@ -11722,12 +12788,12 @@ function updateResults() {
     // scope selector. Every match is shown, as in the Artist search (one card per work); select mode adds a checkbox.
     const collections = privateCollections();
     const pool = collectionPageWorks();
-    const matches = window.CollectorSearch ? window.CollectorSearch.search(pool, {query, kind,
-      scope: collectionView.id ? 'all' : collectionScope, collections, audience: 'private'}) : pool;
-    result.innerHTML = matches.map(item => collectionView.select
+    const matches = (window.CollectorSearch ? window.CollectorSearch.search(pool, {query, kind,
+      scope: collectionView.id ? 'all' : collectionScope, collections, audience: 'private'}) : pool).filter(inCountry);
+    drawCards(result, sortWorks(matches), item => collectionView.select
       ? card(item, true).replace(/<\/article>$/, '<label class="collection-pick"><input type="checkbox" data-collection-pick="' +
         h(item.id) + '"' + (collectionView.picked.has(item.id) ? ' checked' : '') + '> ' + t('선택', 'Select') + '</label></article>')
-      : card(item, true)).join('') || emptyResults();
+      : card(item, true));
     searchStatus(matches.length, pool.length, collections);
     const overview = !collectionView.id && byId('collection-overview-body');
     if (overview && overview.dataset.query !== query.trim()) {
@@ -11751,7 +12817,7 @@ function updateResults() {
     ? feedItems.filter(item => !isCosmosCreatorHidden(item)).map(feedType === 'works' ? remoteCard : directoryCard).join('') : '';
   if (active === 'cosmos') {
     Promise.resolve().then(() => searchStatus(byId('results')?.querySelectorAll('.art-card').length || 0, null, []));
-    const localPreview = localMode && !serverWorkspace && feedType === 'works' && !feedScope;
+    const localPreview = localMode && !serverWorkspace && !cloudLoaded && feedType === 'works' && !feedScope;
     const publicSection = feedAvailable() ? '<section class="panel cosmos-feed"><h3 class="sr-only">' +
       t('COSMOS 공개 작품', 'COSMOS public works') + '</h3><div class="card-grid feed-grid">' +
       (publicCards || (feedState === 'loading' ? '' : emptyResults())) + '</div></section>' : '';
@@ -11954,10 +13020,10 @@ function drawViewer(item) {
         row(pairT('작가', 'Artist'), bilingual(item.artist)) + row(pairT('연작', 'Series'), bilingual(item.series || {})) +
         row(pairT('재료', 'Material'), bilingual(item.material)) +
         row(pairT('크기', 'Size'), h(item.size || '')) + row(pairT('연도', 'Year'), h(item.year || '')) +
-        row(pairT('국가', 'Country'), h(item.country || '')) +
+        row(pairT('국가', 'Country'), h(countryText(item.country))) + row(pairT('컬렉터', 'Collector'), bilingual(remote?.collectorName || {})) +
         (item.sourceCode && item.sourceCode !== code ? row(pairT('원본 작품번호', 'Original artwork ID'), h(item.sourceCode)) : '') + '</dl>' +
       (remote?.creatorUrl ? '<p class="viewer-artist-link"><a href="' + h(remote.creatorUrl) + '" rel="noreferrer">' +
-        t('공개 작가 페이지', 'Public artist page') + '</a></p>' : '') +
+        (remote.edition === 'collector' ? t('컬렉터 공개 페이지', 'Collector’s public page') : t('공개 작가 페이지', 'Public artist page')) + '</a></p>' : '') +
       (bilingual(item.description) ? '<p class="fsv-description">' + bilingual(item.description) + '</p>' : '') + count +
       ((item.edition && localMode) || (active === 'cosmos' && item.edition) ? '<div class="actions viewer-secondary">' +
         (item.edition && localMode ? button('add-remote', t('내 컬렉션에 추가', 'Add to My Collection'), remoteKey(item)) : '') +
@@ -12119,8 +13185,32 @@ async function enterLocal(page) {
   if (requestedPreview && active === 'preview') page = 'preview';
   active = Object.hasOwn(pages, page) || page === 'preview' ? page : 'home';
   render(true);
+  rememberPage(active === 'home');
   if (active === 'cosmos') void loadFeed();
+  if (cloudLoaded) { await applySignup(); collectorNameBar(); accountBar(); }
 }
+// ELSOL 2026-12-25: every page and opened collection is one step of the browser history, so the back button (Android, iOS
+// swipe, browser) returns to the previous page. The viewer and the first screen keep their own steps on top of this.
+let historyBack = false;
+function rememberPage(replace = false) {
+  if (!publicEntry || historyBack || typeof history === 'undefined') return;
+  const now = history.state || {}, next = {collectorPage: active, collectorCollection: active === 'collection' ? collectionView.id : ''};
+  if (now.collectorPage === next.collectorPage && now.collectorCollection === next.collectorCollection && !now.collectorViewer) return;
+  const {collectorViewer, ...kept} = now;
+  try { history[replace || !now.collectorPage ? 'replaceState' : 'pushState']({...kept, ...next}, ''); } catch {}
+}
+window.addEventListener?.('popstate', () => setTimeout(() => {
+  const step = history.state;
+  if (!publicEntry || !step?.collectorPage || step.collectorViewer || viewer.open || window.CollectorEntry?.isShown?.()) return;
+  const open = step.collectorPage === 'collection' ? step.collectorCollection || '' : '';
+  if (step.collectorPage === active && (active !== 'collection' || open === collectionView.id)) return;
+  if (manageOpen) closeManage(false);
+  if (!confirmDiscard(main)) { try { history.pushState({...step, collectorPage: active, collectorCollection: collectionView.id}, ''); } catch {} return; }
+  let page = Object.hasOwn(pages, step.collectorPage) ? step.collectorPage : 'home';
+  if ((!localMode && ['collection', 'add', 'pdf', 'profile', 'mypage', 'weblink'].includes(page)) || (page === 'admin' && !isAdminRole())) page = 'home';
+  historyBack = true;
+  try { collectionView = {...collectionView, id: open, select: false, picked: new Set()}; navigate(page); } finally { historyBack = false; }
+}, 0));
 function navigate(page, focus = true) {
   if (page !== active && !confirmDiscard(main)) return;
   resetFeed();
@@ -12128,9 +13218,11 @@ function navigate(page, focus = true) {
   query = '';
   kind = 'all';
   collectionScope = 'all';
+  countryScope = 'all';
   if (page === 'add') { editId = null; uploadFields.clear(); }
   if (page === 'cosmos') { feedType = 'works'; feedScope = null; }
   render(focus);
+  rememberPage();
   if (page === 'cosmos') void loadFeed();
 }
 async function optimize(file, maxDimension, byteLimit) {
@@ -12170,7 +13262,9 @@ async function saveProfile(data) {
     bio: readPair(data, 'bio'), country: data.get('country'), public: data.has('public'),
     avatar: avatar ?? current.profile?.avatar ?? '',
     // ELSOL 2026-12-13: keep the collector web link when the bio is edited.
-    ...(current.profile?.primaryLink ? {primaryLink: current.profile.primaryLink} : {})
+    ...(current.profile?.primaryLink ? {primaryLink: current.profile.primaryLink} : {}),
+    ...(current.profile?.consent ? {consent: current.profile.consent} : {}),
+    ...(feature('profile-extended') ? {philosophy: readPair(data, 'philosophy')} : {})
   }}));
   navigate('profile');
 }
@@ -12228,6 +13322,7 @@ async function saveWorks(data, form) {
     acquiredDate: data.get('acquiredDate') || '', purchasePlace: data.get('purchasePlace') || '',
     purchasePrice: data.get('purchasePrice') || '',
     public: data.has('public'), rights: data.has('rights'), pdfRights: data.has('pdfRights'),
+    ...(cloudLoaded ? {cosmosConsent: feature('cosmos-publish') && data.has('public')} : {}),   // the wording above, agreed to for this artwork
     // A typed collection name still arrives from older callers and drafts; the form itself uses the picker.
     ...(data.has('collection') ? {collection: data.get('collection')} : {})
   };
@@ -12319,6 +13414,131 @@ async function saveWorks(data, form) {
   if (form) form.dataset.dirty = 'false';
   navigate('collection');
 }
+// Reads and checks one artwork card. Everything here belongs to this card only.
+async function prepareEntry(card, position, total) {
+  const data = entryData(card);
+  const file = entryImage(card);
+  // The two required captions of a new artwork, in either language. Everything else is optional.
+  const absent = [['artist', '작가명', 'artist name'], ['title', '작품명', 'work title']].filter(([key]) => !String(data.get(key + 'kr') || '').trim() && !String(data.get(key + 'en') || '').trim());
+  for (const key of ['artist', 'title']) card.querySelectorAll('.artwork-basics [name^="' + key + '"]').forEach(box => box.toggleAttribute('aria-invalid', absent.some(([k]) => k === key)));
+  if (absent.length) throw new Error(t(absent.map(item => item[1]).join('과 ') + '을 입력해 주세요. 제목이 없는 작품은 ‘무제’, 작가를 모르면 ‘작가 미상’으로 적을 수 있습니다.',
+    'Enter the ' + absent.map(item => item[2]).join(' and ') + '. You can write “Untitled” or “Unknown artist”.'));
+  if (data.has('public') && (!data.has('rights') || data.get('kind') !== 'owned')) {
+    throw new Error(t('공개는 이미지 이용 권한을 확인한 소장 작품에만 적용됩니다.',
+      'Publication requires an owned work and permission to display its image.'));
+  }
+  const documents = data.getAll('documents').filter(item => item.size);
+  if (documents.length > 5 || documents.some(item =>
+    !['application/pdf', 'image/jpeg', 'image/png'].includes(item.type) || item.size > 10_000_000)) {
+    throw new Error(t('문서는 각 10MB 이하 PDF·JPEG·PNG, 최대 5개까지 추가할 수 있습니다.',
+      'Attach up to five PDF, JPEG or PNG documents of 10 MB each.'));
+  }
+  const held = entryFiles.get(card);
+  if (file && !held.ready) {
+    report(t('이미지 처리', 'Processing images') + ' ' + position + '/' + total);
+    try { held.ready = {image: await optimize(file, 1280, 500_000), zoom: await optimize(file, 2500, 1_000_000)}; }
+    catch (error) { throw new Error(error.message || t('이미지를 처리할 수 없습니다.', 'Image could not be processed.')); }
+  }
+  const work = {id: card.dataset.entry,
+    title: readPair(data, 'title'), artist: readPair(data, 'artist'), material: readPair(data, 'material'),
+    description: readPair(data, 'description'), year: data.get('year'), size: data.get('size'), country: data.get('country'),
+    source: data.get('source'), note: data.get('note'), history: data.get('history'), kind: data.get('kind'),
+    acquiredDate: data.get('acquiredDate') || '', purchasePlace: data.get('purchasePlace') || '',
+    purchasePrice: data.get('purchasePrice') || '',
+    public: data.has('public'), rights: data.has('rights'), pdfRights: data.has('pdfRights'),
+    ...(cloudLoaded ? {cosmosConsent: feature('cosmos-publish') && data.has('public')} : {}),   // the wording above, agreed to for this artwork
+    ...(file ? held.ready : {}), documents};
+  return {card, work, picked: pickerState(card)};
+}
+async function saveEntries(form) {
+  const scope = artworkForms.get(form);
+  checkArtworkContext(scope);
+  const generation = serverWorkspace ? authGeneration : null;
+  const list = entriesOf(form);
+  if (list.length > ENTRY_LIMIT) throw new Error(t('최대 7점까지 등록할 수 있습니다.', 'Choose up to 7 works.'));
+  hideResult(form);
+  const failures = [], prepared = [], seen = new Set();
+  const fail = (card, error) => {
+    const message = isOffline(error) ? t('인터넷 연결을 확인해 주세요. 입력한 내용은 유지됩니다.', 'Check your internet connection. What you entered is kept.') : plainMessage(error);
+    failures.push({card, name: entryImage(card)?.name || '', message});
+  };
+  for (const [index, card] of list.entries()) {
+    setEntryError(card, '');
+    checkArtworkContext(scope);
+    entryProgress(index, list.length + 1, t('이미지 준비 중 ' + (index + 1) + ' / ' + list.length, 'Preparing images ' + (index + 1) + ' / ' + list.length));
+    try {
+      const entry = await prepareEntry(card, index + 1, list.length);
+      const image = entry.work.image;
+      if (image && seen.has(image)) throw new Error(t('같은 이미지가 여러 번 선택되었습니다.', 'An image was selected more than once.'));
+      if (image && state.works.some(item => item.id !== entry.work.id && item.kind === entry.work.kind && item.image === image))
+        throw new Error(t('이미 등록된 이미지입니다.', 'This image is already registered.'));
+      if (image) seen.add(image);
+      prepared.push(entry);
+    } catch (error) { fail(card, error); }
+  }
+  if (generation !== null) ensureCurrentSession(generation);
+  checkArtworkContext(scope);
+  const now = new Date().toISOString();
+  const withRegistry = collections => {
+    let next = collections || [];
+    for (const {picked} of prepared) for (const entry of picked.pending) {
+      if (!picked.ids.includes(entry.id) || next.some(item => item.id === entry.id)) continue;
+      next = CC.create(next, {id: entry.id, name: entry.name, intro: {}, now});
+    }
+    return next;
+  };
+  const fresh = (works, collections) => {
+    const known = new Map(collections.map(item => [item.id, item]));
+    // An id that is already there was saved by an earlier attempt whose answer never arrived: never add it twice.
+    return withWorkCodes(works, prepared.filter(({work}) => !works.some(item => item.id === work.id)).map(({work, picked}) => {
+      const ids = picked.ids.filter(id => known.has(id));
+      return {...work, ...(ids.length ? {collectionIds: ids, collection: plainText(collectionName(known.get(ids[0])))} : {})};
+    }));
+  };
+  let saved = 0;
+  if (prepared.length) {
+    try {
+      report(t('저장 중…', 'Saving…'));
+      entryProgress(list.length, list.length + 1, t('저장 중…', 'Saving…'));
+      if (serverWorkspace) {
+        const version = state.version;
+        if (prepared.some(({picked}) => picked.pending.length)) await commit(current => ({...current, collections: withRegistry(current.collections)}));
+        const works = await serializableWorks(fresh(state.works, state.collections || []));
+        ensureCurrentSession(generation);
+        if (works.length) {
+          const result = await window.collectorServer.workspace.uploadBatch(state.version ?? version, works);
+          ensureCurrentSession(generation);
+          state = toApp(result);
+        }
+      } else await commit(current => {
+        checkArtworkContext(scope);
+        const collections = withRegistry(current.collections);
+        return {...current, collections, works: [...current.works, ...fresh(current.works, collections)]};
+      });
+      saved = prepared.length;
+      for (const {picked} of prepared) CC.pushRecent(window.localStorage, picked.ids);
+    } catch (error) {
+      const known = error?.status === 409 ? new Error(t('다른 세션에서 저장했습니다. 새로고침 후 다시 등록해 주세요.',
+        'Another session saved changes. Reload before retrying.')) : error;
+      for (const {card} of prepared) fail(card, known);
+    }
+  }
+  entryProgress(0, 0);
+  if (!failures.length) {
+    form.dataset.dirty = 'false';
+    await clearAuto(scope);
+    navigate('collection');
+    return {saved, failed: 0};
+  }
+  if (saved) for (const {card} of prepared) { setEntryImage(card, null); card.remove(); }
+  for (const {card, message} of failures) setEntryError(card, message);
+  form.dataset.dirty = 'true';
+  queueAutosave();
+  refreshEntries(form);
+  failures.sort((a, b) => entriesOf(form).indexOf(a.card) - entriesOf(form).indexOf(b.card));
+  showResult(form, saved, failures);
+  return {saved, failed: failures.length};
+}
 async function saveInterest(item) {
   await commit(current => {
     if (!current.works.some(work => work.id === item.id && isPublished(work))) return current;
@@ -12329,9 +13549,14 @@ async function saveInterest(item) {
   });
   report(t('관심 컬렉션에 기록했습니다.', 'Saved to your works of interest.'));
 }
-function renderFailure(error) {
-  report(error instanceof Error && error.message ? error.message : t('처리할 수 없습니다.', 'The operation could not be completed.'));
+// Only sentences written for people are shown. Anything raised by the browser or a service (codes, English internals)
+// becomes one plain sentence with the next step. ELSOL 2026-12-25.
+function plainMessage(error) {
+  const ours = error instanceof Error && error.name === 'Error' && !error.code && error.message && !/^[a-z]+(-[a-z]+)+$/.test(error.message);
+  return ours ? error.message : cloudMessage(error) ||
+    t('처리하지 못했습니다. 잠시 후 다시 시도해 주세요.', 'That did not work. Please try again in a moment.');
 }
+function renderFailure(error) { report(plainMessage(error)); }
 
 document.addEventListener('click', async event => {
   if (searchClick(event)) return;
@@ -12341,7 +13566,7 @@ document.addEventListener('click', async event => {
     // Localized labels and input values are rendered independently.
     const drafts = Array.from(main.querySelectorAll('form input, form textarea, form select'))
       .filter(el => el.name && el.type !== 'file').map(el => [el.name, el.value, el.checked]);
-    if (Array.from(main.querySelectorAll('input[type=file]')).some(input => input.files.length)) {
+    if (!entryForm() && Array.from(main.querySelectorAll('input[type=file]')).some(input => input.files.length)) {
       report(t('선택한 이미지를 저장하거나 선택을 해제한 후 언어를 변경해 주세요.',
         'Save or clear the selected images before changing language.'));
       return;
@@ -12349,6 +13574,7 @@ document.addEventListener('click', async event => {
     mode = lang.dataset.lang;
     try { localStorage.setItem('collector.language', mode); } catch {}
     render();
+    if (entryForm()) return;   // every artwork card was carried over by itself (keepEntries)
     for (const [name, value, checked] of drafts) {
       const control = main.querySelector('form')?.elements.namedItem(name);
       if (!control || control instanceof RadioNodeList) continue;
@@ -12422,13 +13648,19 @@ document.addEventListener('click', async event => {
       input.type = show ? 'text' : 'password';
       target.textContent = show ? t('비밀번호 숨기기', 'Hide password') : t('비밀번호 표시', 'Show password');
     }
-    if (action === 'sign-out') { dropOwnArchive(); await authRequest('signOut'); }
+    if (action === 'sign-out') { if (entryForm()) await saveAuto(); dropOwnArchive(); await authRequest('signOut'); }
     if (action === 'admin-tab' && isAdminRole()) {
       adminView = {tab: id, uid: ''}; adminSearch = '';
       if (active !== 'admin') navigate('admin'); else render(true);
     }
     if (action === 'admin-refresh' && isAdminRole() && id !== 'integrity') await loadAdmin(id || adminView.tab, true);
-    if (/^admin-(role|page|report|entitlement|integrity)$/.test(action) && isAdminRole()) await adminAct(action, id || '');
+    if (/^admin-(role|page|report|entitlement|integrity|cosmos)$/.test(action) && isAdminRole()) await adminAct(action, id || '');
+    if (action === 'cosmos-visibility') {
+      await window.CollectorNative.gateway('cosmosVisibility', {hidden: id === 'hide'});
+      await paintCosmosOwn();
+      report(id === 'hide' ? t('COSMOS에서 내 작품을 모두 내렸습니다.', 'Your artworks are withdrawn from COSMOS.') : t('승인한 작품을 COSMOS에 다시 공개했습니다.', 'Your approved artworks are shown in COSMOS again.'));
+      return;
+    }
     if (action === 'request-access') await requestCollectorAccess();
     if (action === 'qr-zoom') openQrZoom();
     if (action === 'qr-copy') await copyPublicAddress();
@@ -12492,6 +13724,10 @@ document.addEventListener('click', async event => {
     }
     if (action === 'feed-next') await loadFeed(true);
     if (action === 'feed-retry') await loadFeed();
+    if (action === 'entry-fresh' && entryForm()) { await startFresh(entryForm()); return; }
+    if (/^entry-(replace|up|down|remove)$/.test(action)) { entryAction(action, id); return; }
+    if (action === 'entry-copy-previous') { copyPreviousCaption(entryScope(target)); return; }
+    if (action === 'entry-collection-all') { applyCollectionToAll(entryScope(target)); return; }
     if (['primary-image', 'move-image-up', 'move-image-down', 'remove-image'].includes(action)) {
       updateUploadOrder(action, Number(id));
     }
@@ -12967,7 +14203,7 @@ document.addEventListener('input', event => {
     }, 250);
     return;
   }
-  if (event.target.matches?.('[data-collection-query]')) { refreshCollectionPicker(event.target.form); return; }
+  if (event.target.matches?.('[data-collection-query]')) { refreshCollectionPicker(entryScope(event.target)); return; }
 });
 // ELSOL 2026-12-15 (Artist Edition bindEvents, apsearch1·apsearch2): real-time search 150 ms after typing stops,
 // never while a Hangul syllable is being composed; Enter / the search button search at once; × and Esc clear and
@@ -12993,7 +14229,7 @@ function announceSearchCount(field, delay) {
   clearTimeout(window.collectorSrCountTimer);
   window.collectorSrCountTimer = setTimeout(() => {
     if (field !== byId('query')) return;
-    const count = byId('results')?.querySelectorAll('.art-card, .pdf-pick').length || 0;
+    const count = listedCount ?? (byId('results')?.querySelectorAll('.art-card, .pdf-pick').length || 0);
     srAnnounce(count ? t('검색 결과 ' + count + '점', count + (count === 1 ? ' result' : ' results'))
       : t('검색 결과 0점 · 찾은 작품이 없습니다', '0 results · nothing found'));
   }, delay);
@@ -13001,7 +14237,7 @@ function announceSearchCount(field, delay) {
 function searchStatus(count, total, collections) {
   const status = byId('query-count');
   if (!status) return;
-  const filtered = Boolean(query.trim()) || kind !== 'all' || (active === 'collection' && collectionScope !== 'all');
+  const filtered = Boolean(query.trim()) || kind !== 'all' || (active === 'collection' && (collectionScope !== 'all' || workSort !== 'default')) || countryScope !== 'all';
   const loadedOnly = total === null && /^[\u3131-\u314e\s]+$/.test(query.trim());
   status.textContent = total === null
     ? (query.trim() ? t('검색 결과 ' + count + '점', count + (count === 1 ? ' result' : ' results')) +
@@ -13064,6 +14300,8 @@ function searchClick(event) {
     query = '';
     kind = 'all';
     collectionScope = 'all';
+    workSort = 'default';
+    countryScope = 'all';
     runSearchSoon.cancel?.();
     render(false);
     if (active === 'cosmos') void loadFeed();
@@ -13090,6 +14328,10 @@ document.addEventListener('drop', event => {
   event.preventDefault();
   const control = byId('artwork-images');
   if (busy || !control || !event.dataTransfer?.files.length) return;
+  if (entryForm()) {
+    try { addEntryFiles(Array.from(event.dataTransfer.files)); } catch (error) { renderFailure(error); }
+    return;
+  }
   try {
     const files = editId ? Array.from(event.dataTransfer.files) : [...control.files, ...event.dataTransfer.files];
     validateArtworkFiles(files);
@@ -13099,6 +14341,13 @@ document.addEventListener('drop', event => {
   } catch (error) { renderFailure(error); }
 });
 
+document.addEventListener('input', event => {
+  const helper = event.target.closest?.('.size-helper');
+  if (!helper || !event.target.matches('[data-size-part]')) return;
+  const control = scopeControl(entryScope(helper), 'size');
+  const size = composeSize(helper);
+  if (control && size) { control.value = size; helper.closest('form').dataset.dirty = 'true'; }
+});
 function validateArtworkFiles(files) {
   if (files.length > (editId ? 1 : 7)) throw new Error(editId ?
     t('교체할 이미지 한 점을 선택해 주세요.', 'Choose one replacement image.') :
@@ -13155,6 +14404,50 @@ function artworkDraftTransaction(key, operation, value) {
   });
 }
 
+// Drafts keep each artwork with its own image, caption, documents and permissions. Drafts saved by the earlier single-form
+// version are read too: every image becomes its own artwork, with the typed common values as its starting caption.
+function draftEntries(draft) {
+  if (Array.isArray(draft.entries)) return draft.entries;
+  const values = new Map(draft.fields || []);
+  const common = [...values].filter(([name]) => !/^item\d+/.test(name));
+  return ((draft.images || []).length ? draft.images : [null]).map((file, index) => {
+    const own = new Map(common);
+    for (const [name, value] of values) {
+      const match = /^item(\d+)(.+)$/.exec(name);
+      if (match && Number(match[1]) === index && value) own.set(match[2], value);
+    }
+    return {id: uid(), file, fields: [...own], documents: draft.documents || []};
+  });
+}
+async function useEntryDraft(action, form, scope, key) {
+  busy = true;
+  try {
+    if (action === 'save-artwork-draft') {
+      const stamp = uid();
+      await artworkDraftTransaction(key, 'put', {stamp, entries: entriesOf(form).map(entrySnapshot)});
+      checkArtworkContext(scope);
+      if (form !== byId('art-form')) return;
+      form.dataset.draftStamp = stamp;
+      report(t('이 브라우저에 임시 저장했습니다.', 'Draft saved in this browser.'));
+      return;
+    }
+    const draft = await artworkDraftTransaction(key, 'get');
+    checkArtworkContext(scope);
+    if (form !== byId('art-form')) return;
+    // An artwork of this draft that was registered in the meantime is left out, so it cannot be registered again.
+    const saved = draft ? draftEntries(draft).filter(item => !state.works.some(work => work.id === item.id)) : [];
+    if (!saved.length) return report(t('저장한 임시 작업이 없습니다.', 'No saved draft is available.'));
+    if (entriesOf(form).some(card => entryImage(card) || entryTyped(card)) &&
+      !(window.confirm?.(t('지금 입력 중인 내용을 임시 저장본으로 바꿀까요?', 'Replace what you are entering with the saved draft?')) ?? true)) return;
+    for (const card of entriesOf(form)) { setEntryImage(card, null); card.remove(); }
+    for (const item of saved) restoreEntry(item);
+    hideResult(form);
+    refreshEntries(form);
+    form.dataset.draftStamp = draft.stamp;
+    form.dataset.dirty = 'true';
+    report(t('이 브라우저의 임시 작업을 불러왔습니다.', 'Draft restored from this browser.'));
+  } finally { busy = false; }
+}
 async function useArtworkDraft(action) {
   const form = byId('art-form');
   if (!form) return;
@@ -13168,6 +14461,7 @@ async function useArtworkDraft(action) {
   database ||= await openDatabase();
   if(form!==byId('art-form'))return;
   const key = artworkDraftKey(scope);
+  if (entryForm()) return useEntryDraft(action, form, scope, key);
   const images = byId('artwork-images');
   const documents = form.elements.namedItem('documents');
   busy = true;
@@ -13211,6 +14505,12 @@ document.addEventListener('change', event => {
   const control = event.target;
   if (control.id === 'admin-jump' && isAdminRole()) { adminView = {tab: control.value, uid: ''}; adminSearch = ''; render(true); return; }
   if (control.id === 'kind') { kind = control.value; updateResults(); announceSearchCount(byId('query'), 250); }
+  if (control.id === 'country-scope') {
+    countryScope = control.value;
+    if (active === 'cosmos') void loadFeed(); else updateResults();
+    announceSearchCount(byId('query'), 250);
+  }
+  if (control.id === 'work-sort') { workSort = control.value; updateResults(); announceSearchCount(byId('query'), 250); }
   if (control.id === 'collection-scope') {
     collectionScope = control.value || 'all';
     updateResults();
@@ -13225,6 +14525,27 @@ document.addEventListener('change', event => {
       report(t('최대 50점까지 선택할 수 있습니다.', 'Select up to 50 works.'));
     }
     refreshPdfOrder();
+  }
+  if (control.matches?.('[data-entry-image]')) {
+    const card = control.closest('[data-entry]');
+    const [file] = control.files;
+    control.value = '';
+    if (!file || !card) return;
+    try {
+      validateArtworkFiles([...entriesOf(entryForm()).filter(node => node !== card).map(entryImage).filter(Boolean), file]);
+      setEntryImage(card, file);   // caption, ownership record, documents and permissions stay
+      entryForm().dataset.dirty = 'true';
+      queueAutosave();
+      report(t('이미지를 바꿨습니다. 입력한 캡션은 그대로입니다.', 'Image replaced. The caption is unchanged.'));
+    } catch (error) { renderFailure(error); }
+    return;
+  }
+  if (control.matches?.('[data-size-part]')) return;
+  if (control.name === 'images' && entryForm()) {
+    const files = Array.from(control.files);
+    control.value = '';            // the cards own the images; the same file can be chosen again after removing it
+    try { addEntryFiles(files); } catch (error) { renderFailure(error); }
+    return;
   }
   if (control.name === 'images') {
     uploadFields.clear();
@@ -13303,6 +14624,12 @@ function updateUploadOrder(action, index) {
 document.addEventListener('submit', async event => {
   event.preventDefault();
   if (event.target.id === 'mypage-form') { await saveMyPage(event.target); return; }
+  if (event.target.id === 'cosmos-form') {
+    if (busy) return;
+    busy = true;
+    try { await saveCosmosChoice(event.target); } catch (error) { report(plainMessage(error)); } finally { busy = false; }
+    return;
+  }
   if (event.target.id === 'weblink-form') { await saveWeblink(event.target); return; }
   if (event.target.id === 'admin-search-form') { adminSearch = String(new FormData(event.target).get('q') || ''); render(); return; }
   if (event.target.id === 'collector-deletion-form' && serverWorkspace && window.collectorServer?.commonFirebase) {
@@ -13421,6 +14748,7 @@ document.addEventListener('submit', async event => {
   const data = new FormData(form);
   const draft = form.id === 'art-form' && form.dataset.draftStamp;
   let draftKey;
+  let registered = 0;
   for (const field of form.elements) field.disabled = true;
   form.setAttribute('aria-busy', 'true');
   report(t('저장 중…', 'Saving…'));
@@ -13428,20 +14756,30 @@ document.addEventListener('submit', async event => {
     if (form.id === 'profile-form') await saveProfile(data);
     else {
       draftKey = draft && artworkDraftKey(artworkForms.get(form));
-      await saveWorks(data, form);
+      if (entryForm() === form) {
+        const result = await saveEntries(form);
+        if (result.failed) {
+          report(t('등록 성공 ' + result.saved + '점 · 등록 실패 ' + result.failed + '점', result.saved + ' saved · ' + result.failed + ' failed'));
+          return;
+        }
+        registered = result.saved;
+      } else await saveWorks(data, form);
     }
     form.dataset.dirty = 'false';
     if (draftKey) {
       try { await artworkDraftTransaction(draftKey, 'clear', draft); }
       catch { /* The artwork is already committed. Keep the draft if clearing fails. */ }
     }
-    report(serverWorkspace ? t('Collector 계정에 저장했습니다.', 'Saved to your Collector account.') :
-      t('이 기기에 저장했습니다.', 'Saved on this device.'));
+    report((registered ? t('작품이 저장되었습니다. (' + registered + '점) ', (registered === 1 ? 'Your artwork is saved.' : 'Your ' + registered + ' artworks are saved.') + ' ') : '') +
+      (serverWorkspace ? t('Collector 계정에 저장했습니다.', 'Saved to your Collector account.') : cloudLoaded
+        ? t('내 계정에 저장했습니다.', 'Saved to your account.') : t('이 기기에 저장했습니다.', 'Saved on this device.')));
   } catch (error) { renderFailure(error); }
   finally {
     busy = false;
     form.removeAttribute('aria-busy');
     for (const field of form.elements) field.disabled = false;
+    const result = byId('artwork-result');
+    if (result && !result.hidden) result.focus();
   }
 });
 if (requestedPreview || requestedPublic) active = 'preview';
@@ -13462,6 +14800,12 @@ window.addEventListener('collector:session-ended', () => {
   report(t('계속하려면 Collector에 다시 로그인해 주세요.', 'Sign in to Collector again to continue.'));
 });
 window.addEventListener('collector:services-changed', refreshServices);
+// The new collector's name and link entered at sign-up reach the header and, when allowed, the account workspace.
+window.addEventListener('collector:signup-saved', async () => {
+  if (cloudLoaded) await applySignup();
+  collectorNameBar(); accountBar();
+  if (active === 'home' || active === 'profile') render();
+});
 // ELSOL 2026-12-15 (identity 06): remember that a sign-in was started on this page (sheet, Google/Apple, verification).
 // Window capture: runs before every document listener (the auth sheet stops propagation on its own controls).
 window.addEventListener('submit', event => {
@@ -13475,6 +14819,163 @@ if (connectedAuth.capabilities.session) {
   setTimeout(authSettled, 3000);
   refreshServices();
 }
+
+</script>
+<script>
+/* Collector Edition · first screen (ELSOL 2026-12-25)
+ * Same behaviour as the Artist Edition 1.0.3 entry gate, reusing the existing sign-in sheet, Aa settings and language keys:
+ *  - shown to a signed-out visitor on the root address and after sign-out; never on a personal page, QR, shared work,
+ *    preview or e-mail action link, and never while someone is signed in;
+ *  - Log In / Create My Collection open the sign-in sheet above it, Explore Collections opens the public collections;
+ *  - "← 처음으로", the browser/Android back button and the title return here while exploring.
+ * It reads the result of the existing session check only. It decides nothing about accounts or permissions. */
+(() => {
+  'use strict';
+  const gate = document.getElementById('entry-gate');
+  const homeButton = document.getElementById('entry-home');
+  if (!gate || !publicEntry) { if (gate) gate.hidden = true; document.documentElement.classList.remove('entry-boot'); return; }
+  const KEY = 'collector.entry-explore.v1';
+  const TEXT = {
+    tag: ['당신의 이야기가 예술이 된다', 'Your story becomes art'],
+    login: ['로그인', 'Log In'], create: ['내 컬렉션 만들기', 'Create My Collection'], explore: ['컬렉션 경험하기', 'Explore Collections'],
+    one: ['예술의 가능성은 무한하다', 'The possibilities of art are limitless'],
+    privacy: ['개인정보처리방침', 'Privacy Policy'], terms: ['이용약관', 'Terms of Service'], support: ['고객 지원', 'Support'],
+    home: ['← 처음으로', '← Home'], language: ['언어', 'Language'], info: ['안내', 'Information']
+  };
+  const one = key => t(...TEXT[key]);               // buttons and links: KR Korean, EN and KR+EN English (12-15 rule)
+  const both = key => mode === 'KREN'               // brand lines: KR+EN shows both
+    ? '<span lang="ko">' + h(TEXT[key][0]) + '</span><span lang="en">' + h(TEXT[key][1]) + '</span>' : '<span lang="' + (mode === 'KR' ? 'ko' : 'en') + '">' + h(one(key)) + '</span>';
+  let settled = false, wasSignedIn = false, aaHome = null;
+  const explored = () => { try { return sessionStorage.getItem(KEY) === '1'; } catch { return false; } };
+  const setExplored = on => { try { on ? sessionStorage.setItem(KEY, '1') : sessionStorage.removeItem(KEY); } catch {} };
+  const signedIn = () => authState === 'authenticated' || authState === 'verification-required';
+  const isRoot = () => !requestedPreview && !requestedPublic && !requestedCollectorSlug && !actionCode &&
+    /^\/(?:collector\/?)?(?:index\.html)?$/.test(location.pathname);
+  const exploring = () => explored() && !signedIn() && isRoot();
+
+  function paint() {
+    const focused = gate.contains(document.activeElement) ? document.activeElement.dataset.lang || document.activeElement.dataset.entryAction : '';
+    const slot = gate.querySelector('.eg-aa'), aa = slot?.firstElementChild;
+    if (aa) aa.remove();
+    gate.setAttribute('lang', mode === 'EN' ? 'en' : 'ko');
+    const link = (key, path) => '<a href="https://dungzaklab.art/collector/' + path + '/"' +
+      (window.CollectorNative?.platform ? '' : ' target="_blank" rel="noopener"') + '>' + h(one(key)) + '</a>';
+    gate.innerHTML = '<div class="eg-wrap"><p class="eg-brand" lang="en">ARCHIVE PRO</p><h1 lang="en">Collector Edition</h1>' +
+      '<p class="eg-art" lang="en">The Art of Collecting</p><p class="eg-tag">' + both('tag') + '</p>' +
+      '<div class="eg-actions">' + ['login', 'create', 'explore'].map(key =>
+        '<button type="button" class="eg-' + key + '" data-entry-action="' + key + '">' + h(one(key)) + '</button>').join('') + '</div>' +
+      '<div class="eg-tools"><div class="eg-aa"></div><div class="eg-langs" role="group" aria-label="' + h(one('language')) + '">' +
+      [['KR', 'KR'], ['EN', 'EN'], ['KREN', 'KR+EN']].map(([key, text]) => '<button type="button" data-lang="' + key + '" aria-pressed="' + (mode === key) + '">' + text + '</button>').join('') +
+      '</div></div><p class="eg-one">' + both('one') + '</p><nav class="eg-links" aria-label="' + h(one('info')) + '">' +
+      link('privacy', 'privacy') + link('terms', 'terms') + link('support', 'support') + '</nav></div>';
+    if (aa) gate.querySelector('.eg-aa').append(aa);
+    if (homeButton) homeButton.textContent = one('home');
+    if (focused) gate.querySelector('[data-lang="' + focused + '"], [data-entry-action="' + focused + '"]')?.focus({preventScroll: true});
+  }
+  function lock(on) {                                 // nothing behind the first screen can be reached or read out
+    for (const node of document.body.children) {
+      if (node === gate || node.id === 'archivepro-auth-sheet' || node.classList.contains('ap-sheet-shade') || /^(?:SCRIPT|STYLE|TEMPLATE)$/.test(node.tagName)) continue;
+      if (on) { if (!node.inert) { node.inert = true; node.dataset.entryInert = ''; } }
+      else if ('entryInert' in node.dataset) { node.inert = false; delete node.dataset.entryInert; }
+    }
+  }
+  function takeAa() {                                 // the one existing Aa control moves here, as it does into the sheet
+    const aa = document.getElementById('aa-settings');
+    if (!aa || aaHome || !aa.parentNode) return;
+    aaHome = {parent: aa.parentNode, next: aa.nextSibling};
+    gate.querySelector('.eg-aa').append(aa);
+  }
+  function returnAa() {
+    const aa = document.getElementById('aa-settings');
+    if (aa && aaHome) aaHome.parent.insertBefore(aa, aaHome.next);
+    aaHome = null;
+  }
+  function show() {
+    if (gate.hidden === false && gate.dataset.state === 'ready') return;
+    paint();
+    gate.hidden = false; gate.dataset.state = 'ready';
+    document.documentElement.classList.add('entry-open');
+    document.documentElement.classList.remove('entry-boot');
+    takeAa(); lock(true);
+    if (homeButton) homeButton.hidden = true;
+    document.title = 'Collector Edition | DUNGZAK LAB';
+    if (!window.archiveProAuthSheet?.isOpen?.()) { try { gate.focus({preventScroll: true}); } catch {} }
+  }
+  function hide() {
+    document.documentElement.classList.remove('entry-boot', 'entry-open');
+    if (gate.hidden) return;
+    returnAa(); lock(false);
+    gate.hidden = true;
+  }
+  function update() {
+    if (signedIn()) {
+      wasSignedIn = true; setExplored(false); hide();
+      if (homeButton) homeButton.hidden = true;
+      return;
+    }
+    if (wasSignedIn) { wasSignedIn = false; setExplored(false); if (isRoot() && active !== 'home') { active = 'home'; render(); } }
+    if (isRoot() && !explored() && active !== 'auth') show();
+    else { hide(); if (homeButton) { homeButton.textContent = one('home'); homeButton.hidden = !exploring(); } }
+  }
+  async function explore() {
+    setExplored(true); hide();
+    try { history.replaceState({}, ''); history.pushState({collectorExplore: true, collectorPage: 'cosmos', collectorCollection: ''}, ''); } catch {}
+    if (homeButton) { homeButton.textContent = one('home'); homeButton.hidden = false; }
+    navigate('cosmos');
+    feedType = 'collections'; resetFeed(); render(true);
+    await loadFeed();
+    // No public collection yet: show the public artworks instead of an empty page.
+    if (active === 'cosmos' && feedType === 'collections' && feedState === 'ready' && !feedItems.length) {
+      feedType = 'works'; resetFeed(); render(false); void loadFeed();
+    }
+  }
+  function backToGate() {
+    if (!confirmDiscard(main) || (viewer.open && !confirmDiscard(viewer))) return false;
+    if (viewer.open) viewer.close();
+    setExplored(false);
+    if (active !== 'home') navigate('home', false);
+    window.scrollTo?.({top: 0, left: 0, behavior: 'instant'});
+    show();
+    return true;
+  }
+  function goHome() {
+    if (backToGate()) { try { history.replaceState({}, ''); } catch {} }
+  }
+  gate.addEventListener('click', event => {
+    const action = event.target.closest('[data-entry-action]')?.dataset.entryAction;
+    if (action === 'login') window.archiveProAuthSheet?.open('login');
+    if (action === 'create') window.archiveProAuthSheet?.open('signup');
+    if (action === 'explore') void explore();
+  });
+  gate.addEventListener('keydown', event => {
+    if (event.key !== 'Tab') return;
+    const items = Array.from(gate.querySelectorAll('button, a[href], summary, input, select')).filter(node => !node.disabled && node.offsetParent !== null);
+    if (!items.length) return;
+    if (event.shiftKey && (document.activeElement === items[0] || document.activeElement === gate)) { event.preventDefault(); items.at(-1).focus(); }
+    else if (!event.shiftKey && document.activeElement === items.at(-1)) { event.preventDefault(); items[0].focus(); }
+  });
+  homeButton?.addEventListener('click', goHome);
+  document.addEventListener('click', event => {       // the title returns here while exploring (Artist Edition parity)
+    if (!event.target.closest?.('#collector-home-reset') || !exploring()) return;
+    event.preventDefault(); event.stopImmediatePropagation(); goHome();
+  }, true);
+  document.addEventListener('click', event => {
+    if (event.target.closest?.('[data-lang]')) setTimeout(() => { if (!gate.hidden) { if (gate.dataset.state === 'ready') paint(); } else if (homeButton) homeButton.textContent = one('home'); }, 0);
+  });
+  window.addEventListener('popstate', () => setTimeout(() => {
+    if (!exploring() || history.state?.collectorExplore || history.state?.collectorViewer || viewer.open) return;
+    if (!backToGate()) { try { history.pushState({...(history.state || {}), collectorExplore: true}, ''); } catch {} }
+  }, 0));
+  window.addEventListener('collector:auth-settled', () => { settled = true; update(); });
+  window.addEventListener('collector:auth-sheet', event => {
+    gate.inert = event.detail === 'open';
+    if (event.detail === 'closed' && settled) update();
+  });
+  window.CollectorEntry = Object.freeze({show: backToGate, isShown: () => !gate.hidden});
+
+  if (!isRoot() || explored() || !connectedAuth.capabilities.session) { settled = true; update(); }
+  else { paint(); gate.dataset.state = 'boot'; gate.hidden = false; document.documentElement.classList.add('entry-open'); lock(true); }
+})();
 
 </script>
 <script data-collector-baseline>

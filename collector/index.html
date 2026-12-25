@@ -2253,6 +2253,12 @@ html:root .pub-manage #cosmos-form .pub-works { max-block-size: none; overflow: 
 .review-work { margin: .5rem 0; }
 .review-work img { max-inline-size: min(100%, 360px); block-size: auto; }
 html:root:not([data-contrast="true"]) .admin-page .admin-table a:not(#elsol-specificity) { color: #F3D58A; }
+/* ELSOL 2026-12-25 KREN: a Korean sentence with its English on the next line; long paired labels wrap instead of being cut. */
+html[data-mode="KREN"] :is(p, .notice, .form-hint, small, legend, dd, figcaption, #status, [role="status"], [role="alert"]) { white-space: pre-line; }
+html[data-mode="KREN"] :is(button, .button, nav a, summary, label, legend, option) { overflow-wrap: anywhere; word-break: keep-all; }
+html[data-mode="KREN"] :is(h2, h3, #nav button) { white-space: pre-line; }
+html[data-mode="KREN"] #nav button { line-height: 1.25; font-size: .92em; padding-inline: .8em; }
+html[data-mode="KREN"] #nav { gap: .4em; }
 
 </style>
 <style>
@@ -2742,7 +2748,7 @@ setTimeout(function(){document.documentElement.classList.remove('entry-boot');},
 <button type="button" id="entry-home" class="entry-home" hidden></button>
 </div>
 <div class="languages" aria-label="언어 · Language">
-<button data-lang="KR" lang="ko">KR</button><button data-lang="EN" lang="en">EN</button><button data-lang="KREN">KR+EN</button>
+<button data-lang="KR" lang="ko">KR</button><button data-lang="EN" lang="en">EN</button><button data-lang="KREN">KREN</button>
 </div>
 <div class="header-controls">
 <div id="account"></div>
@@ -3064,7 +3070,7 @@ setTimeout(function(){document.documentElement.classList.remove('entry-boot');},
 
   function language() {
     var mode = root.dataset ? root.dataset.mode : '';
-    if (mode === 'KREN') return 'en'; // ELSOL 2026-12-15: KR+EN mode shows English only
+    if (mode === 'KREN') return 'kren';
     return root.lang === 'en' ? 'en' : 'ko';
   }
   function T(ko, en) {
@@ -3437,11 +3443,9 @@ setTimeout(function(){document.documentElement.classList.remove('entry-boot');},
     if (mode === "KREN") return values;
     return pick(values, mode);
   }
-  // ELSOL 2026-12-15 language unification: buttons and messages show one language (KR+EN mode English);
-  // the catalogue document itself keeps its KR+EN pairing through localized().
   function uiLocalized(pair, mode) {
     const [kr, en] = Array.isArray(pair) ? pair : [pair?.kr, pair?.en];
-    return pick([{lang: "ko", text: kr}, {lang: "en", text: en}].filter(entry => entry.text), mode === "KREN" ? "EN" : mode);
+    return localized([kr, en], mode);
   }
   function pick(values, mode) {
     const preferred = values.find(entry => entry.lang === (mode === "EN" ? "en" : "ko"));
@@ -4941,8 +4945,6 @@ module.exports = QRCode;
 
   function qrText(key, mode) {
     const [kr, en] = qrCopy[key];
-    // ELSOL 2026-12-15: QR buttons and messages show one language; the printed QR title and description stay paired.
-    if (mode === "KREN" && !["published", "story", "storyDescription", "artwork", "development", "devDescription"].includes(key)) return en;
     return mode === "KREN" ? kr + " · " + en : mode === "EN" ? en : kr;
   }
 
@@ -7518,8 +7520,8 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-pair .ap-sheet-link-btn { wi
     artistReset: { kr: 'Artist Edition 계정 비밀번호 재설정', en: 'Reset my Artist Edition password' },
     email: { kr: '이메일', en: 'Email' },
     password: { kr: '비밀번호', en: 'Password' },
-    passwordNew: { kr: '비밀번호 (6자 이상)', en: 'Password (6+ characters)' },
-    passwordConfirm: { kr: '비밀번호 확인', en: 'Confirm password' },
+    passwordNew: { kr: '비밀번호 (6자 이상)', en: 'Password (6+ characters)', kren: '비밀번호 · Password (6+)' },
+    passwordConfirm: { kr: '비밀번호 확인', en: 'Confirm password', kren: '비밀번호 확인 · Confirm' },
     keep: { kr: '로그인 유지', en: 'Keep me signed in' },
     emailLogin: { kr: '이메일로 로그인', en: 'Log In with Email' },
     findId: { kr: '아이디 찾기', en: 'Find ID' },
@@ -7530,11 +7532,11 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-pair .ap-sheet-link-btn { wi
       en: 'If you joined with Google or Apple, use the same button on the log-in screen. If you joined with email, look for the “ARCHIVE PRO” or “Collector” verification message: the address that received it is your ID.' },
     findHelp: { kr: '그래도 찾기 어려우시면 고객 지원으로 문의해 주세요.', en: 'If you still cannot find it, please contact support.' },
     support: { kr: '고객 지원', en: 'Support' },
-    nameKr: { kr: '한국어 컬렉터명', en: 'Collector name in Korean (optional)' },
-    nameEn: { kr: '영문 컬렉터명', en: 'Collector name in English' },
+    nameKr: { kr: '한국어 컬렉터명', en: 'Name in Korean (optional)', kren: '한글 이름 · Korean name' },
+    nameEn: { kr: '영문 컬렉터명', en: 'Name in English', kren: '영문 이름 · English name' },
     nameHint: { kr: '한국어와 영문 중 하나만 입력하셔도 됩니다.', en: 'One name is enough. A Korean name is not required.' },
     nameNeeded: { kr: '컬렉터명을 한국어 또는 영문으로 입력해 주세요.', en: 'Enter your collector name in English or Korean.' },
-    link: { kr: '외부 링크 주소 (선택)', en: 'External link (optional)' },
+    link: { kr: '외부 링크 주소 (선택)', en: 'External link (optional)', kren: '외부 링크 · Link' },
     linkBad: { kr: '외부 링크 주소를 확인해 주세요. 예: https://example.com', en: 'Check the external link. Example: https://example.com' },
     finishTitle: { kr: '내 컬렉션 만들기', en: 'Create My Collection' },
     finishIntro: { kr: '새 계정입니다. 연령 확인과 약관 동의를 마치면 바로 시작합니다.', en: 'This is a new account. Confirm your age and agree to the terms to begin.' },
@@ -7596,13 +7598,14 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-pair .ap-sheet-link-btn { wi
   function mode() {
     var active = document.querySelector('[data-lang][aria-pressed="true"]');
     var m = active && active.getAttribute('data-lang');
-    return m === 'EN' || m === 'KREN' ? 'en' : 'kr'; // ELSOL 2026-12-15: KR+EN mode shows English only
+    return m === 'EN' ? 'en' : m === 'KREN' ? 'kren' : 'kr';
   }
   function t(key, map) {
     var v = (map || T)[key] || GENERIC;
     var m = mode();
-    // ELSOL 2026-12-15 AUTHENTICATION FINAL 07: sign-in menus and buttons — KR Korean, EN and KR+EN English.
-    if (m === 'kren') return v.en || v.kr;
+    // ELSOL 2026-12-25 KREN: Korean first, then English (a sentence continues on the next line).
+    if (m === 'kren' && v.kren) return v.kren;   // short form for input fields
+    if (m === 'kren') return !v.kr || !v.en || v.kr === v.en ? v.kr || v.en : v.kr + (/[.!?…]$/.test(v.kr) ? '\n' : ' · ') + v.en;
     return v[m] || v.kr;
   }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -9383,16 +9386,23 @@ const toStored = value => {
 let pdfCollection = '';
 let collectionView = {id: '', query: '', page: 1, select: false, reorder: false, picked: new Set()};
 
-// ELSOL 2026-12-15 (LANGUAGE UNIFICATION, final): every menu, button, label and message uses one language —
-// KR mode Korean, EN and KR+EN modes English (t()). Artwork and story content keeps its KR+EN pairing through
-// bilingual()/plainPair() (data) and pairT() (caption field labels); the PDF catalogue document keeps its own pairing.
-let chromeOnly = false;
-const t = (kr, en) => mode === 'KR' ? kr : en;
-const pairT = (kr, en) => mode === 'KREN' ? kr + ' · ' + en : t(kr, en);
-const chrome = paint => { const was = chromeOnly; chromeOnly = true; try { return paint(); } finally { chromeOnly = was; } };
-// The collector's own name in the header: KR mode Korean (else English), EN and KR+EN modes English (else Korean).
+// ELSOL 2026-12-25 (KR / EN / KREN, replaces the one-language rule of 12-15): KR shows Korean, EN English and KREN both,
+// Korean first, in every menu, button, label, message and caption. Nothing is translated automatically: a text or an
+// artwork field that exists in one language only is shown once, as it was written.
+const pairText = (kr, en) => {
+  const first = String(kr ?? ''), second = String(en ?? ''), a = first.trim(), b = second.trim().replace(/^[·←→✓+]\s*/, '');
+  if (!a || !b || a === b || a === second.trim()) return a ? first : second;
+  // a sentence is followed by its English on the next line (a plain space wherever line breaks are not kept)
+  return first.slice(0, first.length - first.trimStart().length) + a + (/[.!?…]$/.test(a) ? '\n' : ' · ') + b +
+    (/\s$/.test(first) || /\s$/.test(second) ? ' ' : '');
+};
+const t = (kr, en) => mode === 'KREN' ? pairText(kr, en) : mode === 'KR' ? kr : en;
+const pairT = t;
+const chrome = paint => paint();
+// The collector's own name in the header: KR Korean (else English), EN English (else Korean), KREN both.
 const headerName = (pair = {}) => {
   const clean = value => String(value ?? '').trim().replace(/^[\s/|·,;:\-–—]+|[\s/|·,;:\-–—]+$/g, '');
+  if (mode === 'KREN') return bilingual(pair);
   const order = mode === 'KR' ? ['kr', 'en'] : ['en', 'kr'];
   const language = order.find(key => clean(pair[key]));
   return language ? '<span class="localized" lang="' + (language === 'kr' ? 'ko' : 'en') + '">' + h(clean(pair[language])) + '</span>' : '';
@@ -9655,7 +9665,10 @@ const button = (action, content, id = '') => '<button type="button" data-action=
   '" data-id="' + h(id) + '">' + content + '</button>';
 const go = page => button('navigate', label(page), page);
 const actions = (...items) => '<div class="actions">' + items.join('') + '</div>';
-const heading = page => '<h2>' + label(page) + '</h2>';
+const heading = page => '<h2>' + stacked(page) + '</h2>';
+// KREN: titles and the main menu show Korean above English instead of one long line.
+const stacked = page => page === 'COSMOS' || page === 'cosmos' ? 'COSMOS' : titleT(...pages[page]);
+const titleT = (kr, en) => mode === 'KREN' && kr && en && kr !== en ? kr + '\n' + en : t(kr, en);
 const notice = txt => '<p class="notice">' + txt + '</p>';
 const empty = () => active === 'collection' && localMode && !collectionView.id && !state.works.some(item => !item.trashedAt)
   ? '<div class="cs-empty first-work"><p>' + t('아직 등록된 작품이 없습니다.<br>첫 작품을 등록해 보세요.', 'No artworks yet.<br>Register your first artwork.') + '</p></div>'   // the one register button is right above, in the page toolbar
@@ -9796,6 +9809,35 @@ function savedIdentityProfile() {
   const current = window.archiveProAuthUi?.uid?.() || '';
   return current && ownProfileUid === current ? ownProfile : undefined;
 }
+// ELSOL 2026-12-25: the language belongs to the account, not to one device. The newest choice wins: a language picked on this
+// device is written to the owner's private profile, a newer one from another device is taken over. It is never part of a public
+// page, and it is stored only after the revised privacy policy is in force ('profile-extended').
+const LANGUAGE_AT = 'collector.language.at';
+const languageAt = () => { try { return Number(localStorage.getItem(LANGUAGE_AT)) || 0; } catch { return 0; } };
+function rememberLanguage(value, at) {
+  try { localStorage.setItem('collector.language', value); localStorage.setItem(LANGUAGE_AT, String(at)); } catch {}
+}
+let languageTimer = 0;
+function shareLanguage() {
+  clearTimeout(languageTimer);
+  if (!feature('profile-extended') || !cloudLoaded || serverWorkspace) return;
+  languageTimer = setTimeout(async () => {
+    const at = languageAt();
+    if (!cloudLoaded || !at || Number(state.profile?.language?.at) >= at) return;
+    try {
+      await commit(current => ({...current, profile: {...(current.profile || {id: uid(), name: {kr: '', en: ''}, title: {kr: '', en: ''},
+        bio: {kr: '', en: ''}, country: '', public: false, avatar: ''}), language: {mode, at}}}));
+    } catch { /* not allowed or offline: kept on this device and offered again when the collection opens */ }
+  }, 1200);
+}
+function accountLanguage(profile) {
+  if (!feature('profile-extended')) return;
+  const saved = profile?.language, at = Number(saved?.at) || 0;
+  if (modes.includes(saved?.mode) && at > languageAt() && at <= Date.now() + 86_400_000) {
+    rememberLanguage(saved.mode, at);
+    if (saved.mode !== mode) { mode = saved.mode; render(); }
+  } else shareLanguage();
+}
 async function loadOwnProfile(generation) {
   if (!identityReady() || inOwnArchive() || !window.archiveProCloud?.workspace?.profile) return;
   const owner = window.archiveProAuthUi?.uid?.() || '';
@@ -9853,8 +9895,7 @@ function render(focus = false) {
   for (const control of document.querySelectorAll('[data-lang]')) {
     control.setAttribute('aria-pressed', String(control.dataset.lang === mode));
   }
-  window.setAaLanguage(mode === 'KREN' ? 'EN' : mode); // header control: KR or EN only (FINAL 02)
-  // ELSOL 2026-12-15 language unification: the static skip link and language group follow the same one-language rule.
+  window.setAaLanguage(mode);
   const skip = document.querySelector?.('a.skip');
   if (skip) skip.textContent = t('본문으로 이동', 'Skip to content');
   document.querySelector?.('.languages')?.setAttribute?.('aria-label', t('언어', 'Language'));
@@ -9890,7 +9931,7 @@ function paintScreen() {
   // FINAL LOGIN & NAVIGATION 02: menu buttons are not doubled in KR+EN mode (English only), like the header.
   byId('nav').innerHTML = chrome(() => ['cosmos', 'collection', 'pdf'].map(page =>
     '<button type="button" data-action="navigate" data-id="' + page + '"' +
-    (active === page ? ' aria-current="page" class="active"' : '') + '>' + label(page) + '</button>').join('') +
+    (active === page ? ' aria-current="page" class="active"' : '') + '>' + stacked(page) + '</button>').join('') +
     collectorLinkButton());
   const screens = {home, cosmos, collection, add, pdf, profile, settings, auth, preview, manage, admin: adminScreen,
     mypage: myPageScreen, publicpage: publicPageScreen, weblink: weblinkScreen};
@@ -9932,7 +9973,7 @@ function collectorLinkButton() {
     h(link.display + ' · ' + t('새 창에서 열기', 'opens in a new window')) + '"><span class="collector-link-text">' +
     h(link.display) + '</span><span class="collector-link-mark" aria-hidden="true">↗</span></a>';
 }
-const labHomeLabel = () => mode === 'KR' ? 'DUNGZAK LAB 홈' : 'DUNGZAK LAB HOME';
+const labHomeLabel = () => t('DUNGZAK LAB 홈', 'DUNGZAK LAB HOME');
 
 function home() {
   const page = localMode && state.profile;
@@ -9963,7 +10004,7 @@ function canSignIn() {
 function auth() {
   if (window.collectorServer?.commonFirebase) {
     if (authView === 'register' && connectedAuth.capabilities.register) {
-      return '<section class="panel"><h2>' + t('ARCHIVE PRO 계정 만들기', 'Create an ARCHIVE PRO account') + '</h2>' +
+      return '<section class="panel"><h2>' + titleT('ARCHIVE PRO 계정 만들기', 'Create an ARCHIVE PRO account') + '</h2>' +
         '<form id="common-register-form" class="form-grid"><label>' + t('이메일', 'Email') +
         '<input type="email" name="email" autocomplete="username" required></label><label>' +
         t('비밀번호', 'Password') + '<input type="password" name="password" autocomplete="new-password" required></label>' +
@@ -9974,7 +10015,7 @@ function auth() {
         actions(button('auth', t('로그인으로 돌아가기', 'Back to sign in'), 'login')) + '</section>';
     }
     if (authView === 'reset' && connectedAuth.capabilities.requestPasswordReset) {
-      return '<section class="panel"><h2>' + t('비밀번호 재설정', 'Reset password') + '</h2>' +
+      return '<section class="panel"><h2>' + titleT('비밀번호 재설정', 'Reset password') + '</h2>' +
         '<form id="common-reset-form" class="form-grid"><label>' + t('이메일', 'Email') +
         '<input type="email" name="email" autocomplete="username" required></label>' +
         '<div class="actions"><button type="submit"' + (busy ? ' disabled' : '') + '>' +
@@ -9982,7 +10023,7 @@ function auth() {
         actions(button('auth', t('로그인으로 돌아가기', 'Back to sign in'), 'login')) + '</section>';
     }
     const verificationNeeded = authState === 'verification-required';
-    return '<section class="panel"><h2>' + t('ARCHIVE PRO 공통 로그인', 'ARCHIVE PRO sign in') +
+    return '<section class="panel"><h2>' + titleT('ARCHIVE PRO 공통 로그인', 'ARCHIVE PRO sign in') +
       '</h2>' + notice(verificationNeeded
         ? t('이메일을 확인한 뒤 다시 로그인하세요. 확인 메일을 다시 보내려면 이메일과 비밀번호를 입력하세요.',
           'Verify your email, then sign in again. Enter your email and password to request another verification message.')
@@ -10007,7 +10048,7 @@ function auth() {
   }
   if (commonAccount() && authState === 'verification-required') {
     const email = window.archiveProAuthUi.email();
-    return '<section class="panel" id="common-verification"><h2>' + t('이메일 인증', 'Verify your email') + '</h2>' +
+    return '<section class="panel" id="common-verification"><h2>' + titleT('이메일 인증', 'Verify your email') + '</h2>' +
       notice(t('인증 메일을 보냈습니다', 'We sent a verification email') + (email ? ' · <strong>' + h(email) + '</strong>' : '') + '. ' +
         t('메일의 링크를 연 뒤 아래 버튼을 누르세요. 인증 전에는 보호된 기능을 사용할 수 없습니다.',
           'Open the link in the email, then press the button below. Protected features stay locked until you verify.')) +
@@ -10226,12 +10267,12 @@ function manageButton() {
 const fmtDate = value => {
   if (!value) return '—';
   const d = new Date(value); if (Number.isNaN(d.getTime())) return '—';
-  return d.toLocaleDateString(mode === 'EN' || chromeOnly && mode === 'KREN' ? 'en-GB' : 'ko-KR', {year: 'numeric', month: '2-digit', day: '2-digit'});
+  return d.toLocaleDateString(mode === 'EN' ? 'en-GB' : 'ko-KR', {year: 'numeric', month: '2-digit', day: '2-digit'});
 };
 const fmtTime = value => {
   if (!value) return '—';
   const d = new Date(value); if (Number.isNaN(d.getTime())) return '—';
-  return d.toLocaleString(mode === 'EN' || chromeOnly && mode === 'KREN' ? 'en-GB' : 'ko-KR');
+  return d.toLocaleString(mode === 'EN' ? 'en-GB' : 'ko-KR');
 };
 function accessLabel(access) {
   const state = window.ArchiveProCollectorAdmin?.accessState(access) || 'none';
@@ -10288,7 +10329,7 @@ function manageMenuHtml() {
 function accountPanelHtml() {
   const access = ownAccess === undefined ? t('확인 중', 'Checking') : accessLabel(ownAccess);
   const back = '<button type="button" class="md-back" data-action="manage-view" data-id="menu">← ' + t('관리 메뉴', 'Manage') + '</button>';
-  const body = window.CollectorNative?.enabled ? storePanel() : '<section class="manage-account-panel"><h3>' + t('구독 및 계정 관리', 'Subscription and account') + '</h3>' +
+  const body = window.CollectorNative?.enabled ? storePanel() : '<section class="manage-account-panel"><h3>' + titleT('구독 및 계정 관리', 'Subscription and account') + '</h3>' +
     '<p>' + t('월간 9,900원 · 연간 99,000원', 'Monthly ₩9,900 · Annual ₩99,000') + '</p>' +
     '<dl class="manage-kv"><div><dt>' + t('Collector 이용 권한', 'Collector access') + '</dt><dd>' + access + '</dd></div>' +
     '<div><dt>' + t('스토어 구독', 'Store subscription') + '</dt><dd>' + t('없음 · 결제 연동 전', 'None · store billing not connected yet') + '</dd></div></dl>' +
@@ -10516,7 +10557,7 @@ function myPageScreen() {
     actions(button('my-qr', t('내 QR 코드 보기', 'Show my QR code')), button('navigate', t('Collector Bio 수정', 'Edit Collector bio'), 'profile')) +
     notice(t('주소와 QR은 영구히 같습니다. 공개를 중지하면 작품만 볼 수 없고, 다시 공개하면 같은 QR로 이어집니다. 메모·구입처·구입가·소장 이력·문서는 공개되지 않습니다.',
       'Your address and QR never change. Unpublishing hides the works only; publishing again uses the same QR. Notes, sources, prices, provenance and documents are never public.')) +
-    '<form id="mypage-form" class="cform form-grid"><h3>' + t('QR 공개 페이지', 'QR public page') + '</h3>' +
+    '<form id="mypage-form" class="cform form-grid"><h3>' + titleT('QR 공개 페이지', 'QR public page') + '</h3>' +
     '<fieldset class="pub-works"><legend>' + t('공개할 작품 (최대 36점, 선택한 것만 공개)', 'Works to show (up to 36, only those selected)') + '</legend>' + list + '</fieldset>' +
     (window.CollectorNative?.enabled ? '<label><input type="checkbox" name="groupPublicWorks"' +
       (page.groupPublicWorks === true ? ' checked' : '') + '> ' +
@@ -11046,7 +11087,7 @@ function cosmosReviewList(review) {
   const act = (kind, id) => actions(button('admin-cosmos', t('승인', 'Approve'), 'approve:' + kind + ':' + id), button('admin-cosmos', t('거절', 'Refuse'), 'refuse:' + kind + ':' + id));
   const items = [...(review.collectors || []).map(c => '<section class="review-item"><h4>' + t('첫 공개', 'First publication') + ' · ' + (both(c.name) || '—') + '</h4>' + why(c.reasons) + (both(c.bio) ? '<p>' + both(c.bio) + '</p>' : '') + (both(c.philosophy) ? '<p>' + both(c.philosophy) + '</p>' : '') + (c.works || []).map(work).join('') + act('collector', c.uid) + '</section>'),
     ...(review.works || []).map(w => '<section class="review-item"><h4>' + t('작품 확인', 'Artwork review') + '</h4>' + why(w.reasons) + work(w) + act('work', w.key) + '</section>')];
-  return '<h3>' + t('COSMOS 공개 확인', 'COSMOS review') + '</h3>' + (items.join('') || notice(t('확인할 항목이 없습니다.', 'Nothing to review.')));
+  return '<h3>' + titleT('COSMOS 공개 확인', 'COSMOS review') + '</h3>' + (items.join('') || notice(t('확인할 항목이 없습니다.', 'Nothing to review.')));
 }
 function adminScreen() { return chrome(paintAdmin); }
 function paintAdmin() {
@@ -11107,10 +11148,10 @@ function paintAdmin() {
   } else if (tab === 'content' && d) {
     const pageAct = p => !isSuperAdmin() ? '' : p.held ? button('admin-page', t('보류 해제', 'Release'), 'release:' + p.slug)
       : (p.published ? button('admin-page', t('공개 중지', 'Unpublish'), 'unpublish:' + p.slug) : '') + button('admin-page', t('공개 보류', 'Hold'), 'hold:' + p.slug);
-    body = (d.review ? cosmosReviewList(d.review) : '') + '<h3>' + t('신고', 'Reports') + '</h3>' + table(d.reports, [[t('대상', 'Target'), r => h(r.target)], [t('사유', 'Reason'), r => h(r.reason)],
+    body = (d.review ? cosmosReviewList(d.review) : '') + '<h3>' + titleT('신고', 'Reports') + '</h3>' + table(d.reports, [[t('대상', 'Target'), r => h(r.target)], [t('사유', 'Reason'), r => h(r.reason)],
       [t('접수', 'Received'), r => fmtTime(r.createdAt)], ['', r => isSuperAdmin() || isAdminRole() ? ['dismiss', 'hold', 'escalate'].map(x =>
         button('admin-report', {dismiss: t('기각', 'Dismiss'), hold: t('보류', 'Hold'), escalate: t('상위 검토', 'Escalate')}[x], x + ':' + r.key)).join(' ') : '']]) +
-      '<h3>' + t('공개 페이지', 'Public pages') + '</h3>' + table(d.pages, [[t('주소', 'Address'), p => '<a href="/collector/' + h(p.slug) + '" rel="noreferrer">' + h(p.slug) + '</a>'],
+      '<h3>' + titleT('공개 페이지', 'Public pages') + '</h3>' + table(d.pages, [[t('주소', 'Address'), p => '<a href="/collector/' + h(p.slug) + '" rel="noreferrer">' + h(p.slug) + '</a>'],
       [t('이름', 'Name'), p => h(p.name?.kr || p.name?.en || '—')], [t('작품 수', 'Works'), p => p.works], [t('상태', 'State'), p => p.held ? t('보류', 'Held') : p.published ? t('공개', 'Published') : t('비공개', 'Unpublished')],
       [t('수정', 'Updated'), p => fmtDate(p.updatedAt)], ['', pageAct]]);
   } else if (tab === 'cosmos' && d) {
@@ -11124,10 +11165,10 @@ function paintAdmin() {
       kv(t('고정된 대표 관리자', 'Pinned owners'), h(d.ownersPinned)) + kv(t('구독 재확인 대기', 'Reconcile backlog'), h(d.reconcileBacklog ?? '—')) +
       kv(t('결제 잠금', 'Purchase locks'), h(d.purchaseLocks ?? '—')) + kv(t('서버 지역', 'Region'), h(d.region)) + kv(t('확인 시각', 'Checked'), fmtTime(d.checkedAt)) + '</dl>';
   } else if (tab === 'logs' && d) {
-    body = '<h3>' + t('관리 기록', 'Audit log') + '</h3>' + table(d.audit, [[t('일시', 'When'), r => fmtTime(r.at)], [t('작업', 'Action'), r => h(r.action)],
+    body = '<h3>' + titleT('관리 기록', 'Audit log') + '</h3>' + table(d.audit, [[t('일시', 'When'), r => fmtTime(r.at)], [t('작업', 'Action'), r => h(r.action)],
       [t('관리자', 'By'), r => h(r.actorRole) + ' <span class="admin-uid">' + h(r.actorUid) + '</span>'], [t('대상', 'Target'), r => '<span class="admin-uid">' + h(r.targetUid || r.targetSlug || '') + '</span>'],
       [t('내용', 'Summary'), r => h(r.summary)]]) +
-      '<h3>' + t('보안 기록 (권한 없는 관리자 요청)', 'Security log (refused admin requests)') + '</h3>' + table(d.security, [[t('일시', 'When'), r => fmtTime(r.at)],
+      '<h3>' + titleT('보안 기록 (권한 없는 관리자 요청)', 'Security log (refused admin requests)') + '</h3>' + table(d.security, [[t('일시', 'When'), r => fmtTime(r.at)],
       [t('요청', 'Request'), r => h(r.action)], [t('사유', 'Reason'), r => h(r.reason)], [t('요청자(익명 표시)', 'Requester (hashed)'), r => h(r.who)]]);
   } else if (tab === 'integrity') {
     body = notice(t('컬렉터 작업공간의 작품 수 기록과 실제 저장된 작품 수, 공개 페이지와 작업공간 연결을 대조합니다. 작품 내용은 읽지 않습니다.',
@@ -11187,7 +11228,7 @@ function readPair(data, key) {
 function profile() {
   if (!localMode) return locked('profile');
   const p = {...(state.profile || {}), name: hasName(state.profile) || !cloudLoaded ? state.profile?.name : signupName() || state.profile?.name};
-  return '<section class="panel"><h2>' + label('profile') + '</h2>' +
+  return '<section class="panel"><h2>' + stacked('profile') + '</h2>' +
     profileIdentity(p) + '<form class="form-grid" id="profile-form">' +
     pairFields('name', '컬렉터 이름', 'Collector Name', p.name) +
     pairFields('title', '컬렉터 이야기 제목', 'Collector Story Title', p.title) +
@@ -11210,7 +11251,7 @@ function profileIdentity(p) {
     '</p><p class="reader-bio">' + bilingual(p.bio) + '</p>' +
     philosophyBlock(p);
 }
-const philosophyBlock = p => feature('profile-extended') && plainText(bilingual(p.philosophy)) ? '<section class="collector-philosophy"><h3>' + t('소장 철학', 'Collecting Philosophy') + '</h3><p class="reader-bio">' + bilingual(p.philosophy) + '</p></section>' : '';
+const philosophyBlock = p => feature('profile-extended') && plainText(bilingual(p.philosophy)) ? '<section class="collector-philosophy"><h3>' + titleT('소장 철학', 'Collecting Philosophy') + '</h3><p class="reader-bio">' + bilingual(p.philosophy) + '</p></section>' : '';
 function settings() {
   if (window.collectorServer?.commonFirebase) {
     const canDelete = serverWorkspace && connectedAuth.capabilities.deleteAccount;
@@ -11277,7 +11318,7 @@ function preview() {
       serverPublicWorks.map(remoteCard).join('') + '</div></section>';
   }
   if (!requestedPreview || !localMode || state.profile?.id !== requestedPreview || !state.profile.public) {
-    return '<section class="panel"><h2>' + t('공개 컬렉션', 'Public collection') + '</h2>' +
+    return '<section class="panel"><h2>' + titleT('공개 컬렉션', 'Public collection') + '</h2>' +
       notice(t('이 경로에서 표시할 공개 컬렉션을 찾을 수 없습니다.',
         'No public collection is available at this address.')) + '</section>';
   }
@@ -11297,10 +11338,10 @@ function preview() {
 const Countries = window.CollectorCountries;
 let countryScope = 'all';                       // 'all' | 'none' | ISO code
 const countryOf = item => item?.countryCode || Countries?.codeOf(item?.country) || '';
-const countryName = code => Countries?.name(code, mode === 'KR' ? 'ko' : 'en') || code;
+const countryName = code => Countries ? t(Countries.name(code, 'ko'), Countries.name(code, 'en')) || code : code;
 // What the collector typed is stored untouched; a recognised country is only shown in the screen language.
 const countryText = value => { const code = Countries?.codeOf(value); return code ? pairT(Countries.name(code, 'ko'), Countries.name(code, 'en')) : String(value || ''); };
-const sortedCountries = codes => [...codes].sort((a, b) => countryName(a).localeCompare(countryName(b), mode === 'KR' ? 'ko' : 'en'));
+const sortedCountries = codes => [...codes].sort((a, b) => countryName(a).localeCompare(countryName(b), mode === 'EN' ? 'en' : 'ko'));
 const countryNames = () => Countries ? '<datalist id="country-names">' + sortedCountries(Countries.CODES).map(code => '<option value="' + h(countryName(code)) + '"></option>').join('') + '</datalist>' : '';
 const seenCountries = new Set();
 function countrySelect() {
@@ -11316,6 +11357,7 @@ function countrySelect() {
 }
 const inCountry = item => countryScope === 'all' || (countryScope === 'none' ? !countryOf(item) : countryOf(item) === countryScope);
 function searchPlaceholder() {
+  if (mode === 'KREN') return '검색어 · Keyword';   // the full list of fields stays visible under the box
   return active === 'cosmos' ? t('작품 · 작가 · 국가 검색', 'Search works, artists, countries')
     : t('작가 · 작품 · 컬렉션 검색', 'Search artists, works, collections');
 }
@@ -12447,7 +12489,7 @@ async function saveAuto(form = entryForm()) {
     autoPending = false; autoBroken = false;
     const note = byId('entry-autosave');
     if (note && entryForm() === form) note.textContent = kept.length ? t('자동 임시 저장됨', 'Draft saved automatically') + ' · ' +
-      new Date().toLocaleTimeString(mode === 'KR' ? 'ko-KR' : 'en-GB', {hour: '2-digit', minute: '2-digit'}) : '';
+      new Date().toLocaleTimeString(mode === 'EN' ? 'en-GB' : 'ko-KR', {hour: '2-digit', minute: '2-digit'}) : '';
     return true;
   } catch { autoBroken = true; return false; }   // e.g. private window or full storage: leaving then asks first, as before
 }
@@ -12628,7 +12670,7 @@ function keepEntries() {
 function hideResult(form) { const box = form?.querySelector('#artwork-result'); if (box) { box.hidden = true; box.innerHTML = ''; } }
 function showResult(form, saved, failures) {
   const box = form.querySelector('#artwork-result');
-  box.innerHTML = '<h3>' + t('저장 결과', 'Result') + '</h3><p><strong>' + t('등록 성공 ' + saved + '점 · 등록 실패 ' + failures.length + '점',
+  box.innerHTML = '<h3>' + titleT('저장 결과', 'Result') + '</h3><p><strong>' + t('등록 성공 ' + saved + '점 · 등록 실패 ' + failures.length + '점',
       saved + ' saved · ' + failures.length + ' failed') + '</strong></p><ul>' +
     failures.map(({card, name, message}) => '<li>' + h(entryLabel(entriesOf(form).indexOf(card), 1) + (name ? ' · ' + name : '')) + ' — ' + h(message) + '</li>').join('') +
     '</ul><p>' + t('실패한 작품의 이미지와 입력 내용은 아래에 그대로 있습니다.', 'The images and details of the failed artworks are kept below.') + '</p>' +
@@ -12668,7 +12710,7 @@ function pdf() {
         : t('전체 선택 · 최대 50점', 'Select all · up to 50')),
       button('pdf-clear', t('선택 해제', 'Clear selection'))) +
     '<div id="results" class="form-grid"></div>' +
-    '<h3>' + t('도록 수록 순서', 'Catalogue order') + '</h3><ol id="pdf-order"></ol>' +
+    '<h3>' + titleT('도록 수록 순서', 'Catalogue order') + '</h3><ol id="pdf-order"></ol>' +
     actions(button('pdf-print', t('도록 미리보기', 'Preview catalogue')),
       ...(serverWorkspace ? [button('pdf-download', t('PDF 다운로드', 'Download PDF'))] : [])) +
     '<div class="actions" id="pdf-file-actions"></div></section>';
@@ -13187,7 +13229,7 @@ async function enterLocal(page) {
   render(true);
   rememberPage(active === 'home');
   if (active === 'cosmos') void loadFeed();
-  if (cloudLoaded) { await applySignup(); collectorNameBar(); accountBar(); }
+  if (cloudLoaded) { await applySignup(); accountLanguage(state.profile); collectorNameBar(); accountBar(); }
 }
 // ELSOL 2026-12-25: every page and opened collection is one step of the browser history, so the back button (Android, iOS
 // swipe, browser) returns to the previous page. The viewer and the first screen keep their own steps on top of this.
@@ -13264,6 +13306,7 @@ async function saveProfile(data) {
     // ELSOL 2026-12-13: keep the collector web link when the bio is edited.
     ...(current.profile?.primaryLink ? {primaryLink: current.profile.primaryLink} : {}),
     ...(current.profile?.consent ? {consent: current.profile.consent} : {}),
+    ...(current.profile?.language ? {language: current.profile.language} : {}),
     ...(feature('profile-extended') ? {philosophy: readPair(data, 'philosophy')} : {})
   }}));
   navigate('profile');
@@ -13572,7 +13615,8 @@ document.addEventListener('click', async event => {
       return;
     }
     mode = lang.dataset.lang;
-    try { localStorage.setItem('collector.language', mode); } catch {}
+    rememberLanguage(mode, Date.now());
+    shareLanguage();
     render();
     if (entryForm()) return;   // every artwork card was carried over by itself (keepEntries)
     for (const [name, value, checked] of drafts) {
@@ -14842,8 +14886,8 @@ if (connectedAuth.capabilities.session) {
     privacy: ['개인정보처리방침', 'Privacy Policy'], terms: ['이용약관', 'Terms of Service'], support: ['고객 지원', 'Support'],
     home: ['← 처음으로', '← Home'], language: ['언어', 'Language'], info: ['안내', 'Information']
   };
-  const one = key => t(...TEXT[key]);               // buttons and links: KR Korean, EN and KR+EN English (12-15 rule)
-  const both = key => mode === 'KREN'               // brand lines: KR+EN shows both
+  const one = key => t(...TEXT[key]);
+  const both = key => mode === 'KREN'
     ? '<span lang="ko">' + h(TEXT[key][0]) + '</span><span lang="en">' + h(TEXT[key][1]) + '</span>' : '<span lang="' + (mode === 'KR' ? 'ko' : 'en') + '">' + h(one(key)) + '</span>';
   let settled = false, wasSignedIn = false, aaHome = null;
   const explored = () => { try { return sessionStorage.getItem(KEY) === '1'; } catch { return false; } };
@@ -14865,7 +14909,7 @@ if (connectedAuth.capabilities.session) {
       '<div class="eg-actions">' + ['login', 'create', 'explore'].map(key =>
         '<button type="button" class="eg-' + key + '" data-entry-action="' + key + '">' + h(one(key)) + '</button>').join('') + '</div>' +
       '<div class="eg-tools"><div class="eg-aa"></div><div class="eg-langs" role="group" aria-label="' + h(one('language')) + '">' +
-      [['KR', 'KR'], ['EN', 'EN'], ['KREN', 'KR+EN']].map(([key, text]) => '<button type="button" data-lang="' + key + '" aria-pressed="' + (mode === key) + '">' + text + '</button>').join('') +
+      [['KR', 'KR'], ['EN', 'EN'], ['KREN', 'KREN']].map(([key, text]) => '<button type="button" data-lang="' + key + '" aria-pressed="' + (mode === key) + '">' + text + '</button>').join('') +
       '</div></div><p class="eg-one">' + both('one') + '</p><nav class="eg-links" aria-label="' + h(one('info')) + '">' +
       link('privacy', 'privacy') + link('terms', 'terms') + link('support', 'support') + '</nav></div>';
     if (aa) gate.querySelector('.eg-aa').append(aa);
@@ -14925,7 +14969,7 @@ if (connectedAuth.capabilities.session) {
     feedType = 'collections'; resetFeed(); render(true);
     await loadFeed();
     // No public collection yet: show the public artworks instead of an empty page.
-    if (active === 'cosmos' && feedType === 'collections' && feedState === 'ready' && !feedItems.length) {
+    if (active === 'cosmos' && feedType === 'collections' && feedState === 'ok' && !feedItems.length) {
       feedType = 'works'; resetFeed(); render(false); void loadFeed();
     }
   }

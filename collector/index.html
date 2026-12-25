@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>/* ELSOL 2026-12-25: the domain sends /collector/<name>/ to ?c=<name> (personal addresses). The policy pages have such addresses too; go on to the document. */
+(function(){try{var c=/^\?c=(privacy|terms|support|subscription|delete-account|accessibility|notice)(?:&|$)/.exec(location.search);
+if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/index.html');}catch(e){}})();</script>
 <meta name="theme-color" content="#052E38">
 <meta name="robots" content="index,follow">
 <script>/* ELSOL 2026-12-14 SEO policy: only the public Collector introduction (/collector/ with no query) is indexable.
@@ -13651,6 +13654,7 @@ function renderFailure(error) { report(plainMessage(error)); }
 document.addEventListener('click', event => {
   const link = event.target.closest?.('a[href*="/collector/"]');
   if (!link || !/\/collector\/(?:privacy|terms|support|subscription|delete-account|accessibility|notice)\/$/.test(link.pathname || '')) return;
+  link.pathname += 'index.html';                       // the short address belongs to the domain's personal-address rule
   link.search = '?lang=' + mode;
 }, true);
 document.addEventListener('click', async event => {

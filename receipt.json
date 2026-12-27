@@ -1,11 +1,11 @@
 {
-  "deployed": "15d6b947cfd7a1d19cc9c236e9e64aab4b250fd6",
-  "count": 1,
-  "batch": "902a87ef68ef90b3bba6f34d6760875d92e25004a34bd1086a84954efd110f6a",
+  "deployed": "260cfdcbd52a7734a66f1e34ac262d5df1a7a8b7",
+  "count": 2,
+  "batch": "42cf021d926ddfd65e27c732eb110770c8897a58cc13c3a8adb5d683bd4698f1",
   "status": 200,
   "artistWorks": {
-    "sha": "37c8c33b3df499a5e269a771a77af1d4bc4d1401",
-    "digest": "4eebe3d300a18dc1b2e3d70a29b7417fefb63d2b0601f041b6275a343e5cdeaa"
+    "sha": "30cbd29408d5c108bdbeeb0f00a8ffc0ec1c367e",
+    "digest": "da670b0f1b19d4446af2768dc20c1efc379ee42ce8e71e277c376fcec0335e60"
   },
-  "recordedAt": "2026-12-27T05:10:03.718Z"
+  "recordedAt": "2026-12-27T13:03:58.776Z"
 }

@@ -68,6 +68,8 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
     --caption-scale: 1;
     --bio-scale: 1;
     --image-scale: 1;
+    /* ELSOL 2026-12-27 gallery colour tokens (first screen; one source for web, iOS and Android) */
+    --gallery-slate: #344B60; --gallery-paper: #FFFCF5; --gallery-plum: #795363; --gallery-white: #FFF9EE; --gallery-gold: #B89A5C;
     color-scheme: light;
     font-size: calc(100% * var(--ui-scale));
     scroll-behavior: auto;
@@ -141,8 +143,8 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
   .shell {
     width: min(100%, 78rem);
     margin-inline: auto;
-    padding-left: max(min(clamp(.9rem, 4vw, 3rem), 6vw), env(safe-area-inset-left));
-    padding-right: max(min(clamp(.9rem, 4vw, 3rem), 6vw), env(safe-area-inset-right));
+    padding-left: max(min(clamp(min(.9rem, 18px), 4vw, min(3rem, 60px)), 6vw), env(safe-area-inset-left));
+    padding-right: max(min(clamp(min(.9rem, 18px), 4vw, min(3rem, 60px)), 6vw), env(safe-area-inset-right));
   }
 
   .masthead {
@@ -154,14 +156,14 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
   .masthead > .shell {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: .4rem;
+    gap: min(.4rem, 8px);
   }
 
   .header-controls {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
-    gap: .4rem;
+    gap: min(.4rem, 8px);
   }
 
   .header-controls > * {
@@ -173,18 +175,14 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
     margin: 0;
   }
 
-  .header-controls .aa-settings[open] {
-    flex-basis: 100%;
-  }
-
   /* ELSOL 2026-12-11: the two header controls (로그인 · SIGN IN, Aa 보기 설정) share one size */
   .header-controls #account .actions { margin: 0; }
   .header-controls #account .actions > button,
   .header-controls .aa-settings > summary {
     box-sizing: border-box;
     min-height: 3.25rem;
-    padding: .6rem 1rem;
-    border-radius: .55rem;
+    padding: min(.6rem, 12px) min(1rem, 20px);
+    border-radius: min(.55rem, 11px);
     line-height: 1.3;
   }
 
@@ -204,16 +202,16 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
   }
 
   h1 {
-    font-size: clamp(1.875rem, calc(1.45rem + 1.8vw), 2.5rem);
+    font-size: clamp(1.875rem, calc(1.45rem + 1.8vw * var(--ui-scale)), 2.5rem);
     letter-spacing: -.025em;
   }
 
   h2 {
-    font-size: clamp(1.4rem, calc(1.15rem + 1vw), 1.625rem);
+    font-size: clamp(1.4rem, calc(1.15rem + 1vw * var(--ui-scale)), 1.625rem);
   }
 
   #main > .panel > h2, #viewer-title {
-    font-size: clamp(1.875rem, calc(1.55rem + 1vw), 2.25rem);
+    font-size: clamp(1.875rem, calc(1.55rem + 1vw * var(--ui-scale)), 2.25rem);
   }
 
   h3 {
@@ -285,7 +283,7 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
 
   .edition-title h1 {
     font-family: "Cosmos Cormorant", "Iowan Old Style", Georgia, serif;
-    font-size: clamp(1.85rem, calc(1.35rem + 2.4vw), 3.1rem);
+    font-size: clamp(1.85rem, calc(1.35rem + 2.4vw * var(--ui-scale)), 3.1rem);
     font-weight: 700;
     line-height: 1.12;
     letter-spacing: .12em;
@@ -301,7 +299,7 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
   .edition-title p {
     margin-block-start: .35em;
     font-family: Georgia, "Noto Serif CJK KR", serif;
-    font-size: clamp(1rem, calc(.89rem + .5vw), 1.25rem);
+    font-size: clamp(1rem, calc(.89rem + .5vw * var(--ui-scale)), 1.25rem);
     line-height: 1.35;
     color: var(--accent);
     letter-spacing: .065em;
@@ -342,7 +340,7 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
 
   :root[data-owner-preview] .hero {
     min-height: auto;
-    padding: clamp(.85rem, 3vw, 1.6rem);
+    padding: clamp(min(.85rem, 17px), 3vw, min(1.6rem, 32px));
   }
 
   :root[data-owner-preview] #account [data-action="enter-local"] {
@@ -359,7 +357,7 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
   .collector-identity {
     color: var(--accent);
     font-family: "Iowan Old Style", "Noto Serif CJK KR", Georgia, serif;
-    font-size: clamp(1.2rem, calc(1rem + 1vw), 1.75rem);
+    font-size: clamp(1.2rem, calc(1rem + 1vw * var(--ui-scale)), 1.75rem);
     line-height: 1.35;
     overflow-wrap: anywhere;
   }
@@ -386,7 +384,7 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
     top: max(.6rem, env(safe-area-inset-top));
     left: max(.6rem, env(safe-area-inset-left));
     transform: translateY(-160%);
-    padding: .55rem .75rem;
+    padding: min(.55rem, 11px) min(.75rem, 15px);
     background: var(--surface-raised);
   }
 
@@ -409,7 +407,7 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
     justify-content: center;
     padding: .52em .85em;
     border: 1px solid var(--control-line);
-    border-radius: .35rem;
+    border-radius: min(.35rem, 7px);
     background: var(--surface);
     color: var(--accent);
     line-height: 1.25;
@@ -458,7 +456,7 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
     min-height: 3.75rem;
     padding: .6em .75em;
     border: 1px solid var(--field-border);
-    border-radius: .4rem;
+    border-radius: min(.4rem, 8px);
     background: var(--field-surface);
     color: var(--field-ink);
     font-size: 1.125rem;
@@ -487,7 +485,7 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
   }
 
   input[type="file"] {
-    padding: .5rem;
+    padding: min(.5rem, 10px);
     min-height: 4rem;
   }
 
@@ -501,7 +499,7 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
     padding: .5em .75em;
     white-space: normal;
     border: 1px solid var(--field-border);
-    border-radius: .4rem;
+    border-radius: min(.4rem, 8px);
     background: var(--active-gold);
     color: var(--active-ink);
     cursor: pointer;
@@ -522,7 +520,7 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
   .form-grid > label {
     display: grid;
     align-content: start;
-    gap: .5rem;
+    gap: min(.5rem, 10px);
     margin-block-start: 0;
   }
 
@@ -539,13 +537,13 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
   }
 
   .artwork-registration > h2 {
-    font-size: clamp(1.875rem, calc(1.5rem + 1.6vw), 2.5rem);
+    font-size: clamp(1.875rem, calc(1.5rem + 1.6vw * var(--ui-scale)), 2.5rem);
   }
 
   #art-form {
     container: artwork / inline-size;
     grid-template-columns: minmax(0, 1fr);
-    gap: clamp(2.125rem, 4vw, 3.4375rem);
+    gap: clamp(min(2.125rem, 42.5px), 4vw, min(3.4375rem, 68.8px));
     margin-block-start: 2.125rem;
   }
 
@@ -560,12 +558,12 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
     align-content: center;
     text-align: center;
     min-height: 17.5rem;
-    gap: .5rem;
-    padding: clamp(1rem, 4vw, 2.5rem);
+    gap: min(.5rem, 10px);
+    padding: clamp(min(1rem, 20px), 4vw, min(2.5rem, 50px));
     padding-inline: min(2.5rem, 5vw);
     background: var(--surface-raised);
     border: 1px solid var(--field-border);
-    border-radius: .85rem;
+    border-radius: min(.85rem, 17px);
   }
 
   .artwork-image-icon {
@@ -592,18 +590,18 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
     margin: 0;
     border: 0;
     border-block-start: 1px solid var(--line);
-    padding: 1.3125rem 0 0;
+    padding: min(1.3125rem, 26.2px) 0 0;
   }
 
   .artwork-section legend {
-    padding-inline-end: .8125rem;
+    padding-inline-end: min(.8125rem, 16.2px);
     max-width: 100%;
   }
 
   .artwork-fields {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: clamp(1.3125rem, 2.6vw, 2.125rem);
+    gap: clamp(min(1.3125rem, 26.2px), 2.6vw, min(2.125rem, 42.5px));
   }
 
   @container artwork (min-width: 36em) {
@@ -615,7 +613,7 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
   .artwork-fields > label {
     display: grid;
     align-content: start;
-    gap: .5rem;
+    gap: min(.5rem, 10px);
   }
 
   .artwork-fields > label:has([name="note"], [name="history"], [name="documents"], input[type="checkbox"]) {
@@ -635,7 +633,7 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
 
   #art-form :is(input:not([type="checkbox"]), select, textarea) {
     min-height: 4rem;
-    padding: 1rem;
+    padding: min(1rem, 20px);
   }
 
   #art-form textarea {
@@ -651,7 +649,7 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
   .artwork-save-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: .8125rem;
+    gap: min(.8125rem, 16.2px);
   }
 
   .artwork-save-row > button:only-child {
@@ -716,7 +714,7 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
 
   .form-grid, .card-grid, .layout {
     display: grid;
-    gap: 1rem;
+    gap: min(1rem, 20px);
   }
 
   .form-grid {
@@ -736,7 +734,7 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: .5rem;
+    gap: min(.5rem, 10px);
   }
 
   nav {
@@ -755,7 +753,7 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
   .hero, .panel, .art-card, dialog {
     min-width: 0;
     border: 1px solid var(--line);
-    border-radius: .55rem;
+    border-radius: min(.55rem, 11px);
     background: var(--surface);
   }
 
@@ -766,8 +764,8 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
     /* ELSOL 2026-12-11: 0.618 of the former height — removes empty space above 내 컬렉터 이야기 */
     min-height: clamp(8rem, 19.8vw, 11.75rem);
     margin-block: .75rem 1rem;
-    padding: clamp(1rem, 5vw, 3rem);
-    gap: .5rem;
+    padding: clamp(min(1rem, 20px), 5vw, min(3rem, 60px));
+    gap: min(.5rem, 10px);
   }
 
   @font-face {
@@ -837,7 +835,7 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
     align-content: center;
     gap: var(--home-gap);
     /* ELSOL 2026-12-11: cap by viewport so Aa 400% on 240–320px keeps the content inside the panel */
-    padding-inline: min(clamp(.85rem, 2.6vw, 1.55rem), 6vw);
+    padding-inline: min(clamp(min(.85rem, 17px), 2.6vw, min(1.55rem, 31px)), 6vw);
   }
 
   #home-cosmos > * + * {
@@ -853,7 +851,7 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
   }
 
   #home-collection > .actions > button[data-id="profile"] {
-    border-radius: 1.35rem .55rem;
+    border-radius: min(1.35rem, 27px) min(.55rem, 11px);
     padding-inline: min(1.05em, 8vi);
     corner-shape: squircle;
   }
@@ -892,7 +890,7 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
   }
 
   .hero h2 {
-    font-size: clamp(1.75rem, calc(1.35rem + 1.8vw), 2.25rem);
+    font-size: clamp(1.75rem, calc(1.35rem + 1.8vw * var(--ui-scale)), 2.25rem);
     letter-spacing: -.024em;
   }
 
@@ -901,7 +899,7 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
   }
 
   .panel, .art-card {
-    padding: clamp(.85rem, 2.6vw, 1.55rem);
+    padding: clamp(min(.85rem, 17px), 2.6vw, min(1.55rem, 31px));
   }
 
   .panel > * + *, .art-card > * + *, form > * + * {
@@ -910,8 +908,8 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
 
   .notice {
     border-inline-start: 3px solid var(--antique-gold);
-    border-radius: .2rem;
-    padding: .5rem .75rem;
+    border-radius: min(.2rem, 4px);
+    padding: min(.5rem, 10px) min(.75rem, 15px);
     background: var(--surface-raised);
     color: var(--ink);
   }
@@ -987,7 +985,7 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: .35rem .65rem;
+    gap: min(.35rem, 7px) min(.65rem, 13px);
   }
 
   .viewer-zoom button {
@@ -1023,7 +1021,7 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
   dialog {
     width: min(42rem, calc(100% - min(2rem, 5vw)));
     max-height: 92dvh;
-    padding: clamp(.8rem, 4vw, 2rem);
+    padding: clamp(min(.8rem, 16px), 4vw, min(2rem, 40px));
     color: var(--ink);
     overflow: auto;
   }
@@ -1049,7 +1047,7 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
     }
 
     .hero, .panel, .art-card {
-      border-radius: .4rem;
+      border-radius: min(.4rem, 8px);
     }
   }
 
@@ -1072,14 +1070,14 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
   :root { --navy: #14213D; --navy-hover: #1E2F55; --gold-bright: #F3D58A; --gold-line: #C9A54E; }
   :root:not([data-contrast="true"]) .header-controls #account .actions > button[data-action="auth"] {
     background: var(--navy); color: var(--gold-bright); border: 1px solid var(--gold-line);
-    border-radius: 1.35rem .55rem; font-size: min(1.12em, 7.5vw); font-weight: 750; letter-spacing: .07em;
-    padding: .7rem min(1.4rem, 4vw); white-space: normal; overflow-wrap: anywhere; max-width: 100%;
+    border-radius: min(1.35rem, 27px) min(.55rem, 11px); font-size: 1.12em; font-weight: 750; letter-spacing: .07em;
+    padding: min(.7rem, 14px) min(1.4rem, 4vw); white-space: normal; overflow-wrap: anywhere; max-width: 100%;
   }
   :root:not([data-contrast="true"]) .header-controls #account .actions > button[data-action="auth"]:hover {
     background: var(--navy-hover); border-color: var(--gold-bright);
   }
   /* Aa 보기 설정: "Aa" +25 %, label +20 %, "＋" +40 %, bolder and crisper */
-  .header-controls .aa-settings > summary:not(#elsol-specificity) { font-size: min(1.2em, 7.5vw); font-weight: 750; border-width: 1.5px; border-color: #7A5C1E; }
+  .header-controls .aa-settings > summary:not(#elsol-specificity) { font-size: 1.2em; font-weight: 750; border-width: 1.5px; border-color: #7A5C1E; }
   .header-controls .aa-settings > summary .aa-mark { font-size: 1.0417em; font-weight: 800; letter-spacing: .01em; }
 
   /* Unified Collector navigation; card actions keep their own palette. */
@@ -1094,7 +1092,7 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
     column-gap: .32em;
     min-height: 3.375rem;
     border: 1px solid;
-    border-radius: 1.62rem .62rem;
+    border-radius: min(1.62rem, 32.4px) min(.62rem, 12.4px);
     padding: .52em min(1.15em, 4vw);
     font-family: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
     font-size: 1.22em;
@@ -1127,8 +1125,8 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
     gap: .28em;
     min-height: 3.8rem;
     max-width: 100%;
-    padding: min(.55em, 1.25rem) min(1.15em, 5vw);
-    border-radius: 1.62rem .68rem;
+    padding: min(.55em, min(1.25rem, 25px)) min(1.15em, 5vw);
+    border-radius: min(1.62rem, 32.4px) min(.68rem, 13.6px);
     font-size: 1.22em;
     font-weight: 750;
     line-height: 1.25;
@@ -1158,7 +1156,7 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
   /* ===== ELSOL 2026-12-11 · Universal artwork viewer (Artist-style) ===== */
   .art-open {
     display: block; inline-size: 100%; padding: 0; margin: 0; border: 0; background: none;
-    cursor: zoom-in; border-radius: .55rem; min-height: 0;
+    cursor: zoom-in; border-radius: min(.55rem, 11px); min-height: 0;
   }
   .art-open:focus-visible { outline: 3px solid var(--active-ink, #76571F); outline-offset: 3px; }
   .art-code { font-size: .8em; font-variant-numeric: tabular-nums; letter-spacing: .04em; opacity: .9; }
@@ -1239,18 +1237,20 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
   #viewer .fsv-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-block-end: 12px; }
   #viewer .fsv-caption-toggle:not(#elsol-specificity) {
     display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px 0 10px; border-radius: 999px;
-    border: 1px solid rgba(212, 180, 109, .5); background: transparent; color: var(--fsv-gold-bright); font-size: 15px; font-weight: 650; box-shadow: none;
+    border: 1px solid rgba(212, 180, 109, .5); background: transparent; color: var(--fsv-gold-bright); font-size: .9375rem; font-weight: 650; box-shadow: none;
   }
   #viewer .fsv-caption-toggle svg { inline-size: 26px; block-size: 26px; overflow: visible; }
   #viewer .fsv-caption-toggle svg * { stroke-width: 2px; vector-effect: non-scaling-stroke; }
   #viewer .fsv-caption-toggle[aria-pressed="true"]:not(#elsol-specificity) { background: rgba(240, 201, 110, .12); }
-  #viewer .viewer-zoom { max-inline-size: 100%; display: inline-flex; align-items: center; gap: 4px; padding: 2px; border-radius: 24px; border: 1px solid rgba(212, 180, 109, .3); }
+  #viewer .viewer-zoom { max-inline-size: 100%; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 2px; border-radius: 24px; border: 1px solid rgba(212, 180, 109, .3); }
   #viewer .viewer-zoom button:not(#elsol-specificity) {
     inline-size: 44px; min-inline-size: 44px; block-size: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 999px;
     background: transparent; color: var(--fsv-gold-bright); font-size: 18px; font-weight: 500; box-shadow: none;
   }
-  #viewer .viewer-zoom [data-viewer-zoom="0"]:not(#elsol-specificity) { inline-size: auto; padding-inline: 8px; font-size: 14px; }
+  #viewer .viewer-zoom [data-viewer-zoom="0"]:not(#elsol-specificity) { inline-size: auto; block-size: auto; line-height: 1.3; padding-inline: 8px; font-size: .875rem; }
   #viewer .viewer-zoom output { min-inline-size: 0; color: var(--fsv-text); font-variant-numeric: tabular-nums; }
+  #viewer .viewer-zoom .viewer-zoom-range { flex: 1 1 96px; inline-size: 120px; min-inline-size: 72px; max-inline-size: 100%; block-size: 44px; min-block-size: 44px; margin: 0 12px 0 4px;
+    padding: 0; border: 0; background: transparent; accent-color: var(--fsv-gold-bright); cursor: pointer; }
   #viewer .viewer-zoom button[aria-disabled="true"]:not(#elsol-specificity) { color: var(--fsv-dim); opacity: .6; cursor: not-allowed; }
   #viewer .fsv :is(button, a):focus-visible, #viewer .viewer-close:focus-visible, #viewer .viewer-jump:focus-visible {
     outline: 2px solid var(--fsv-gold-bright); outline-offset: 1px;
@@ -1271,7 +1271,7 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
   #viewer .viewer-count { margin: 18px 0 0; color: var(--fsv-dim); font-size: .875rem; letter-spacing: .06em; font-variant-numeric: tabular-nums; }
   #viewer .viewer-secondary { margin: 22px 0 0; padding-block-start: 14px; border-top: 1px solid rgba(212, 180, 109, .14); gap: 8px; }
   #viewer .viewer-secondary button:not(#elsol-specificity) {
-    min-height: 44px; padding: 0 14px; font-size: 14px; font-weight: 500; border-radius: 22px;
+    min-height: 44px; padding: 0 14px; font-size: .875rem; font-weight: 500; border-radius: 22px;
     background: transparent; color: var(--fsv-dim); border: 1px solid rgba(201, 206, 214, .32); box-shadow: none;
   }
   #viewer [role="status"] { color: var(--fsv-dim); }
@@ -1415,8 +1415,8 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
   }
   :is(#art-form, #profile-form) .artwork-section legend:not(#elsol-specificity):not(#elsol-form),
   .artwork-registration > h2:not(#elsol-specificity):not(#elsol-form) { color: var(--cf-gold-ink); }
-  .artwork-registration > h2:not(#elsol-specificity):not(#elsol-form) { font-size: clamp(1.625rem, 1.3rem + 1vw, 1.875rem); letter-spacing: .01em; }
-  :is(#art-form, #profile-form) .artwork-section legend:not(#elsol-specificity):not(#elsol-form) { font-size: clamp(1.25rem, 1.15rem + .4vw, 1.375rem); }
+  .artwork-registration > h2:not(#elsol-specificity):not(#elsol-form) { font-size: clamp(1.625rem, 1.3rem + 1vw * var(--ui-scale), 1.875rem); letter-spacing: .01em; }
+  :is(#art-form, #profile-form) .artwork-section legend:not(#elsol-specificity):not(#elsol-form) { font-size: clamp(1.25rem, 1.15rem + .4vw * var(--ui-scale), 1.375rem); }
   :is(#art-form, #profile-form, .artwork-registration) .form-hint:not(#elsol-specificity):not(#elsol-form) { color: var(--cf-hint-ink); font-size: 1rem; line-height: 1.55; }
   #art-form .cf-hint-inline:not(#elsol-specificity):not(#elsol-form) { grid-column: 1 / -1; margin: -6px 0 0; font-size: .96875rem; }
   #art-form [data-owned-only][hidden] { display: none; }
@@ -1438,7 +1438,7 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
   }
   .cf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-block-end: 22px; }
   .cform #viewer-title:not(#elsol-specificity):not(#elsol-form), .cform .cf-head h2:not(#elsol-specificity):not(#elsol-form) {
-    margin: 4px 0 0; color: var(--cf-gold); font-size: clamp(1.625rem, 1.35rem + .9vw, 1.875rem); font-weight: 700; line-height: 1.3; letter-spacing: .01em; overflow-wrap: anywhere;
+    margin: 4px 0 0; color: var(--cf-gold); font-size: clamp(1.625rem, 1.35rem + .9vw * var(--ui-scale), 1.875rem); font-weight: 700; line-height: 1.3; letter-spacing: .01em; overflow-wrap: anywhere;
   }
   .cform .cf-close:not(#elsol-specificity):not(#elsol-form) {
     flex: 0 0 auto; inline-size: 48px; block-size: 48px; min-inline-size: 48px; min-height: 48px; padding: 0; border-radius: 50%;
@@ -1460,7 +1460,7 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
   .cform .cf-code { margin: 6px 0 0; color: var(--cf-dim); font-size: .9375rem; letter-spacing: .04em; }
   .cform .cf-section { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
   .cform .cf-section[hidden] { display: none; }
-  .cform .cf-section legend { padding: 0 0 14px; color: var(--cf-gold); font-size: clamp(1.25rem, 1.15rem + .4vw, 1.375rem); font-weight: 700; line-height: 1.3; }
+  .cform .cf-section legend { padding: 0 0 14px; color: var(--cf-gold); font-size: clamp(1.25rem, 1.15rem + .4vw * var(--ui-scale), 1.375rem); font-weight: 700; line-height: 1.3; }
   .cform .cf-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px 24px; }
   @media (min-width: 720px) { .cform .cf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .cform .cf-field { display: grid; align-content: start; gap: 8px; min-inline-size: 0; }
@@ -1500,8 +1500,8 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
     background: #0C1E36; color: #F4EEDF; border: 1px solid rgba(240, 201, 110, .32); border-radius: 18px;
     padding: clamp(18px, 3.8vw, 40px) clamp(14px, 4vw, 44px);
   }
-  :is(.manage-page, .admin-page) h2 { margin: 0 0 6px; color: #F0C96E; font-size: clamp(1.625rem, 1.35rem + .9vw, 1.875rem); font-weight: 700; }
-  :is(.manage-page, .admin-page) :is(h3, h4) { color: #F0C96E; font-size: clamp(1.25rem, 1.15rem + .4vw, 1.375rem); margin: 26px 0 12px; }
+  :is(.manage-page, .admin-page) h2 { margin: 0 0 6px; color: #F0C96E; font-size: clamp(1.625rem, 1.35rem + .9vw * var(--ui-scale), 1.875rem); font-weight: 700; }
+  :is(.manage-page, .admin-page) :is(h3, h4) { color: #F0C96E; font-size: clamp(1.25rem, 1.15rem + .4vw * var(--ui-scale), 1.375rem); margin: 26px 0 12px; }
   :is(.manage-page, .admin-page) :is(p, dd, dt, td, th, li, label) { color: #F4EEDF; }
   :is(.manage-page, .admin-page) .notice, :is(.manage-page, .admin-page) .form-hint { color: #D5DAE2; font-size: 1rem; line-height: 1.6; }
   .manage-account, .admin-role { margin: 0 0 18px; color: #D5DAE2 !important; font-size: 1rem; overflow-wrap: anywhere; }
@@ -1587,7 +1587,7 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
     display: inline-block; position: relative; max-inline-size: 100%; min-height: 44px; margin: 0; padding: .14em .55em .32em;
     border: 0; border-radius: 10px; background: transparent; box-shadow: none; text-shadow: none; cursor: pointer;
     font-family: "Collector Bodoni", "Noto Serif KR", "Noto Serif CJK KR", "Nanum Myeongjo", "AppleMyungjo", "Batang", "Iowan Old Style", Georgia, serif;
-    font-size: clamp(1.375rem, calc(1.05rem + 1.35vw), 2.05rem); font-weight: 700; line-height: 1.32; letter-spacing: .02em;
+    font-size: clamp(1.375rem, calc(1.05rem + 1.35vw * var(--ui-scale)), 2.05rem); font-weight: 700; line-height: 1.32; letter-spacing: .02em;
     color: #7A5218 !important; -webkit-text-stroke: .02em currentColor; paint-order: stroke fill;
     font-synthesis: weight; overflow-wrap: anywhere; text-wrap: balance; text-align: center; }
   html:root .collector-name .collector-name-text:not(#elsol-specificity):not(#elsol-name) [lang="en"] { letter-spacing: .085em; }
@@ -1604,11 +1604,11 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
      header spacing −10 %, manage / Aa controls centred under the language buttons, main menu centred with ~12 % less
      row spacing (touch height unchanged), collector name untouched except its own vertical rhythm. */
   html:root .masthead:not(#elsol-specificity) { padding-bottom: .585rem; }
-  html:root .masthead > .shell:not(#elsol-specificity) { gap: .36rem; }
+  html:root .masthead > .shell:not(#elsol-specificity) { gap: min(.36rem, 7.2px); }
   html:root .edition-title:not(#elsol-specificity) { padding-block: clamp(.55rem, 2vw, 1rem) clamp(.34rem, 1.2vw, .62rem); }
   html:root .collector-name:not(#elsol-specificity) { margin-block: -.1rem .45rem; }
   html:root .collector-name .collector-name-text:not(#elsol-specificity):not(#elsol-name) { line-height: 1.26; padding-block: .1em .28em; }
-  html:root .header-controls:not(#elsol-specificity) { justify-content: center; align-items: center; gap: .36rem; }
+  html:root .header-controls:not(#elsol-specificity) { justify-content: center; align-items: center; gap: min(.36rem, 7.2px); }
   html:root .header-controls #account > .actions { justify-content: center; }
   html:root nav:not(#elsol-specificity) { margin-block: .5rem .12rem; }
   html:root #nav:not(#elsol-specificity) { justify-content: center; row-gap: min(.57rem, 2.6vw); column-gap: min(.65rem, 3vw); }
@@ -1672,7 +1672,7 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
   #nav > .nav-break { flex: 0 0 100%; block-size: 0; margin: 0; padding: 0; }
   html:root #nav > a.collector-link:not(#elsol-specificity) {
     display: inline-flex; align-items: center; justify-content: center; gap: .4em; min-height: 3.375rem;
-    min-inline-size: min(12rem, 100%); border: 1px solid; border-radius: 1.62rem .62rem;
+    min-inline-size: min(12rem, 100%); border: 1px solid; border-radius: min(1.62rem, 32.4px) min(.62rem, 12.4px);
     padding-inline: min(1.3em, 4.5vw); font-family: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
     font-size: 1.12em; font-weight: 750; letter-spacing: .02em; text-decoration: none; overflow-wrap: anywhere; }
   html:root:not([data-contrast="true"]) #nav > a.collector-link:not(#elsol-specificity) {
@@ -1687,7 +1687,7 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
     color: #FFD9A0 !important; border: 1px solid rgba(255, 196, 120, .35); }
   .weblink-page a { color: #F5D77E; overflow-wrap: anywhere; }
   .weblink-page .notice:not(#elsol-specificity) { background: rgba(255, 255, 255, .05); color: #E8ECF2 !important; border-color: #C9A45C; }
-.collector-safety { display:flex; flex-wrap:wrap; gap:.65rem; align-items:end; margin-block:1rem; }
+.collector-safety { display:flex; flex-wrap:wrap; gap:min(.65rem, 13px); align-items:end; margin-block:1rem; }
 .collector-safety :is(label,select,button),#collector-reports button { min-height:48px; max-width:100%; white-space:normal; overflow-wrap:anywhere; font:inherit; }
 .collector-safety select { display:block; }
 
@@ -1696,18 +1696,18 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
   /* ELSOL 2026-12-15 unified search — the Artist Edition search box (#archiveSearchForm .archive-search: icon · input ·
      clear × · search button in one rounded field, hint line underneath) in the Collector light skin: ivory field,
      bright warm-gold line and button, navy text. Sizes in rem/em so Aa 100–400% scales them; 44px+ touch targets. */
-  main .collector-search:not(#elsol-specificity) { grid-template-columns: minmax(0, 1fr); gap: .85rem; }
-  main .cs-field { display: grid; gap: .45rem; min-width: 0; }
+  main .collector-search:not(#elsol-specificity) { grid-template-columns: minmax(0, 1fr); gap: min(.85rem, 17px); }
+  main .cs-field { display: grid; gap: min(.45rem, 9px); min-width: 0; }
   main .cs-field > label { color: var(--field-label); font-size: 1.125rem; font-weight: 700; }
-  main .cs-selects { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; }
-  main .cs-selects > label { display: grid; gap: .5rem; align-content: start; color: var(--field-label); font-size: 1.125rem; font-weight: 600; }
-  main .archive-search:not(#elsol-specificity) { display: flex; align-items: center; gap: .4rem; inline-size: 100%; min-width: 0;
-    min-height: 3.75rem; margin: 0; padding: .25rem .35rem .25rem .9rem; background: var(--field-surface);
-    border: 1.5px solid #B8913F; border-radius: 1.1rem; }
+  main .cs-selects { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: min(1rem, 20px); }
+  main .cs-selects > label { display: grid; gap: min(.5rem, 10px); align-content: start; color: var(--field-label); font-size: 1.125rem; font-weight: 600; }
+  main .archive-search:not(#elsol-specificity) { display: flex; align-items: center; gap: min(.4rem, 8px); inline-size: 100%; min-width: 0;
+    min-height: 3.75rem; margin: 0; padding: .25rem min(.35rem, 7px) .25rem min(.9rem, 18px); background: var(--field-surface);
+    border: 1.5px solid #B8913F; border-radius: min(1.1rem, 22px); }
   main .archive-search:not(#elsol-specificity):focus-within { border-color: var(--active-ink); box-shadow: 0 0 0 3px #EAD08F; }
   main .archive-search__icon { flex: 0 0 auto; inline-size: 1.4rem; block-size: 1.4rem; color: #A07A2C; }
   main .archive-search .archive-search__input:not(#elsol-specificity) { flex: 1 1 auto; inline-size: auto; min-width: 0;
-    min-height: 2.75rem; margin: 0; padding: .45rem .3rem; border: 0; border-radius: 0; outline: 0; background: transparent;
+    min-height: 2.75rem; margin: 0; padding: min(.45rem, 9px) min(.3rem, 6px); border: 0; border-radius: 0; outline: 0; background: transparent;
     color: var(--field-ink); font-size: max(16px, 1.125rem); font-weight: 500; }
   main .archive-search__input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
   main .archive-search__input::placeholder { color: #4F6268; opacity: 1; }
@@ -1716,31 +1716,31 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
     color: #70521E; font-size: 1.6rem; font-weight: 500; line-height: 1; }
   main .archive-search .archive-search__clear:not(#elsol-specificity):hover { background: #F3E6C3; }
   main .archive-search__input:placeholder-shown ~ .archive-search__clear { display: none; }
-  main .archive-search .archive-search__submit:not(#elsol-specificity) { flex: 0 0 auto; min-height: 2.75rem; padding: .4rem 1.1rem;
+  main .archive-search .archive-search__submit:not(#elsol-specificity) { flex: 0 0 auto; min-height: 2.75rem; padding: min(.4rem, 8px) min(1.1rem, 22px);
     border: 1px solid #B8913F; border-radius: 999px; background: linear-gradient(125deg, #E6CF95, #F3E3B8 55%, #FBF1D8);
     color: #4E381A; font-weight: 700; white-space: nowrap; }
   main .archive-search .archive-search__submit:not(#elsol-specificity):hover { border-color: var(--active-ink); text-decoration: underline; }
   main .archive-search-hint { margin: 0; color: #465C63; font-size: 1rem; line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; }
-  main .cs-status { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin: .9rem 0 .5rem; }
+  main .cs-status { display: flex; flex-wrap: wrap; align-items: center; gap: min(.6rem, 12px) min(1rem, 20px); margin: .9rem 0 .5rem; }
   main .cs-count { margin: 0; color: #5C4316; font-size: 1.0625rem; font-weight: 700; }
   main .cs-count:empty { display: none; }
   main .cs-status .cs-reset:not(#elsol-specificity), main .cs-matches .cs-chip:not(#elsol-specificity) { min-height: 2.75rem;
-    padding: .35rem 1rem; border: 1px solid #B8913F; border-radius: 999px; background: var(--field-surface); color: #4E381A; }
+    padding: min(.35rem, 7px) min(1rem, 20px); border: 1px solid #B8913F; border-radius: 999px; background: var(--field-surface); color: #4E381A; }
   main .cs-status .cs-reset[hidden] { display: none; }
   /* ELSOL 2026-12-15: no-result message with its own reset (same look as the reset beside the count) */
-  main .cs-empty { grid-column: 1 / -1; display: grid; gap: .6rem; justify-items: start; padding: .9rem 0; color: var(--muted); }
+  main .cs-empty { grid-column: 1 / -1; display: grid; gap: min(.6rem, 12px); justify-items: start; padding: min(.9rem, 18px) 0; color: var(--muted); }
   main .cs-empty button:not(#elsol-specificity) { min-height: 2.75rem; }
-  main .cs-matches { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 0 0 .75rem; }
+  main .cs-matches { display: flex; flex-wrap: wrap; align-items: center; gap: min(.5rem, 10px); margin: 0 0 .75rem; }
   main .cs-matches:empty { display: none; }
   main .cs-matches-title { flex: 1 0 100%; margin: 0; color: var(--field-label); font-weight: 700; }
   @media (max-width: 640px) {
-    main .archive-search:not(#elsol-specificity) { padding-inline-start: .7rem; border-radius: 1.15rem; }
-    main .archive-search .archive-search__submit:not(#elsol-specificity) { padding-inline: .85rem; }
+    main .archive-search:not(#elsol-specificity) { padding-inline-start: min(.7rem, 14px); border-radius: min(1.15rem, 23px); }
+    main .archive-search .archive-search__submit:not(#elsol-specificity) { padding-inline: min(.85rem, 17px); }
   }
   /* Aa 200–400% (and 150% up to tablet width): the field wraps instead of overflowing — magnifier + text on the first row, × and the search button
      on the second; the magnifier and × keep a fixed 28/48px so the typed text keeps the room. */
   :root:is([data-text-scale="200"], [data-text-scale="300"], [data-text-scale="400"]) main .archive-search:not(#elsol-specificity) {
-    flex-wrap: wrap; row-gap: .35rem; padding: .4rem .5rem; }
+    flex-wrap: wrap; row-gap: .35rem; padding: min(.4rem, 8px) min(.5rem, 10px); }
   :root:is([data-text-scale="200"], [data-text-scale="300"], [data-text-scale="400"]) main .archive-search__icon { inline-size: 28px; block-size: 28px; }
   :root:is([data-text-scale="200"], [data-text-scale="300"], [data-text-scale="400"]) main .archive-search .archive-search__input:not(#elsol-specificity) {
     flex: 1 1 calc(100% - 40px); }
@@ -1750,7 +1750,7 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
     flex: 1 1 auto; min-width: 0; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
   @media (max-width: 900px) {
     :root[data-text-scale="150"] main .archive-search:not(#elsol-specificity) {
-      flex-wrap: wrap; row-gap: .35rem; padding: .4rem .5rem; }
+      flex-wrap: wrap; row-gap: .35rem; padding: min(.4rem, 8px) min(.5rem, 10px); }
     :root[data-text-scale="150"] main .archive-search__icon { inline-size: 28px; block-size: 28px; }
     :root[data-text-scale="150"] main .archive-search .archive-search__input:not(#elsol-specificity) {
       flex: 1 1 calc(100% - 40px); }
@@ -1761,7 +1761,7 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
   }
   @media (max-width: 359.98px) {
     :root main .archive-search:not(#elsol-specificity) {
-      flex-wrap: wrap; row-gap: .35rem; padding: .4rem .5rem; }
+      flex-wrap: wrap; row-gap: .35rem; padding: min(.4rem, 8px) min(.5rem, 10px); }
     :root main .archive-search__icon { inline-size: 28px; block-size: 28px; }
     :root main .archive-search .archive-search__input:not(#elsol-specificity) {
       flex: 1 1 calc(100% - 40px); }
@@ -1780,11 +1780,11 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
      title (#A8761A 3.3:1 · #9C6B0E 3.8:1 · #8F6410 4.3:1); small gold text uses ≥4.5:1 (#7A5510 5.5:1).
      High-contrast mode keeps its own black/yellow rules (only layout rules apply there). */
   main .cosmos-hero:not(#elsol-specificity) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-    gap: .5rem 1.25rem; min-height: 0; margin-block: .25rem .5rem; padding: .25rem 0 .35rem; border: 0; border-radius: 0;
+    gap: min(.5rem, 10px) min(1.25rem, 25px); min-height: 0; margin-block: .25rem .5rem; padding: .25rem 0 min(.35rem, 7px); border: 0; border-radius: 0;
     background: transparent; }
-  main .cosmos-hero > .cosmos-hero-text { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .9rem; min-inline-size: 0; }
+  main .cosmos-hero > .cosmos-hero-text { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem min(.9rem, 18px); min-inline-size: 0; }
   main .cosmos-hero h2 { margin: 0; font-family: "Cosmos Cormorant", "Iowan Old Style", Georgia, serif; font-weight: 700;
-    font-size: clamp(2rem, calc(1.5rem + 2.2vw), 3rem); line-height: 1.05; letter-spacing: .16em; }
+    font-size: clamp(2rem, calc(1.5rem + 2.2vw * var(--ui-scale)), 3rem); line-height: 1.05; letter-spacing: .16em; }
   main .cosmos-hero .cosmos-tagline { margin: 0; max-width: none; font-family: "Cosmos Cormorant", "Iowan Old Style", Georgia, serif;
     font-style: italic; font-size: 1.15em; letter-spacing: .04em; }
   main .cosmos-hero > .notice { flex: 1 0 100%; }
@@ -1805,13 +1805,13 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
   /* one toolbar: directory tabs + search/filter, no frame around the grid */
   main .cosmos-panel:not(#elsol-specificity) { padding: 0; border: 0; border-radius: 0; background: transparent; }
   main .cosmos-panel > * + * { margin-block-start: .6rem; }
-  main .cosmos-toolbar { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); align-items: end; gap: .6rem 1rem;
+  main .cosmos-toolbar { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); align-items: end; gap: min(.6rem, 12px) min(1rem, 20px);
     padding-block-end: .6rem; border-block-end: 1px solid var(--line); }
   main .cosmos-toolbar > :not(.cosmos-tabs) { grid-column: 1 / -1; margin: 0; }
   main .cosmos-toolbar > .cosmos-tabs + .form-grid { grid-column: auto; }
   main .cosmos-toolbar .form-grid { margin: 0; }
   main .cosmos-toolbar .form-grid > label { margin: 0; }
-  main .cosmos-tabs { display: flex; flex-wrap: wrap; gap: .35rem; margin: 0; }
+  main .cosmos-tabs { display: flex; flex-wrap: wrap; gap: min(.35rem, 7px); margin: 0; }
   main .cosmos-tabs > button { min-height: 44px; border-radius: 999px; padding-inline: 1.05em; }
   :root:not([data-contrast="true"]) main .cosmos-tabs > button:not([aria-pressed="true"]) { background: transparent; color: #7A5510; }
   main .cosmos-toolbar .cosmos-scope { margin: 0; }
@@ -1834,24 +1834,24 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
      on phones only, while signed in, the logo steps down so both fit on one line. */
   .masthead-top { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
   :root[data-identity="signed-in"] .masthead-top {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: clamp(.75rem, 3vw, 2rem); row-gap: .2rem; }
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: clamp(min(.75rem, 15px), 3vw, min(2rem, 40px)); row-gap: .2rem; }
   :root[data-identity="signed-in"] .masthead-top > .edition-title { flex: 1 1 auto; min-width: 0; text-align: start; }
   :root[data-identity="signed-in"] .masthead-top .edition-title #collector-home-reset { text-align: start; }
-  :root[data-identity="signed-in"] .masthead-top .edition-title h1 { font-size: clamp(1.3rem, calc(.9rem + 2.4vw), 3.1rem); text-wrap: balance; }
+  :root[data-identity="signed-in"] .masthead-top .edition-title h1 { font-size: clamp(1.3rem, calc(.9rem + 2.4vw * var(--ui-scale)), 3.1rem); text-wrap: balance; }
   :root[data-identity="signed-in"] .masthead-top > .collector-name:not(#elsol-specificity) {
     flex: 0 1 auto; max-width: 100%; min-width: 0; margin: 0 0 0 auto; display: flex; flex-wrap: wrap; align-items: center;
-    justify-content: flex-end; gap: .4rem .5rem; text-align: end; }
+    justify-content: flex-end; gap: min(.4rem, 8px) min(.5rem, 10px); text-align: end; }
   :root[data-identity="signed-in"] .masthead-top .collector-name-heading { min-width: 0; max-width: 100%; }
   html:root[data-identity="signed-in"] .masthead-top .collector-name .collector-name-text:not(#elsol-specificity):not(#elsol-name) {
-    font-size: clamp(1.05rem, calc(.86rem + .9vw), 1.6rem); text-align: end; padding: .18em .45em .3em; }
+    font-size: clamp(1.05rem, calc(.86rem + .9vw * var(--ui-scale)), 1.6rem); text-align: end; padding: .18em .45em .3em; }
   html:root[data-identity="signed-in"] .masthead-top .collector-name .collector-name-text:not(#elsol-specificity):not(#elsol-name)::after {
     left: auto; right: .45em; transform: none; }
   /* deep emerald blue + bright gold (directive 10 tokens #14545B · #FFE8A3, 6.9:1); html:root outranks the generic
      button ink rule (:root:not([data-contrast]) :is(button…)) that otherwise paints this label brown on emerald. */
   html:root .collector-name .my-archive:not(#elsol-specificity) {
-    box-sizing: border-box; min-height: 44px; min-width: 44px; max-width: 100%; margin: 0; padding: .55rem min(1.1rem, 4vw);
-    border: 1px solid #C9A54E; border-radius: 1.35rem .55rem; background: #14545B;
-    color: #FFE8A3; font-size: min(1em, 6.5vw); font-weight: 750; letter-spacing: .04em; line-height: 1.25;
+    box-sizing: border-box; min-height: 44px; min-width: 44px; max-width: 100%; margin: 0; padding: min(.55rem, 11px) min(1.1rem, 4vw);
+    border: 1px solid #C9A54E; border-radius: min(1.35rem, 27px) min(.55rem, 11px); background: #14545B;
+    color: #FFE8A3; font-size: 1em; font-weight: 750; letter-spacing: .04em; line-height: 1.25;
     white-space: normal; overflow-wrap: anywhere; cursor: pointer; }
   html:root .collector-name .my-archive:not(#elsol-specificity):hover { background: #0F444A; border-color: #FFE8A3; }
   html:root .collector-name .my-archive:not(#elsol-specificity):focus-visible { outline: 3px solid #7A5218; outline-offset: 3px; }
@@ -1860,7 +1860,7 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
   /* manage menu, first row: 내 아카이브로 이동 · Go to My Archive */
   html:root .manage-page .manage-my-archive:not(#elsol-specificity) {
     display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 100%; min-height: 48px;
-    margin: 0 0 1rem; padding: .7rem 1rem; border: 1px solid #C9A54E; border-radius: 1.35rem .55rem; background: #14545B;
+    margin: 0 0 1rem; padding: min(.7rem, 14px) min(1rem, 20px); border: 1px solid #C9A54E; border-radius: min(1.35rem, 27px) min(.55rem, 11px); background: #14545B;
     color: #FFE8A3; font-size: 1.05em; font-weight: 750; letter-spacing: .03em; line-height: 1.3; overflow-wrap: anywhere; cursor: pointer; }
   html:root .manage-page .manage-my-archive:not(#elsol-specificity):hover { background: #0F444A; border-color: #FFE8A3; }
   html:root .manage-page .manage-my-archive:not(#elsol-specificity):focus-visible { outline: 3px solid #7A5218; outline-offset: 3px; }
@@ -1879,7 +1879,7 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
     --md-surface: #14545B; --md-deep: #0F444A; --md-gold: #FFE8A3; --md-ink: #F4EEDF; --md-line: rgba(255, 232, 163, .28);
     position: fixed; z-index: 60; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden;
     inset: calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 10px);
-    background: var(--md-surface); color: var(--md-ink); border-radius: 1.618rem .618rem;
+    background: var(--md-surface); color: var(--md-ink); border-radius: min(1.618rem, 32.4px) min(.618rem, 12.4px);
     box-shadow: 0 12px 32px rgba(6, 22, 24, .28); text-align: start; outline: none;
   }
   @media (min-width: 768px) {
@@ -1910,19 +1910,19 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
   .md-row { margin: 0; }
   html:root .md :is(button, a).md-item:not(#elsol-specificity):not(#elsol-form) {
     display: flex; align-items: center; justify-content: flex-start; gap: .5em; box-sizing: border-box; width: 100%; min-height: 52px;
-    margin: 0; padding: .7rem .9rem; border: 0; border-radius: 12px; background: transparent; color: var(--md-ink);
+    margin: 0; padding: min(.7rem, 14px) min(.9rem, 18px); border: 0; border-radius: 12px; background: transparent; color: var(--md-ink);
     font: inherit; font-size: 1.125rem; font-weight: 600; line-height: 1.35; text-align: start; text-decoration: none;
     white-space: normal; overflow-wrap: anywhere; cursor: pointer; box-shadow: none; }
   html:root .md :is(button, a).md-item:not(#elsol-specificity):not(#elsol-form):hover { background: var(--md-deep); color: var(--md-gold); }
   html:root .md .md-item.md-my-archive:not(#elsol-specificity):not(#elsol-form) {
-    justify-content: center; margin-bottom: 10px; background: var(--md-gold); color: #14545B; font-weight: 750; border-radius: 1.35rem .55rem; }
+    justify-content: center; margin-bottom: 10px; background: var(--md-gold); color: #14545B; font-weight: 750; border-radius: min(1.35rem, 27px) min(.55rem, 11px); }
   html:root .md .md-item.md-my-archive:not(#elsol-specificity):not(#elsol-form):hover { background: #FFF2C8; color: #0F444A; }
   .md-sub { font-size: .875rem; font-weight: 500; opacity: .85; overflow-wrap: anywhere; }
   .md-admin { margin: 22px 0 0; padding-top: 18px; border-top: 1px solid var(--md-line); }
-  .md-group { margin: 0 0 8px; padding: 0 .9rem; color: var(--md-gold); font-size: 1rem; font-weight: 700; letter-spacing: .04em; }
+  .md-group { margin: 0 0 8px; padding: 0 min(.9rem, 18px); color: var(--md-gold); font-size: 1rem; font-weight: 700; letter-spacing: .04em; }
   html:root .md .md-item.md-admin-item:not(#elsol-specificity):not(#elsol-form) { color: var(--md-gold); }
   .md-foot { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--md-line); }
-  html:root .md .md-back:not(#elsol-specificity):not(#elsol-form) { min-height: 48px; margin: 0 0 14px; padding: .5rem .9rem; border: 1px solid var(--md-line);
+  html:root .md .md-back:not(#elsol-specificity):not(#elsol-form) { min-height: 48px; margin: 0 0 14px; padding: min(.5rem, 10px) min(.9rem, 18px); border: 1px solid var(--md-line);
     border-radius: 12px; background: transparent; color: var(--md-gold); font-size: 1rem; font-weight: 600; cursor: pointer; }
   .md .manage-account-panel { margin-top: 8px; border-top: 0; }
   .md .manage-account-panel :is(h3) { color: var(--md-gold); font-size: 1.25rem; margin: 0 0 12px; }
@@ -1954,7 +1954,7 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
     inset: calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 10px);
     display: flex; flex-direction: column; overflow: hidden; box-sizing: border-box;
     background: var(--cq-surface); color: var(--cq-gold);
-    border: 1px solid var(--cq-line); border-radius: 1.618rem .618rem;
+    border: 1px solid var(--cq-line); border-radius: min(1.618rem, 32.4px) min(.618rem, 12.4px);
     box-shadow: 0 12px 32px rgba(2, 20, 24, .3); font-family: inherit; text-align: start;
   }
   @media (min-width: 768px) {
@@ -1985,7 +1985,7 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
   .cq-title { margin: 0; font-size: 1.6rem; line-height: 1.3; color: var(--cq-gold); overflow-wrap: anywhere; outline: none; }
   .cq-intro { margin: 0 auto; max-width: 34em; font-size: 1.0625rem; line-height: 1.6; color: var(--cq-ink); overflow-wrap: anywhere; }
   .cq-note { margin: 0 auto; max-width: 34em; font-size: 1rem; line-height: 1.55; color: var(--cq-gold-soft);
-    padding: .55em .8em; border: 1px solid var(--cq-line); border-radius: .618rem; overflow-wrap: anywhere; }
+    padding: .55em .8em; border: 1px solid var(--cq-line); border-radius: min(.618rem, 12.4px); overflow-wrap: anywhere; }
   .cq-url-label { display: block; margin: 4px 0 0; font-size: 1rem; font-weight: 700; color: var(--cq-gold); overflow-wrap: anywhere; }
   .cq-qr { align-self: center; width: min(300px, 100%); box-sizing: border-box; padding: 12px; background: #fff; border-radius: 12px; line-height: 0; }
   .cq-qr figure { margin: 0; }
@@ -2000,12 +2000,12 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
   /* id + classes so the page-wide button/input skin never wins inside the sheet */
   html:root #collector-my-qr.cq-sheet .cq-url {
     display: block; width: 100%; max-width: 520px; align-self: center; box-sizing: border-box; min-height: 52px; margin: 0;
-    padding: 12px 14px; border-radius: .618rem; border: 2px solid var(--cq-gold); background: #FFFFFF; color: #102326;
+    padding: 12px 14px; border-radius: min(.618rem, 12.4px); border: 2px solid var(--cq-gold); background: #FFFFFF; color: #102326;
     -webkit-text-fill-color: #102326; font: inherit; font-size: 1rem; font-weight: 600; text-align: center; text-overflow: ellipsis;
   }
   html:root #collector-my-qr.cq-sheet :is(.cq-btn, .cq-back) {
     display: block; width: 100%; box-sizing: border-box; min-height: 56px; margin: 0; padding: 14px 16px;
-    border-radius: 1.35rem .55rem; cursor: pointer; letter-spacing: .02em; font: inherit; font-size: 1.125rem; font-weight: 700;
+    border-radius: min(1.35rem, 27px) min(.55rem, 11px); cursor: pointer; letter-spacing: .02em; font: inherit; font-size: 1.125rem; font-weight: 700;
     line-height: 1.3; text-align: center; overflow-wrap: anywhere; white-space: normal; text-transform: none;
     background: var(--cq-raised); color: var(--cq-gold); border: 1.5px solid var(--cq-gold); background-image: none; box-shadow: none;
   }
@@ -2025,6 +2025,13 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
   html[data-contrast="true"]:root #collector-my-qr.cq-sheet .cq-url { color: #000; -webkit-text-fill-color: #000; border-color: #fff; }
   html[data-contrast="true"] .cq-shade { background: rgba(0, 0, 0, .7); }
   @media print { .cq-shade, .cq-sheet { display: none !important; } }
+  /* ELSOL 2026-12-27: wide letter spacing only at normal text sizes, so large words stay in one piece */
+  html:is([data-text-scale="200"], [data-text-scale="300"], [data-text-scale="400"]) :is(h1, h2, h3, button, .button, a, legend, label, summary) { letter-spacing: .01em; hyphens: auto; }
+  /* a placeholder cannot wrap: with larger text the label above and the list of searchable fields below stay instead */
+  html[data-text-scale]:not([data-text-scale="100"]) .archive-search__input::placeholder { color: transparent !important; }
+  main small { overflow-wrap: anywhere; min-inline-size: 0; }
+  /* 300–400%: the space inside a button stays as it is at 100%, so the words keep the width of the screen */
+  html:root:is([data-text-scale="300"], [data-text-scale="400"]) :is(main, #nav, .md, .cq-sheet) :is(button, .button, summary, select):not(#elsol-specificity):not(#elsol-form) { padding-inline: 12px; }
 </style>
 
 <style>
@@ -2035,14 +2042,14 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
 
 /* ---------- registration: four collapsible cards ---------- */
 #art-form .owned-group:not([hidden]) { display: contents; }
-#art-form .owned-group > label { display: grid; align-content: start; gap: .5rem; color: var(--cf-navy); font-size: 1.0625rem; font-weight: 650; line-height: 1.45; }
+#art-form .owned-group > label { display: grid; align-content: start; gap: min(.5rem, 10px); color: var(--cf-navy); font-size: 1.0625rem; font-weight: 650; line-height: 1.45; }
 #art-form .owned-group > label:has([name="history"]) { grid-column: 1 / -1; }
 #art-form .artwork-fields > label:has([name="description"], [name^="description"]) { grid-column: 1 / -1; }
 #art-form .artwork-wide { grid-column: 1 / -1; min-inline-size: 0; }
 .detail-card { border: 1px solid var(--cf-line); border-radius: 16px; background: var(--cf-box); overflow: clip; }
 .detail-card + .detail-card { margin-block-start: 0; }
 .detail-card > summary {
-  display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .875rem; min-height: 56px; padding: .875rem 1.125rem;
+  display: flex; flex-wrap: wrap; align-items: center; gap: min(.5rem, 10px) min(.875rem, 17.5px); min-height: 56px; padding: min(.875rem, 17.5px) min(1.125rem, 22.5px);
   cursor: pointer; list-style: none; color: var(--cf-navy); font-size: 1.125rem; font-weight: 700; line-height: 1.4;
 }
 .detail-card > summary::-webkit-details-marker { display: none; }
@@ -2055,68 +2062,68 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
 .detail-card-no { color: var(--cf-gold-ink); font-variant-numeric: tabular-nums; letter-spacing: .04em; }
 .detail-card-title { overflow-wrap: anywhere; }
 .detail-card-hint { color: var(--cf-hint-ink); font-size: .9375rem; font-weight: 500; }
-.detail-card > .artwork-fields { padding: .25rem 1.125rem 1.375rem; }
+.detail-card > .artwork-fields { padding: .25rem min(1.125rem, 22.5px) min(1.375rem, 27.5px); }
 .detail-card[hidden] { display: none; }
 
 /* ---------- collection picker ---------- */
-.cpick { display: grid; gap: .625rem; }
+.cpick { display: grid; gap: min(.625rem, 12.5px); }
 .cpick-label { margin: 0; color: var(--cf-navy); font-size: 1.0625rem; font-weight: 650; }
 .cpick-label small { color: var(--cf-hint-ink); font-weight: 500; font-size: .9375rem; }
-.cpick-chosen, .cpick-options { display: flex; flex-wrap: wrap; gap: .5rem; }
+.cpick-chosen, .cpick-options { display: flex; flex-wrap: wrap; gap: min(.5rem, 10px); }
 .cpick-none { color: var(--cf-hint-ink); font-size: 1rem; }
-.cpick-search { display: grid; gap: .375rem; color: var(--cf-navy); font-size: 1rem; font-weight: 600; }
+.cpick-search { display: grid; gap: min(.375rem, 7.5px); color: var(--cf-navy); font-size: 1rem; font-weight: 600; }
 :is(.cpick-chip, .cpick-option, .cpick-create) {
-  min-height: 48px; padding: .5rem 1rem; border-radius: 999px; font: inherit; font-size: 1rem; line-height: 1.3;
+  min-height: 48px; padding: min(.5rem, 10px) min(1rem, 20px); border-radius: 999px; font: inherit; font-size: 1rem; line-height: 1.3;
   text-align: start; overflow-wrap: anywhere; cursor: pointer;
 }
 .cpick-chip { background: var(--cf-navy); color: var(--cf-gold-bright); border: 1px solid var(--cf-line); }
 .cpick-chip small { color: var(--cf-ivory); font-size: .8125rem; }
 .cpick-option { background: var(--cf-box); color: var(--cf-navy); border: 1px solid var(--cf-line); }
-.cpick-option small { color: var(--cc-emerald-ink); font-weight: 700; margin-inline-end: .375rem; }
+.cpick-option small { color: var(--cc-emerald-ink); font-weight: 700; margin-inline-end: min(.375rem, 7.5px); }
 .cpick-create { background: transparent; color: var(--cc-emerald-ink); border: 1px dashed var(--cc-emerald); font-weight: 650; }
 :is(.cpick-chip, .cpick-option, .cpick-create):focus-visible { outline: 3px solid var(--cf-gold-ink); outline-offset: 2px; }
 
 /* ---------- collection pages ---------- */
-.collections-page h3 { color: var(--cf-gold-ink); font-size: clamp(1.25rem, 1.15rem + .4vw, 1.375rem); overflow-wrap: anywhere; }
+.collections-page h3 { color: var(--cf-gold-ink); font-size: clamp(1.25rem, 1.15rem + .4vw * var(--ui-scale), 1.375rem); overflow-wrap: anywhere; }
 .collection-total { color: var(--cf-hint-ink); font-weight: 500; }
-.collection-search { display: grid; gap: .375rem; max-inline-size: 36rem; color: var(--cf-navy); font-weight: 600; }
-.collection-search input { min-height: 52px; padding: .75rem 1rem; border: 1px solid var(--cf-line); border-radius: 12px; background: var(--cf-box); color: var(--cf-navy); font: inherit; font-size: 1.0625rem; }
+.collection-search { display: grid; gap: min(.375rem, 7.5px); max-inline-size: 36rem; color: var(--cf-navy); font-weight: 600; }
+.collection-search input { min-height: 52px; padding: min(.75rem, 15px) min(1rem, 20px); border: 1px solid var(--cf-line); border-radius: 12px; background: var(--cf-box); color: var(--cf-navy); font: inherit; font-size: 1.0625rem; }
 /* Same breakpoints as the artwork grid (main .feed-grid): desktop and iPad landscape 4, iPad portrait 3, phone 2. */
 .collection-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 @media (max-width: 1099.98px) and (orientation: portrait) { .collection-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 899.98px) and (orientation: landscape) { .collection-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 767.98px), (max-height: 500px) and (max-width: 1000px) { .collection-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
-.collection-tile { display: grid; grid-template-columns: minmax(0, 1fr); gap: .375rem; min-inline-size: 0; }
+.collection-tile { display: grid; grid-template-columns: minmax(0, 1fr); gap: min(.375rem, 7.5px); min-inline-size: 0; }
 .collection-tile :is(button, span) { min-inline-size: 0; overflow-wrap: anywhere; }
 .collection-open {
-  display: grid; grid-template-columns: minmax(0, 1fr); gap: .375rem; inline-size: 100%; min-height: 48px; padding: 0 0 .75rem; text-align: start; cursor: pointer;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: min(.375rem, 7.5px); inline-size: 100%; min-height: 48px; padding: 0 0 min(.75rem, 15px); text-align: start; cursor: pointer;
   background: var(--cf-box); color: var(--cf-navy); border: 1px solid var(--cf-line); border-radius: 14px; overflow: clip; font: inherit;
 }
 .collection-open:focus-visible { outline: 3px solid var(--cf-gold-ink); outline-offset: 3px; }
 .collection-cover { display: grid; place-items: center; aspect-ratio: 4 / 3; background: var(--cf-navy); }
 .collection-cover img { inline-size: 100%; block-size: 100%; object-fit: contain; } /* zero-crop */
 .collection-cover-empty { color: var(--cf-gold); font-size: 2rem; }
-.collection-name { padding-inline: .75rem; font-size: 1.0625rem; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
-.collection-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem .625rem; padding-inline: .75rem; color: var(--cf-hint-ink); font-size: .9375rem; }
+.collection-name { padding-inline: min(.75rem, 15px); font-size: 1.0625rem; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.collection-meta { display: flex; flex-wrap: wrap; align-items: center; gap: min(.375rem, 7.5px) min(.625rem, 12.5px); padding-inline: min(.75rem, 15px); color: var(--cf-hint-ink); font-size: .9375rem; }
 .collection-head .collection-meta { padding: 0; }
-.collection-badge { padding: .125rem .5rem; border-radius: 999px; border: 1px solid var(--cf-line); color: var(--cf-navy); font-size: .875rem; font-weight: 650; }
+.collection-badge { padding: .125rem min(.5rem, 10px); border-radius: 999px; border: 1px solid var(--cf-line); color: var(--cf-navy); font-size: .875rem; font-weight: 650; }
 .collection-badge[data-public="true"] { background: var(--cc-emerald); border-color: var(--cc-emerald); color: #fff; }
-.collection-order { display: flex; gap: .375rem; }
+.collection-order { display: flex; gap: min(.375rem, 7.5px); }
 .collection-order button { flex: 1 1 0; min-inline-size: 0; min-height: 48px; padding-inline: .25rem; }
-.collection-head { display: grid; gap: .375rem; }
-.collection-head h3 { margin: 0; font-size: clamp(1.5rem, 1.3rem + .8vw, 1.875rem); }
+.collection-head { display: grid; gap: min(.375rem, 7.5px); }
+.collection-head h3 { margin: 0; font-size: clamp(1.5rem, 1.3rem + .8vw * var(--ui-scale), 1.875rem); }
 .collection-intro { margin: 0; white-space: pre-wrap; color: var(--cf-navy); font-size: 1.0625rem; line-height: 1.6; max-inline-size: 48rem; }
-.collection-bulk { display: grid; gap: .625rem; padding: 1rem; border: 1px solid var(--cf-line); border-radius: 14px; background: var(--cf-box); }
-.collection-bulk label { display: grid; gap: .375rem; color: var(--cf-navy); font-weight: 600; }
-.collection-bulk select, .pdf-collection select { min-height: 52px; padding: .5rem .75rem; font: inherit; font-size: 1.0625rem; border-radius: 12px; border: 1px solid var(--cf-line); background: var(--cf-box); color: var(--cf-navy); }
-.pdf-collection { display: grid; gap: .375rem; max-inline-size: 36rem; color: var(--cf-navy); font-weight: 600; }
-.collection-pick { display: flex; align-items: center; gap: .5rem; min-height: 48px; font-weight: 650; color: var(--cf-navy); }
+.collection-bulk { display: grid; gap: min(.625rem, 12.5px); padding: min(1rem, 20px); border: 1px solid var(--cf-line); border-radius: 14px; background: var(--cf-box); }
+.collection-bulk label { display: grid; gap: min(.375rem, 7.5px); color: var(--cf-navy); font-weight: 600; }
+.collection-bulk select, .pdf-collection select { min-height: 52px; padding: min(.5rem, 10px) min(.75rem, 15px); font: inherit; font-size: 1.0625rem; border-radius: 12px; border: 1px solid var(--cf-line); background: var(--cf-box); color: var(--cf-navy); }
+.pdf-collection { display: grid; gap: min(.375rem, 7.5px); max-inline-size: 36rem; color: var(--cf-navy); font-weight: 600; }
+.collection-pick { display: flex; align-items: center; gap: min(.5rem, 10px); min-height: 48px; font-weight: 650; color: var(--cf-navy); }
 .collection-pick input { inline-size: 1.5rem; block-size: 1.5rem; }
 .collection-reorder > summary, .collections-page details > summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; font-weight: 650; }
-.collection-reorder ol { padding-inline-start: 1.5rem; display: grid; gap: .5rem; }
-.collections-legacy { padding: 1rem; border: 1px dashed var(--cf-line); border-radius: 14px; }
-.legacy-list { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
-.cover-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr)); gap: .625rem; }
+.collection-reorder ol { padding-inline-start: min(1.5rem, 30px); display: grid; gap: min(.5rem, 10px); }
+.collections-legacy { padding: min(1rem, 20px); border: 1px dashed var(--cf-line); border-radius: 14px; }
+.legacy-list { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: min(.5rem, 10px); }
+.cover-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr)); gap: min(.625rem, 12.5px); }
 .cover-option { display: grid; gap: .25rem; align-content: start; cursor: pointer; overflow-wrap: anywhere; }
 .cover-option .cover-thumb { inline-size: 100%; aspect-ratio: 1; object-fit: contain; background: var(--cf-navy); border-radius: 8px; }
 
@@ -2137,7 +2144,7 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
 .collections-page .collection-head h2 { margin: 0; overflow-wrap: anywhere; }
 .cc-toolbar { display: flex; flex-wrap: wrap; gap: 10px; inline-size: 100%; }
 .collections-page .cc-toolbar > button:not(#elsol-specificity) {
-  flex: 1 1 calc(50% - 5px); min-inline-size: min(100%, 9rem); min-height: 48px; margin: 0; padding: .625rem 1rem;
+  flex: 1 1 calc(50% - 5px); min-inline-size: min(100%, 9rem); min-height: 48px; margin: 0; padding: min(.625rem, 12.5px) min(1rem, 20px);
   border-radius: 12px; font-size: 1.0625rem; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; word-break: keep-all;
 }
 .collections-page .cc-toolbar > .cc-primary:not(#elsol-specificity) { flex-basis: 100%; min-height: 52px; font-size: 1.125rem; letter-spacing: .01em; }
@@ -2159,13 +2166,13 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
 }
 
 /* section heads: the title on the left, the one tool for that section on the right (wraps under it when narrow) */
-.cc-section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
+.cc-section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: min(.5rem, 10px) min(1rem, 20px); }
 .collections-page .cc-section-head h3 { margin: 0; }
-.cc-tools { display: flex; flex-wrap: wrap; gap: .5rem; }
-.collections-page .cc-tools > .cc-tool:not(#elsol-specificity) { min-height: 48px; margin: 0; padding: .5rem 1rem; border-radius: 999px; font-size: 1rem; }
+.cc-tools { display: flex; flex-wrap: wrap; gap: min(.5rem, 10px); }
+.collections-page .cc-tools > .cc-tool:not(#elsol-specificity) { min-height: 48px; margin: 0; padding: min(.5rem, 10px) min(1rem, 20px); border-radius: 999px; font-size: 1rem; }
 .collections-page .cc-section-head + * { margin-block-start: .875rem; }
 .collections-page .cc-back:not(#elsol-specificity) {
-  min-height: 48px; margin: 0; padding: .5rem .25rem; border: 0; background: transparent; color: var(--cf-gold-ink); font-size: 1.0625rem;
+  min-height: 48px; margin: 0; padding: min(.5rem, 10px) .25rem; border: 0; background: transparent; color: var(--cf-gold-ink); font-size: 1.0625rem;
 }
 .collections-page .cc-back:not(#elsol-specificity):hover { text-decoration: underline; background: transparent; }
 .collections-page > .collection-head { margin-block-start: .5rem; }
@@ -2183,16 +2190,16 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
 </style>
 <style>
 /* ELSOL 2026-12-25 · one card per artwork (registration). Existing Collector tokens only: ivory, gold, navy, deep green. */
-.artwork-entries { display: grid; gap: clamp(1.25rem, 3vw, 2rem); min-inline-size: 0; }
+.artwork-entries { display: grid; gap: clamp(min(1.25rem, 25px), 3vw, min(2rem, 40px)); min-inline-size: 0; }
 .artwork-entry { min-inline-size: 0; background: var(--cf-ivory); color: var(--cf-navy); border: 1px solid var(--cf-line); border-radius: 18px;
   padding: clamp(14px, 3vw, 28px); }
 .artwork-entry.entry-failed { border: 2px solid #9B2C1F; }
 .entry-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin: 0 0 14px; padding: 0; }
-.artwork-entry .entry-title:not(#elsol-specificity) { margin: 0; color: var(--cf-gold-ink); font-size: clamp(1.25rem, 1.15rem + .5vw, 1.5rem); font-weight: 750; overflow-wrap: anywhere; }
+.artwork-entry .entry-title:not(#elsol-specificity) { margin: 0; color: var(--cf-gold-ink); font-size: clamp(1.25rem, 1.15rem + .5vw * var(--ui-scale), 1.5rem); font-weight: 750; overflow-wrap: anywhere; }
 .entry-file { margin: 0; min-inline-size: 0; color: var(--cf-hint-ink); font-size: .9375rem; overflow-wrap: anywhere; }
 .entry-file:empty { display: none; }
-.entry-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(1rem, 3vw, 1.75rem); }
-.entry-fields { container: artwork / inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.125rem; min-inline-size: 0; }
+.entry-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(min(1rem, 20px), 3vw, min(1.75rem, 35px)); }
+.entry-fields { container: artwork / inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: min(1.125rem, 22.5px); min-inline-size: 0; }
 .entry-media { min-inline-size: 0; }
 /* zero crop: the whole image, its own proportions */
 .entry-image { display: grid; place-items: center; min-block-size: 8rem; background: var(--cf-box); border: 1px solid var(--cf-line); border-radius: 12px; padding: 8px; }
@@ -2200,7 +2207,7 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
 .entry-empty { color: var(--cf-hint-ink); font-size: 1rem; }
 .entry-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 10px; }
 #art-form .entry-actions button:not(#elsol-specificity):not(#elsol-form), #art-form .entry-tools button:not(#elsol-specificity):not(#elsol-form) {
-  min-height: 48px; padding: .5rem .9rem; background: var(--cf-box); color: var(--cf-navy); border: 1px solid var(--cf-line); border-radius: 12px;
+  min-height: 48px; padding: min(.5rem, 10px) min(.9rem, 18px); background: var(--cf-box); color: var(--cf-navy); border: 1px solid var(--cf-line); border-radius: 12px;
   font-size: 1rem; font-weight: 650; white-space: normal; overflow-wrap: anywhere; max-inline-size: 100%; }
 #art-form .entry-actions button[hidden]:not(#elsol-specificity):not(#elsol-form), .entry-tools [hidden] { display: none; }
 .entry-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -2210,14 +2217,14 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
 .artwork-result h3 { margin: 0 0 6px; color: inherit; }
 .artwork-result :is(p, ul) { margin: 6px 0; }
 #art-form .artwork-retry:not(#elsol-specificity):not(#elsol-form) { min-height: 52px; background: var(--cf-navy); color: var(--cf-gold-bright); border: 1px solid var(--cf-line); border-radius: 14px; }
-.size-field { display: grid; align-content: start; gap: .5rem; min-inline-size: 0; }
-.size-field > label { display: grid; gap: .5rem; color: var(--cf-navy); font-size: 1.0625rem; font-weight: 650; line-height: 1.45; }
+.size-field { display: grid; align-content: start; gap: min(.5rem, 10px); min-inline-size: 0; }
+.size-field > label { display: grid; gap: min(.5rem, 10px); color: var(--cf-navy); font-size: 1.0625rem; font-weight: 650; line-height: 1.45; }
 .size-helper > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--cf-gold-ink); font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
 .size-parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5rem), 1fr)); gap: 8px; }
 .size-parts label { display: grid; gap: 4px; font-size: .9375rem; font-weight: 650; min-inline-size: 0; }
 /* the caption is always directly under its own image */
 .reg-steps { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 14px 0 0; padding: 0; }
-.reg-steps li { display: inline-flex; align-items: center; gap: .5em; min-inline-size: 0; max-inline-size: 100%; box-sizing: border-box; padding: .35rem min(.8rem, 3vw) .35rem min(.4rem, 2vw); border: 1px solid var(--cf-line); border-radius: 999px; color: var(--cf-hint-ink); font-weight: 650; overflow-wrap: anywhere; }
+.reg-steps li { display: inline-flex; align-items: center; gap: .5em; min-inline-size: 0; max-inline-size: 100%; box-sizing: border-box; padding: min(.35rem, 7px) min(.8rem, 3vw) min(.35rem, 7px) min(.4rem, 2vw); border: 1px solid var(--cf-line); border-radius: 999px; color: var(--cf-hint-ink); font-weight: 650; overflow-wrap: anywhere; }
 .reg-step-text { min-inline-size: 0; overflow-wrap: anywhere; }
 .reg-steps li > span[aria-hidden] { display: grid; place-content: center; inline-size: 1.75em; block-size: 1.75em; flex: none; border-radius: 50%; border: 1px solid var(--cf-line); }
 .reg-steps li { flex-wrap: wrap; }
@@ -2252,7 +2259,7 @@ html:root .collector-name .collector-name-text .localized { display: inline; }
 html:root:not([data-contrast="true"]) :is(.manage-page, .admin-page) :is(.notice, .form-hint, small):not(#elsol-specificity) { background: transparent; color: #F2EAD8; }
 html:root .pub-manage #cosmos-own { margin-block-start: 1.5rem; padding-block-start: 1rem; border-block-start: 1px solid #C9A44E; }
 html:root .pub-manage #cosmos-form .pub-works { max-block-size: none; overflow: visible; }
-.review-item { margin-block: 1rem; padding: 1rem; border: 1px solid #C9A44E; border-radius: 8px; overflow-wrap: anywhere; }
+.review-item { margin-block: 1rem; padding: min(1rem, 20px); border: 1px solid #C9A44E; border-radius: 8px; overflow-wrap: anywhere; }
 .review-work { margin: .5rem 0; }
 .review-work img { max-inline-size: min(100%, 360px); block-size: auto; }
 html:root:not([data-contrast="true"]) .admin-page .admin-table a:not(#elsol-specificity) { color: #F3D58A; }
@@ -2268,50 +2275,53 @@ html main .cosmos-toolbar:not(#elsol-specificity) > .cosmos-tabs + .form-grid { 
 
 </style>
 <style>
-/* ELSOL 2026-12-25 · first screen (signed-out). Layout and hierarchy of the Artist Edition start screen, Collector colours:
-   ivory ground, gold brand, navy primary button, deep green for the collection. Existing tokens and fonts. */
-#entry-gate { --eg-ground: var(--cf-ivory, #F4EEDF); --eg-gold: #7E520A; --eg-line: var(--cf-line, #C9A44E); --eg-navy: var(--navy, #14213D);
-  --eg-green: #14545B; --eg-on: #FFE8A3; --eg-ink: var(--cf-navy, #081B30); --eg-soft: #2E3F55;
+/* ELSOL 2026-12-25 · first screen (signed-out). Layout and hierarchy of the Artist Edition start screen.
+   Colours 2026-12-27 (대표 지시 02): ivory ground, gold brand, gallery colours for the three buttons. The colours are the
+   --gallery-* tokens in style.html; the text follows Aa 100–400% without an upper limit. */
+#entry-gate { --eg-ground: var(--cf-ivory, #F4EEDF); --eg-gold: #7E520A; --eg-line: var(--gallery-gold); --eg-navy: var(--gallery-slate);
+  --eg-plum: var(--gallery-plum); --eg-paper: var(--gallery-paper); --eg-on: var(--gallery-white); --eg-ink: var(--cf-navy, #081B30); --eg-soft: #2E3F55;
   position: fixed; inset: 0; z-index: 55; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
   box-sizing: border-box; background: var(--eg-ground); color: var(--eg-ink); outline: none;
-  padding: max(1.25rem, env(safe-area-inset-top)) max(1.25rem, env(safe-area-inset-right)) max(1.25rem, env(safe-area-inset-bottom)) max(1.25rem, env(safe-area-inset-left)); }
+  padding: max(min(1.25rem, 20px), env(safe-area-inset-top)) max(min(1.25rem, 20px), env(safe-area-inset-right)) max(min(1.25rem, 20px), env(safe-area-inset-bottom)) max(min(1.25rem, 20px), env(safe-area-inset-left)); }
 #entry-gate[hidden] { display: none; }
 html.entry-open, html.entry-open body { overflow: hidden; }
 html.entry-boot body > :not(#entry-gate) { visibility: hidden; }
-.eg-wrap { min-height: 100%; max-inline-size: 28rem; margin: 0 auto; display: flex; flex-direction: column; justify-content: center; gap: .85rem; text-align: center; }
+.eg-wrap { min-height: 100%; max-inline-size: 28rem; margin: 0 auto; display: flex; flex-direction: column; justify-content: center; gap: min(.85rem, 17px); text-align: center; }
 .eg-wrap > * { min-inline-size: 0; overflow-wrap: anywhere; }
 .eg-wrap p { margin: 0; }
-#entry-gate .eg-brand { font-family: "Collector Bodoni", "Bodoni Moda", Georgia, serif; font-size: min(.95rem, 6vw); font-weight: 700; letter-spacing: .3em; text-indent: .3em; color: var(--eg-gold); }
-#entry-gate h1 { margin: .1rem 0 0; font-family: "Collector Bodoni", "Bodoni Moda", Georgia, serif; font-size: min(clamp(2.1rem, 9vw, 3rem), 12vw); font-weight: 700; line-height: 1.12; letter-spacing: .01em; color: var(--eg-gold); }
-#entry-gate .eg-art { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-size: min(1.1rem, 7vw); color: var(--eg-soft); }
-#entry-gate .eg-tag { margin: .75rem 0 1.1rem; font-size: min(1.2rem, 8vw); font-weight: 600; line-height: 1.5; color: var(--eg-ink); }
+#entry-gate .eg-brand { font-family: "Collector Bodoni", "Bodoni Moda", Georgia, serif; font-size: .95rem; font-weight: 700; letter-spacing: .3em; text-indent: .3em; color: var(--eg-gold); }
+#entry-gate h1 { margin: .1rem 0 0; font-family: "Collector Bodoni", "Bodoni Moda", Georgia, serif; font-size: clamp(2.1rem, calc(9vw * var(--ui-scale)), 3rem); font-weight: 700; line-height: 1.12; letter-spacing: .01em; color: var(--eg-gold); }
+#entry-gate .eg-art { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-size: 1.1rem; color: var(--eg-soft); }
+#entry-gate .eg-tag { margin: .75rem 0 1.1rem; font-size: 1.2rem; font-weight: 600; line-height: 1.5; color: var(--eg-ink); }
 .eg-tag span, .eg-one span { display: block; }
-html:root #entry-gate button:not(#elsol-specificity) { display: block; inline-size: 100%; max-inline-size: 100%; box-sizing: border-box; min-height: 3.4rem; margin: 0; padding: .8rem 1rem;
-  border-radius: 1.35rem .55rem; font: inherit; font-size: min(1.2rem, 8vw); font-weight: 700; line-height: 1.35; white-space: normal; overflow-wrap: anywhere; cursor: pointer; border: 1px solid transparent; }
+html:root #entry-gate button:not(#elsol-specificity) { display: block; inline-size: 100%; max-inline-size: 100%; box-sizing: border-box; min-height: 3.4rem; margin: 0; padding: min(.8rem, 16px) min(1rem, 20px);
+  border-radius: 14px; box-shadow: none; font: inherit; font-size: 1.2rem; font-weight: 700; line-height: 1.35; white-space: normal; overflow-wrap: anywhere; hyphens: auto; cursor: pointer; border: 1.5px solid transparent; }
 html:root #entry-gate .eg-login:not(#elsol-specificity) { background: var(--eg-navy); color: var(--eg-on); border-color: var(--eg-navy); }
-html:root #entry-gate .eg-create:not(#elsol-specificity) { background: #FFFDF6; color: var(--eg-navy); border-color: var(--eg-line); }
-html:root #entry-gate .eg-explore:not(#elsol-specificity) { background: var(--eg-green); color: var(--eg-on); border-color: var(--eg-green); }
+html:root #entry-gate .eg-create:not(#elsol-specificity) { background: var(--eg-paper); color: var(--eg-navy); border-color: var(--eg-line); }
+html:root #entry-gate .eg-explore:not(#elsol-specificity) { background: var(--eg-plum); color: var(--eg-on); border-color: var(--eg-plum); }
 html:root #entry-gate button:not(#elsol-specificity):hover { text-decoration: underline; text-underline-offset: .2em; }
-.eg-tools { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: center; gap: .5rem; margin-block-start: .75rem; }
-.eg-tools .eg-langs { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
-html:root #entry-gate .eg-tools button[data-lang]:not(#elsol-specificity) { inline-size: auto; min-width: 3rem; min-height: 3rem; padding: .4rem .9rem; border-radius: .8rem; background: transparent; color: var(--eg-ink); border-color: var(--eg-line); font-size: min(1rem, 6vw); }
+.eg-tools { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: center; gap: min(.5rem, 10px); margin-block-start: .75rem; }
+.eg-tools .eg-langs { display: flex; flex-wrap: wrap; justify-content: center; gap: min(.5rem, 10px); }
+html:root #entry-gate .eg-tools button[data-lang]:not(#elsol-specificity) { inline-size: auto; min-width: 3rem; min-height: 3rem; padding: min(.4rem, 8px) min(.9rem, 18px); border-radius: 14px; background: transparent; color: var(--eg-ink); border-color: var(--eg-line); font-size: 1rem; }
 html:root #entry-gate .eg-tools button[data-lang][aria-pressed="true"]:not(#elsol-specificity) { background: var(--eg-navy); color: var(--eg-on); border-color: var(--eg-navy); }
 .eg-aa { min-inline-size: 0; max-inline-size: 100%; text-align: start; }
 .eg-aa .aa-settings { margin: 0; }
-#entry-gate .eg-one { margin-block-start: .9rem; font-family: Georgia, "Times New Roman", serif; font-size: min(1.05rem, 7vw); line-height: 1.6; color: var(--eg-gold); }
-.eg-links { display: flex; flex-wrap: wrap; justify-content: center; gap: .1rem 1.1rem; margin-block-start: .5rem; }
-#entry-gate .eg-links a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: .3rem .2rem; color: var(--eg-soft); font-size: min(.95rem, 6vw); text-underline-offset: 3px; }
+#entry-gate .eg-one { margin-block-start: .9rem; font-family: Georgia, "Times New Roman", serif; font-size: 1.05rem; line-height: 1.6; color: var(--eg-gold); }
+.eg-links { display: flex; flex-wrap: wrap; justify-content: center; gap: .1rem min(1.1rem, 22px); margin-block-start: .5rem; }
+#entry-gate .eg-links a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: min(.3rem, 6px) .2rem; color: var(--eg-soft); font-size: .95rem; text-underline-offset: 3px; }
 #entry-gate :focus-visible { outline: 3px solid var(--eg-gold); outline-offset: 3px; }
 /* while the saved sign-in is being checked: brand only, no button that would disappear a moment later */
 #entry-gate[data-state="boot"] :is(.eg-actions, .eg-tools, .eg-links) { visibility: hidden; }
-.eg-actions { display: grid; gap: .75rem; }
-html[data-contrast="true"] #entry-gate { --eg-ground: #000; --eg-gold: #ffdc70; --eg-line: #fff; --eg-navy: #ffdc70; --eg-green: #000; --eg-on: #000; --eg-ink: #fff; --eg-soft: #fff; }
+.eg-actions { display: grid; gap: min(.75rem, 15px); }
+html[data-contrast="true"] #entry-gate { --eg-ground: #000; --eg-gold: #ffdc70; --eg-line: #fff; --eg-navy: #ffdc70; --eg-plum: #000; --eg-paper: #000; --eg-on: #000; --eg-ink: #fff; --eg-soft: #fff; }
 html[data-contrast="true"]:root #entry-gate .eg-create:not(#elsol-specificity) { background: #000; color: #ffdc70; border-color: #fff; }
 html[data-contrast="true"]:root #entry-gate .eg-explore:not(#elsol-specificity) { background: #000; color: #ffdc70; border-color: #fff; }
 /* return to the first screen while exploring without an account */
 #entry-home[hidden] { display: none; }
-.entry-home:not(#elsol-specificity) { justify-self: start; min-height: 48px; padding: .4rem 1rem; border: 1px solid var(--control-line); border-radius: 1.35rem .55rem; background: var(--surface); color: var(--accent); font-weight: 700; cursor: pointer; overflow-wrap: anywhere; }
+.entry-home:not(#elsol-specificity) { justify-self: start; min-height: 48px; padding: min(.4rem, 8px) min(1rem, 20px); border: 1px solid var(--control-line); border-radius: 14px; background: var(--surface); color: var(--accent); font-weight: 700; cursor: pointer; overflow-wrap: anywhere; }
 .entry-home[hidden]:not(#elsol-specificity) { display: none; }
+/* large text: wide letter spacing would break the brand name into pieces */
+html:is([data-text-scale="200"], [data-text-scale="300"], [data-text-scale="400"]) #entry-gate .eg-brand { letter-spacing: .02em; text-indent: 0; }
 
 </style>
 <style>
@@ -2763,68 +2773,107 @@ setTimeout(function(){document.documentElement.classList.remove('entry-boot');},
   .aa-settings summary {
     display: flex; align-items: center; justify-content: space-between; gap: min(.75em, 12px);
     box-sizing: border-box; min-height: 48px; width: 100%; padding: min(.72em, 14px) min(.9em, 16px);
-    border: 1px solid var(--control-line, #887C63); border-radius: .55rem; cursor: pointer; list-style: none;
+    border: 1px solid var(--control-line, #887C63); border-radius: min(.55rem, 11px); cursor: pointer; list-style: none;
     background: var(--surface, #F0F6F5); color: var(--accent, #76571F); font-weight: 650; overflow-wrap: anywhere;
   }
+  html:is([data-text-scale="200"], [data-text-scale="300"], [data-text-scale="400"]) :is(.ap-sheet-aa, .md-aa, .cq-aa) .aa-name { display: none; }
+  html:is([data-text-scale="200"], [data-text-scale="300"], [data-text-scale="400"]) :is(.ap-sheet-aa, .md-aa, .cq-aa) .aa-settings summary::after { content: none; }
   .aa-settings summary::-webkit-details-marker { display: none; }
   .aa-settings summary::after { content: "+"; flex: none; font-size: 1.4em; font-weight: 800; line-height: 1; }
   .aa-settings[open] summary::after { content: "−"; }
+  /* ELSOL 2026-12-27: the settings open as their own sheet (bottom sheet on phones, card top right from 768px) above the
+     page, in the browser's top layer, so they never push or squeeze the fields and buttons of the screen below. */
   .aa-panel {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-    align-items: end; gap: min(.85em, 16px); margin-top: min(.5rem, 12px); padding: clamp(8px, 2vw, 16px);
-    border: 1px solid var(--control-line, #887C63); border-radius: .55rem; background: var(--page, #E0EBEC); color: var(--accent, #76571F);
+    position: fixed; z-index: 95; inset: auto 0 0; inline-size: 100%; max-inline-size: none; block-size: auto; max-block-size: min(88vh, 88dvh); margin: 0; padding: 0;
+    box-sizing: border-box; overflow: hidden; text-align: start; font-size: 1rem; font-weight: 500; line-height: 1.35; letter-spacing: normal;
+    border: 1px solid var(--gallery-gold, #B89A5C); border-block-end: 0; border-radius: 16px 16px 0 0; box-shadow: 0 -6px 24px rgba(20, 33, 61, .16);
+    background: var(--gallery-paper, #FFFCF5); color: var(--gallery-slate, #344B60);
   }
-  .aa-group { min-width: 0; }
-  .aa-group-title { display: block; margin-block-end: .3em; overflow-wrap: anywhere; }
-  .aa-stepper { display: flex; align-items: center; flex-wrap: wrap; gap: .35em; }
-  .aa-stepper output { font-variant-numeric: tabular-nums; }
-  .aa-panel button {
-    box-sizing: border-box; min-height: 3rem; min-width: min(3rem, 100%); max-width: 100%; font: inherit;
-    padding: min(.3em, 8px) min(.5em, 12px); border: 1px solid var(--control-line, #887C63); border-radius: .35rem;
-    background: var(--surface, #F0F6F5); color: var(--accent, #76571F); overflow-wrap: anywhere;
+  .aa-settings[open] > .aa-panel { display: flex; flex-direction: column; }
+  .aa-settings:not([open]) > .aa-panel { display: none; }
+  .aa-panel::backdrop { background: rgba(20, 33, 61, .28); }
+  .aa-head { flex: none; display: flex; align-items: center; justify-content: flex-end; gap: 12px;
+    padding: 6px max(8px, env(safe-area-inset-right)) 0 max(18px, env(safe-area-inset-left)); }
+  .aa-heading { flex: 1 1 auto; min-inline-size: 0; font-size: 1.125rem; font-weight: 700; overflow-wrap: anywhere; }
+  .aa-body > .aa-heading { display: none; }
+  html:is([data-text-scale="200"], [data-text-scale="300"], [data-text-scale="400"]) .aa-head > .aa-heading { display: none; }
+  html:is([data-text-scale="200"], [data-text-scale="300"], [data-text-scale="400"]) .aa-body > .aa-heading { display: block; }
+  .aa-body { flex: 1 1 auto; min-block-size: 0; overflow: hidden auto; overscroll-behavior: contain; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px;
+    padding: 6px max(18px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left)); }
+  .aa-group { min-inline-size: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+  .aa-group-title { min-inline-size: 0; overflow-wrap: anywhere; font-weight: 650; }
+  .aa-stepper { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; max-inline-size: 100%; }
+  .aa-stepper output { min-inline-size: 3.4em; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .aa-select-text { display: block; margin-block-start: .25em; font-weight: 650; overflow-wrap: anywhere; }
+  .aa-range { flex: 1 1 100%; inline-size: 100%; min-inline-size: 0; block-size: 44px; min-block-size: 44px; margin: 0; padding: 0; border: 0; background: transparent; accent-color: var(--gallery-slate, #344B60); cursor: pointer; }
+  html:root #aa-panel button:not(#elsol-specificity):not(#elsol-aa) {
+    box-sizing: border-box; display: inline-block; inline-size: auto; min-height: 48px; min-width: 48px; max-width: 100%; margin: 0; font: inherit; font-weight: 700; box-shadow: none;
+    padding: 6px 14px; border: 1px solid var(--gallery-gold, #B89A5C); border-radius: 14px;
+    background: #fff; color: var(--gallery-slate, #344B60); white-space: normal; overflow-wrap: anywhere; cursor: pointer;
   }
-  .aa-stepper button, .aa-stepper output { overflow-wrap: anywhere; }
-  .aa-panel button[aria-disabled="true"] { opacity: .73; cursor: default; }
-  .aa-panel button[aria-pressed="true"] { border-color: var(--active-ink, #70521E); background: var(--active-gold, #EADCB6); color: var(--active-ink, #70521E); }
-  .aa-switch { display: inline-flex; align-items: center; flex-wrap: wrap; gap: .5em; }
-  #aa-status { grid-column: 1 / -1; overflow-wrap: anywhere; }
+  html:root #aa-panel .aa-close:not(#elsol-specificity):not(#elsol-aa) { flex: none; min-inline-size: 48px; inline-size: 48px; block-size: 48px; padding: 0; border: 0; border-radius: 50%;
+    background: transparent; display: inline-flex; align-items: center; justify-content: center; }
+  html:root #aa-panel button[aria-disabled="true"]:not(#elsol-specificity):not(#elsol-aa) { border-style: dashed; cursor: default; }
+  html:root #aa-panel button[aria-pressed="true"]:not(#elsol-specificity):not(#elsol-aa) { background: var(--gallery-slate, #344B60); color: var(--gallery-white, #FFF9EE); border-color: var(--gallery-slate, #344B60); }
+  .aa-switch { display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0 .5em; }
+  .aa-row { display: flex; flex-wrap: wrap; gap: 10px; }
+  .aa-row > button { flex: 1 1 min(9rem, 100%); }
+  #aa-status { overflow-wrap: anywhere; }
   #aa-status:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; }
-  .aa-settings :focus-visible { outline: 3px solid var(--focus, #70521E); outline-offset: 3px; }
-  html[data-contrast="true"] .aa-settings :is(summary, .aa-panel, button) {
-    background: #000; color: #fff; border-color: #fff;
+  @media (min-width: 768px) {
+    .aa-panel { inset: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) auto auto; inline-size: min(24rem, calc(100vw - 32px));
+      max-block-size: calc(100vh - 32px); max-block-size: calc(100dvh - 32px); border-block-end: 1px solid var(--gallery-gold, #B89A5C); border-radius: 16px; box-shadow: 0 10px 30px rgba(20, 33, 61, .18); }
   }
-  html[data-contrast="true"] .aa-settings button[aria-pressed="true"] { background: #fff; color: #000; }
+  /* beside the sign-in sheet there is room on the left: the settings do not cover its fields */
+  @media (min-width: 1180px) { html:not([data-text-scale="300"], [data-text-scale="400"]) .ap-sheet-aa .aa-panel { inset: 16px auto auto 16px; inline-size: min(22rem, 33vw); } }
+  /* very short screens (phone on its side): the whole height is available */
+  @media (max-height: 480px) { .aa-panel { max-block-size: 100vh; max-block-size: 100dvh; } }
+  .aa-settings :focus-visible { outline: 3px solid var(--focus, #70521E); outline-offset: 3px; }
+  .aa-panel :focus-visible { outline-color: var(--gallery-slate, #344B60); }
+  #aa-panel:not(#elsol-aa):focus { outline: none; }
+  html[data-contrast="true"] .aa-settings :is(summary, .aa-panel) { background: #000; color: #fff; border-color: #fff; }
+  html[data-contrast="true"]:root #aa-panel button:not(#elsol-specificity):not(#elsol-aa) { background: #000; color: #fff; border-color: #fff; }
+  html[data-contrast="true"]:root #aa-panel button[aria-pressed="true"]:not(#elsol-specificity):not(#elsol-aa) { background: #ffdc70; color: #000; border-color: #ffdc70; }
+  html[data-contrast="true"] .aa-range { accent-color: #ffdc70; }
+  html[data-contrast="true"] .aa-panel :focus-visible { outline-color: #ffdc70; }
 </style>
 
 <details class="aa-settings" id="aa-settings">
   <summary><span data-aa-label="title">Aa 보기 설정</span></summary>
-  <div class="aa-panel">
-    <div class="aa-group" role="group" aria-labelledby="aa-text-label">
-      <span class="aa-group-title" id="aa-text-label" data-aa-label="text">글자 크기</span>
-      <div class="aa-stepper">
-        <button id="aa-text-minus" type="button" data-aa-name="textDown" aria-label="글자 작게 Aa−">Aa−</button>
-        <output id="aa-text-value" aria-labelledby="aa-text-label" for="aa-text-minus aa-text-plus">100%</output>
-        <button id="aa-text-plus" type="button" data-aa-name="textUp" aria-label="글자 크게 Aa+">Aa+</button>
+  <div class="aa-panel" id="aa-panel" role="dialog" aria-labelledby="aa-heading" tabindex="-1" popover="manual">
+    <div class="aa-head">
+      <span class="aa-heading" id="aa-heading" data-aa-label="heading">보기 설정</span>
+      <button id="aa-close" type="button" class="aa-close" data-aa-name="close" aria-label="보기 설정 닫기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="aa-body">
+      <span class="aa-heading" aria-hidden="true" data-aa-label="heading">보기 설정</span>
+      <div class="aa-group" role="group" aria-labelledby="aa-text-label">
+        <span class="aa-group-title" id="aa-text-label" data-aa-label="text">글자 크기</span>
+        <div class="aa-stepper">
+          <button id="aa-text-minus" type="button" data-aa-name="textDown" aria-label="글자 작게 Aa−">Aa−</button>
+          <output id="aa-text-value" aria-labelledby="aa-text-label" for="aa-text-minus aa-text-plus aa-text-range">100%</output>
+          <button id="aa-text-plus" type="button" data-aa-name="textUp" aria-label="글자 크게 Aa+">Aa+</button>
+        </div>
+        <input class="aa-range" id="aa-text-range" type="range" min="0" max="4" step="1" value="0" aria-labelledby="aa-text-label" aria-valuetext="100%">
       </div>
-    </div>
-    <div class="aa-group" role="group" aria-labelledby="aa-image-label">
-      <span class="aa-group-title" id="aa-image-label" data-aa-label="image">작품 이미지 확대</span>
-      <div class="aa-stepper">
-        <button id="aa-image-minus" type="button" data-aa-name="imageDown" aria-label="작품 이미지 축소">−</button>
-        <output id="aa-image-value" aria-labelledby="aa-image-label" for="aa-image-minus aa-image-plus">100%</output>
-        <button id="aa-image-plus" type="button" data-aa-name="imageUp" aria-label="작품 이미지 확대">+</button>
+      <div class="aa-group" role="group" aria-labelledby="aa-image-label">
+        <span class="aa-group-title" id="aa-image-label" data-aa-label="image">작품 이미지</span>
+        <div class="aa-stepper">
+          <button id="aa-image-minus" type="button" data-aa-name="imageDown" aria-label="작품 이미지 축소">−</button>
+          <output id="aa-image-value" aria-labelledby="aa-image-label" for="aa-image-minus aa-image-plus aa-image-range">100%</output>
+          <button id="aa-image-plus" type="button" data-aa-name="imageUp" aria-label="작품 이미지 확대">+</button>
+        </div>
+        <input class="aa-range" id="aa-image-range" type="range" min="100" max="400" step="1" value="100" aria-labelledby="aa-image-label" aria-valuetext="100%">
       </div>
+      <div class="aa-row">
+        <button class="aa-switch" id="aa-contrast" type="button" aria-pressed="false" aria-labelledby="aa-contrast-label aa-contrast-state">
+          <span data-aa-label="contrast" id="aa-contrast-label">고대비</span>
+          <span id="aa-contrast-state">OFF</span>
+        </button>
+        <button type="button" id="aa-reset" data-aa-label="reset">기본 설정 복원</button>
+      </div>
+      <span id="aa-status" role="status"></span>
     </div>
-    <div class="aa-group">
-      <button class="aa-switch" id="aa-contrast" type="button" aria-pressed="false" aria-labelledby="aa-contrast-label aa-contrast-state">
-        <span data-aa-label="contrast" id="aa-contrast-label">고대비</span>
-        <span id="aa-contrast-state">OFF</span>
-      </button>
-    </div>
-    <div class="aa-group">
-      <button type="button" id="aa-reset" data-aa-label="reset">기본 설정 복원</button>
-    </div>
-    <span id="aa-status" role="status"></span>
   </div>
 </details>
 
@@ -2842,10 +2891,12 @@ setTimeout(function(){document.documentElement.classList.remove('entry-boot');},
   const contrastState = document.getElementById('aa-contrast-state');
   const labels = {
     title: ['Aa 보기 설정', 'Aa View Settings'],
+    heading: ['보기 설정', 'View Settings'],
+    close: ['보기 설정 닫기', 'Close view settings'],
     text: ['글자 크기', 'Text size'],
     textDown: ['글자 작게', 'Decrease text size'],
     textUp: ['글자 크게', 'Increase text size'],
-    image: ['작품 이미지 확대', 'Artwork image zoom'],
+    image: ['작품 이미지', 'Artwork image'],
     imageDown: ['작품 이미지 축소', 'Decrease artwork zoom'],
     imageUp: ['작품 이미지 확대', 'Increase artwork zoom'],
     contrast: ['고대비', 'High contrast'],
@@ -2855,10 +2906,14 @@ setTimeout(function(){document.documentElement.classList.remove('entry-boot');},
   };
   const defaults = { text: 100, image: 100, contrast: false };
   const values = { ...defaults };
-  const steps = Object.freeze([100, 150, 200, 300, 400]);
+  const steps = Object.freeze([100, 150, 200, 300, 400]);                 // text
+  // Artwork: buttons, wheel and keys move by 25%; the slider and a pinch may stop at any whole percent between 100 and 400.
+  const imageSteps = Object.freeze(Array.from({length: 13}, (_, index) => 100 + index * 25));
+  const panel = document.getElementById('aa-panel');
   const fieldControls = {};
   let language = 'KR';
   let statusKey = '';
+  let selectFrame = 0;
 
   function setLabel(element, key) {
     const [kr, en] = labels[key];
@@ -2876,19 +2931,18 @@ setTimeout(function(){document.documentElement.classList.remove('entry-boot');},
     element.removeAttribute('lang');
     element.replaceChildren(ko, ' · ', english);
   }
-  // ELSOL 2026-12-11: larger "Aa" mark in the summary label (styled by .aa-mark)
+  // ELSOL 2026-12-11: larger "Aa" mark in the summary label (styled by .aa-mark); the words after it (.aa-name) step aside
+  // for large text in the narrow header of a sheet, where the button keeps its full name for screen readers.
   function markAa(element) {
-    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-      const index = node.data.indexOf('Aa ');
-      if (index !== 0) continue;
-      const mark = document.createElement('span');
-      mark.className = 'aa-mark';
-      mark.textContent = 'Aa';
-      node.data = node.data.slice(2);
-      node.parentNode.insertBefore(mark, node);
-      return;
-    }
+    const first = element.firstChild;
+    const node = first?.nodeType === 3 ? first : first?.firstChild;
+    if (node?.nodeType !== 3 || !node.data.startsWith('Aa ')) return;
+    settings.querySelector('summary').setAttribute('aria-label', element.textContent);
+    node.data = node.data.slice(2);
+    const mark = document.createElement('span'), name = document.createElement('span');
+    mark.className = 'aa-mark'; mark.textContent = 'Aa';
+    name.className = 'aa-name'; name.append(...element.childNodes);
+    element.append(mark, name);
   }
 
   function announce(key) {
@@ -2911,7 +2965,9 @@ setTimeout(function(){document.documentElement.classList.remove('entry-boot');},
       root.style.setProperty('--' + type + '-scale', String(values.text / 100));
     }
     root.style.setProperty('--image-scale', String(values.image / 100));
-    for (const [type, { decrease, increase, output }] of Object.entries(fieldControls)) {
+    for (const [type, { decrease, increase, output, range }] of Object.entries(fieldControls)) {
+      range.value = String(type === 'text' ? steps.indexOf(values.text) : values.image);
+      range.setAttribute('aria-valuetext', values[type] + '%');
       output.value = values[type] + '%';
       decrease.setAttribute('aria-disabled', String(values[type] === 100));
       increase.setAttribute('aria-disabled', String(values[type] === steps.at(-1)));
@@ -2919,6 +2975,7 @@ setTimeout(function(){document.documentElement.classList.remove('entry-boot');},
     root.dataset.contrast = String(values.contrast);
     contrast.setAttribute('aria-pressed', String(values.contrast));
     contrastState.textContent = values.contrast ? 'ON' : 'OFF';
+    queueSelectText();
   }
 
   function persist() {
@@ -2952,8 +3009,16 @@ setTimeout(function(){document.documentElement.classList.remove('entry-boot');},
       Math.abs(step - percent) <= Math.abs(closest - percent) ? step : closest);
   }
 
+  const isImageZoom = percent => Number.isInteger(percent) && percent >= 100 && percent <= 400;
+
   function setScale(type, percent) {
-    if (steps.includes(percent) && percent !== values[type]) commit({ [type]: percent });
+    if ((type === 'text' ? steps.includes(percent) : isImageZoom(percent)) && percent !== values[type]) commit({ [type]: percent });
+  }
+
+  // The next step up or down, also from a pinched value such as 137% (→ 150% or 125%).
+  function nextStep(type, direction) {
+    const list = type === 'text' ? steps : imageSteps, now = values[type];
+    return (direction > 0 ? list.find(step => step > now) : list.findLast(step => step < now)) ?? now;
   }
 
   function readStored(key) {
@@ -2969,10 +3034,18 @@ setTimeout(function(){document.documentElement.classList.remove('entry-boot');},
     const decrease = document.getElementById('aa-' + type + '-minus');
     const increase = document.getElementById('aa-' + type + '-plus');
     const output = document.getElementById('aa-' + type + '-value');
-    fieldControls[type] = { decrease, increase, output };
+    const range = document.getElementById('aa-' + type + '-range');
+    fieldControls[type] = { decrease, increase, output, range };
+    range.addEventListener('input', () => setScale(type, type === 'text' ? steps[Number(range.value)] : Number(range.value)));
+    range.addEventListener('keydown', event => {          // arrow keys use the same steps as the buttons
+      const direction = ['ArrowRight', 'ArrowUp'].includes(event.key) ? 1 : ['ArrowLeft', 'ArrowDown'].includes(event.key) ? -1 : 0;
+      if (!direction) return;
+      event.preventDefault();
+      setScale(type, nextStep(type, direction));
+    });
     function adjust(control, direction) {
       const before = values[type];
-      setScale(type, steps[steps.indexOf(values[type]) + direction]);
+      setScale(type, nextStep(type, direction));
       if (values[type] !== before) speakValue(type);
       if (typeof requestAnimationFrame !== 'function') return;
       requestAnimationFrame(() => {
@@ -3005,7 +3078,7 @@ setTimeout(function(){document.documentElement.classList.remove('entry-boot');},
     }
     const saved = current || preview;
     values.text = restoreScale(saved.text);
-    values.image = restoreScale(saved.image);
+    values.image = isImageZoom(saved.image) ? saved.image : 100;
     values.contrast = saved.contrast === true;
     if (legacy || earlyPreview) persist();
   } catch {
@@ -3032,9 +3105,71 @@ setTimeout(function(){document.documentElement.classList.remove('entry-boot');},
 
   window.collectorAa = Object.freeze({
     get imageZoom() { return values.image; },
-    imageSteps: steps,
+    imageSteps,
+    nextImageZoom(direction) { return nextStep('image', direction); },
     setImageZoom(percent) { setScale('image', percent); }
   });
+
+  // A closed select cannot wrap. When its chosen text is wider than its box, the full text also stands below it.
+    function showSelectText() {
+    selectFrame = 0;
+    for (const select of document.querySelectorAll('main select')) {
+      const style = getComputedStyle(select), shown = select.nextElementSibling?.classList.contains('aa-select-text') ? select.nextElementSibling : null;
+      const text = select.selectedOptions?.[0]?.textContent.trim() || '';
+      const pen = showSelectText.pen ||= document.createElement('canvas').getContext('2d');
+      pen.font = style.fontWeight + ' ' + style.fontSize + ' ' + style.fontFamily;
+      const room = select.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - 20;
+      if (!text || !select.clientWidth || pen.measureText(text).width <= room) { shown?.remove(); continue; }
+      const line = shown || document.createElement('span');
+      if (!shown) { line.className = 'aa-select-text'; line.setAttribute('aria-hidden', 'true'); select.after(line); }
+      if (line.textContent !== text) line.textContent = text;
+    }
+  }
+  function queueSelectText() { if (!selectFrame && typeof requestAnimationFrame === 'function') selectFrame = requestAnimationFrame(showSelectText); }
+  document.addEventListener('change', queueSelectText);
+  window.addEventListener?.('resize', queueSelectText);
+  if (typeof MutationObserver === 'function') addEventListener('DOMContentLoaded', () => {
+    const main = document.querySelector('main');
+    if (main) new MutationObserver(queueSelectText).observe(main, { childList: true, subtree: true });
+  });
+
+  // ---- the sheet: its own ×, Escape and a tap outside close only the settings; the screen below keeps its state ----
+  const summary = settings.querySelector?.('summary');
+  function lift() {                                     // top layer; without popover support position: fixed is used
+    try { if (panel.showPopover && panel.isConnected && !panel.matches(':popover-open')) panel.showPopover(); } catch { /* fixed */ }
+  }
+  // The control moves between the page, the first screen and the sign-in sheet; moving takes a node out of the top layer.
+  const moved = typeof MutationObserver === 'function' ? new MutationObserver(() => { if (settings.open) lift(); }) : null;
+  function closeSettings(refocus = true) {
+    if (!settings.open) return;
+    settings.open = false;
+    if (refocus) summary?.focus({ preventScroll: true });
+  }
+  settings.addEventListener('toggle', () => {
+    if (settings.open) {
+      lift();
+      moved?.observe(document.body, { childList: true, subtree: true });
+      panel.focus({ preventScroll: true });
+    } else {
+      moved?.disconnect();
+      try { panel.hidePopover?.(); } catch { /* already closed */ }
+    }
+  });
+  document.getElementById('aa-close').addEventListener('click', () => closeSettings());
+  document.addEventListener('click', event => {
+    if (settings.open && event.target?.isConnected && !settings.contains(event.target)) closeSettings(false);
+  }, true);
+  window.addEventListener?.('keydown', event => {
+    if (!settings.open) return;
+    if (event.key === 'Escape') {                       // the sign-in sheet or menu below stays open
+      event.preventDefault(); event.stopImmediatePropagation(); closeSettings();
+    } else if (event.key === 'Tab') {
+      const items = Array.from(panel.querySelectorAll('button, input'));
+      const index = items.indexOf(document.activeElement);
+      event.preventDefault(); event.stopImmediatePropagation();
+      items[(index + (event.shiftKey ? (index < 0 ? 0 : -1) : 1) + items.length) % items.length].focus();
+    }
+  }, true);
 
   apply();
 })();
@@ -7322,7 +7457,7 @@ html.ap-sheet-open { overflow: hidden; }
   inset: calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 10px);
   display: flex; flex-direction: column; overflow: hidden; box-sizing: border-box;
   background: var(--sheet-surface); color: var(--sheet-gold);
-  border: 1px solid var(--sheet-line); border-radius: 1.618rem .618rem;
+  border: 1px solid var(--sheet-line); border-radius: min(1.618rem, 32.4px) min(.618rem, 12.4px);
   box-shadow: 0 12px 32px rgba(8, 14, 30, .23);
   font-family: inherit; text-align: start;
 }
@@ -7362,7 +7497,7 @@ html.ap-sheet-open { overflow: hidden; }
 .ap-sheet-form { display: flex; flex-direction: column; gap: 12px; margin: 0; }
 .ap-sheet-btn {
   display: block; width: 100%; box-sizing: border-box; min-height: 56px; margin: 0;
-  padding: 15px 18px; border-radius: 1.35rem .55rem; cursor: pointer; letter-spacing: .03em;
+  padding: 15px 18px; border-radius: 14px; cursor: pointer; letter-spacing: .03em;
   font: inherit; font-size: 1.3125rem; font-weight: 700; line-height: 1.3; text-align: center; overflow-wrap: anywhere;
   background: var(--sheet-cta); color: var(--sheet-cta-ink); border: 1px solid var(--sheet-cta);
 }
@@ -7375,7 +7510,7 @@ html.ap-sheet-open { overflow: hidden; }
 .ap-sheet-check input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--sheet-gold); }
 .ap-sheet-form input[type=email], .ap-sheet-form input[type=password], .ap-sheet-form input[type=text] {
   display: block; width: 100%; box-sizing: border-box; min-height: 52px; margin: 0; padding: 13px 14px;
-  border-radius: .618rem; border: 1px solid var(--sheet-field-line); background: var(--sheet-field); color: var(--sheet-ink);
+  border-radius: min(.618rem, 12.4px); border: 1px solid var(--sheet-field-line); background: var(--sheet-field); color: var(--sheet-ink);
   font: inherit; font-size: 1rem; font-weight: 500;
 }
 .ap-sheet-form input::placeholder { color: #BDB5A3; opacity: 1; }
@@ -7422,19 +7557,23 @@ html[data-contrast="true"]:root #archivepro-auth-sheet.ap-sheet .ap-sheet-btn { 
 html[data-contrast="true"]:root #archivepro-auth-sheet.ap-sheet :is(.ap-sheet-google, .ap-sheet-apple, .ap-sheet-close) { color: #ffdc70; background: #000; border-color: #fff; }
 html[data-contrast="true"]:root #archivepro-auth-sheet.ap-sheet :is(.ap-sheet-link-btn, .ap-sheet-signup-link) { color: #ffdc70; }
 
-/* Aa 100–400%: text grows with Aa like the Artist sheet, but is capped by the viewport width so a word
- * always fits inside a 240–320px sheet (Artist uses the same min(scale, vw, px) pattern). */
-.ap-sheet .ap-sheet-btn { font-size: min(1.3125rem, 8.5vw); }
-.ap-sheet .ap-sheet-link-btn { font-size: min(1.25rem, 8vw); }
-.ap-sheet .ap-sheet-signup-link { font-size: min(1.5rem, 9vw); }
-.ap-sheet .ap-sheet-check { font-size: min(.9375rem, 6.5vw); }
-.ap-sheet .ap-sheet-intro { font-size: min(1.0625rem, 6.5vw); }
-.ap-sheet :is(.ap-sheet-note, .ap-sheet-msg, .ap-sheet-email) { font-size: min(1rem, 6.5vw); }
-.ap-sheet .ap-sheet-heading { font-size: min(1.5rem, 9vw); }
-.ap-sheet .ap-sheet-form :is(input[type=email], input[type=password], input[type=text]) { font-size: max(16px, min(1rem, 7vw)); min-height: 52px; height: auto; }
+/* Aa 100–400%: the text really reaches the chosen size (ELSOL 2026-12-27: the former viewport cap stopped 400% at about
+ * 200% on a phone). Long words wrap; the panel scrolls. From 150% each field shows its name above it, because a
+ * placeholder cannot wrap. */
+.ap-sheet-label { display: none; margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.35; color: var(--sheet-ink); overflow-wrap: anywhere; hyphens: auto; }
+html[data-text-scale]:not([data-text-scale="100"]) .ap-sheet-label { display: block; }
+html[data-text-scale]:not([data-text-scale="100"]) .ap-sheet-form input::placeholder { color: transparent !important; }
+.ap-sheet :is(button, a, label, h2, p) { hyphens: auto; }
+.ap-sheet .ap-sheet-btn { font-size: 1.3125rem; }
+.ap-sheet .ap-sheet-link-btn { font-size: 1.25rem; }
+.ap-sheet .ap-sheet-signup-link { font-size: 1.5rem; }
+.ap-sheet .ap-sheet-check { font-size: .9375rem; }
+.ap-sheet .ap-sheet-intro { font-size: 1.0625rem; }
+.ap-sheet :is(.ap-sheet-note, .ap-sheet-msg, .ap-sheet-email) { font-size: 1rem; }
+.ap-sheet .ap-sheet-heading { font-size: 1.5rem; }
+.ap-sheet .ap-sheet-form :is(input[type=email], input[type=password], input[type=text]) { font-size: max(16px, 1rem); min-height: 52px; height: auto; }
 .ap-sheet .ap-sheet-check input { width: min(1.5rem, 9vw); height: min(1.5rem, 9vw); min-width: 24px; min-height: 24px; }
-.ap-sheet-header .aa-settings summary { font-size: min(1rem, 6vw); max-width: 100%; }
-.ap-sheet-header .aa-settings .aa-panel { font-size: min(1rem, 6vw); }
+.ap-sheet-header .aa-settings summary { font-size: 1rem; max-width: 100%; }
 
 /* 2026-12-12: Sign in with Apple — black, white logo and text (Apple HIG, same as the iOS app), also in high contrast */
 html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-btn.ap-sheet-apple,
@@ -7466,7 +7605,7 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-btn.ap-sheet-apple:hover:not
 .ap-sheet-sep { margin: 2px 0; }
 .ap-sheet .ap-sheet-check { min-height: 48px; }
 html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-link-btn { min-height: 48px; padding: 6px 4px; }
-.ap-sheet .ap-sheet-signup-link { font-size: min(1.375rem, 8.5vw); }
+.ap-sheet .ap-sheet-signup-link { font-size: 1.375rem; }
 /* very short landscape phones: tighter header so the form keeps its room */
 @media (max-height: 480px) {
   .ap-sheet-header { padding-top: 4px; padding-bottom: 4px; }
@@ -7477,8 +7616,8 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-link-btn { min-height: 48px;
 html:not([data-contrast="true"]) .ap-sheet {
   --sheet-surface: #F4EEDF; --sheet-raised: #FFFDF6; --sheet-gold: #6B4A12; --sheet-gold-strong: #5A3D0C;
   --sheet-line: #C9A44E; --sheet-ink: #081B30; --sheet-field: #FFFDF6; --sheet-field-line: #887C63;
-  --sheet-cta: #14213D; --sheet-cta-ink: #F3D58A; --sheet-error: #8F1D12; --sheet-note: #2E3F55; }
-html:not([data-contrast="true"]):root #archivepro-auth-sheet.ap-sheet .ap-sheet-btn:not(.ap-sheet-google):not(.ap-sheet-apple):hover:not(:disabled) { background: #1E2F55; }
+  --sheet-cta: var(--gallery-slate); --sheet-cta-ink: var(--gallery-white); --sheet-error: #8F1D12; --sheet-note: #2E3F55; }
+html:not([data-contrast="true"]):root #archivepro-auth-sheet.ap-sheet .ap-sheet-btn:not(.ap-sheet-google):not(.ap-sheet-apple):hover:not(:disabled) { background: #2A3D4F; }
 html:not([data-contrast="true"]):root #archivepro-auth-sheet.ap-sheet .ap-sheet-google { color: #14213D; background: #FFFDF6; border-color: #C9A44E; }
 html:not([data-contrast="true"]):root #archivepro-auth-sheet.ap-sheet .ap-sheet-google:hover:not(:disabled) { background: #EADCB6; }
 html:not([data-contrast="true"]) .ap-sheet-form input::placeholder { color: #5C6470; }
@@ -7487,10 +7626,10 @@ html:not([data-contrast="true"]) .ap-sheet-check input { accent-color: #14213D; 
 html:not([data-contrast="true"]) .ap-sheet-close { background: #FFFDF6; }
 html:not([data-contrast="true"]) .ap-sheet :focus-visible { outline-color: #7E520A; }
 .ap-sheet .ap-sheet-title { text-align: center; outline: none; overflow-wrap: anywhere; }
-.ap-sheet .ap-sheet-form input[type=url] { display: block; width: 100%; box-sizing: border-box; min-height: 52px; height: auto; margin: 0; padding: 13px 14px; border-radius: .618rem;
-  border: 1px solid var(--sheet-field-line); background: var(--sheet-field); color: var(--sheet-ink); font: inherit; font-size: max(16px, min(1rem, 7vw)); font-weight: 500; }
-.ap-sheet-pair { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1rem; }
-html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-pair .ap-sheet-link-btn { width: auto; flex: 0 1 auto; padding: 6px 8px; font-size: min(1.0625rem, 7vw); }
+.ap-sheet .ap-sheet-form input[type=url] { display: block; width: 100%; box-sizing: border-box; min-height: 52px; height: auto; margin: 0; padding: 13px 14px; border-radius: min(.618rem, 12.4px);
+  border: 1px solid var(--sheet-field-line); background: var(--sheet-field); color: var(--sheet-ink); font: inherit; font-size: max(16px, 1rem); font-weight: 500; }
+.ap-sheet-pair { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 min(1rem, 20px); }
+html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-pair .ap-sheet-link-btn { width: auto; flex: 0 1 auto; padding: 6px 8px; font-size: 1.0625rem; }
 .ap-sheet .ap-sheet-one { text-align: center; }
 
 </style>
@@ -7916,6 +8055,12 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-pair .ap-sheet-link-btn { wi
       note.textContent = t('standby');
       panel.insertBefore(note, panel.firstChild);
     }
+    // Field names above the fields for large text (shown from Aa 150%); the inputs keep their own accessible name.
+    Array.prototype.forEach.call(panel.querySelectorAll('.ap-sheet-form input[placeholder]'), function (input) {
+      var name = document.createElement('span');
+      name.className = 'ap-sheet-label'; name.setAttribute('aria-hidden', 'true'); name.textContent = input.placeholder;
+      input.parentNode.insertBefore(name, input);
+    });
     panel.scrollTop = 0;
   }
   function show(v) { view = v; render(); var first = panel.querySelector('.ap-sheet-title, input, button:not([disabled])'); if (first) first.focus(); }
@@ -8008,8 +8153,8 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-pair .ap-sheet-link-btn { wi
  * Production source: https://dungzak-archivepro.web.app/js/discover-image-zoom.js?v=20261009-prerelease1
  * SHA-256: 52bc2048f202993d65a13b61b949189f99cc0a9074402bd2ca71829204c8247f
  * clampNum and touchDistance are copied from the source. The source's pinch
- * ratio and anchored image point are adapted to Collector's discrete Aa zoom
- * steps and native scroll viewport. Artist's global listeners stay in Artist.
+ * ratio and anchored image point are adapted to Collector's Aa zoom (100–400%,
+ * whole percent) and native scroll viewport. Artist's global listeners stay in Artist.
  */
 (function () {
   'use strict';
@@ -8021,11 +8166,10 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-pair .ap-sheet-link-btn { wi
     return Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY);
   }
 
-  function pinchZoomStep(steps, initialZoom, initialDistance, first, second) {
+  // ELSOL 2026-12-27: the pinch follows the fingers in whole percent, and that value is shown while pinching.
+  function pinchZoom(steps, initialZoom, initialDistance, first, second) {
     if (initialDistance <= 0) return initialZoom;
-    const nextZoom = clampNum(initialZoom * (touchDistance(first, second) / initialDistance), steps[0], steps.at(-1));
-    return steps.reduce((nearest, candidate) =>
-      Math.abs(nextZoom - candidate) < Math.abs(nextZoom - nearest) ? candidate : nearest);
+    return Math.round(clampNum(initialZoom * (touchDistance(first, second) / initialDistance), steps[0], steps.at(-1)));
   }
 
   // Scale the contained artwork itself. Scaling a letterboxed rectangle can
@@ -8039,9 +8183,10 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-pair .ap-sheet-link-btn { wi
     const height = viewport.clientHeight;
     if (!image?.naturalWidth || !image.naturalHeight || !width || !height) return;
     const fit = Math.min(width / image.naturalWidth, height / image.naturalHeight);
-    const scale = fit * percent / 100;
-    image.style.inlineSize = Math.max(1, Math.floor(image.naturalWidth * scale + .001)) + 'px';
-    image.style.blockSize = Math.max(1, Math.floor(image.naturalHeight * scale + .001)) + 'px';
+    // The 100% size is rounded once; 200, 300 and 400% are exactly 2, 3 and 4 times that size.
+    const size = natural => Math.max(1, Math.floor(natural * fit + .001)) * percent / 100 + 'px';
+    image.style.inlineSize = size(image.naturalWidth);
+    image.style.blockSize = size(image.naturalHeight);
   }
 
   function artworkBounds(viewport) {
@@ -8080,7 +8225,7 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-pair .ap-sheet-link-btn { wi
   }
 
   window.collectorViewerGeometry = Object.freeze({
-    touchDistance, pinchZoomStep, fitArtwork, captureScrollAnchor, restoreScrollAnchor
+    touchDistance, pinchZoom, fitArtwork, captureScrollAnchor, restoreScrollAnchor
   });
 })();
 
@@ -13077,7 +13222,9 @@ function drawViewer(item) {
     zoomStep(-1, '−', t('작품 축소', 'Zoom out')) +
     '<button type="button" data-viewer-zoom="0" aria-label="' + h(zoomResetLabel(aa.imageZoom)) + '">' +
     '<output data-viewer-zoom-value>' + aa.imageZoom + '%</output></button>' +
-    zoomStep(1, '+', t('작품 확대', 'Zoom in')) + '</div>' : '';
+    zoomStep(1, '+', t('작품 확대', 'Zoom in')) +
+    '<input type="range" class="viewer-zoom-range" data-viewer-range min="100" max="400" step="1" value="' + aa.imageZoom +
+    '" aria-valuetext="' + aa.imageZoom + '%" aria-label="' + h(t('작품 확대 배율', 'Artwork zoom level')) + '"></div>' : '';
   // ELSOL 2026-12-15 접근성: 확대한 작품은 손가락 제스처 없이도 버튼으로 이동할 수 있습니다 (VoiceOver·TalkBack·키보드).
   const panStep = (direction, glyph, label) => '<button type="button" data-viewer-pan="' + direction + '" aria-label="' +
     h(label) + '"><span aria-hidden="true">' + glyph + '</span></button>';
@@ -13159,15 +13306,16 @@ function syncViewerZoom() {
   const value = viewer.querySelector('[data-viewer-zoom-value]');
   const aa = window.collectorAa;
   if (!value || !aa) return;
-  const position = aa.imageSteps.indexOf(aa.imageZoom);
-  viewer.setAttribute('data-viewer-zoomed', String(position > 0));
+  viewer.setAttribute('data-viewer-zoomed', String(aa.imageZoom > 100));
   const viewport = viewer.querySelector('.image-viewport');
   if (viewport) fitViewerArtwork(viewport);
   value.textContent = aa.imageZoom + '%';
   value.closest?.('button')?.setAttribute('aria-label', zoomResetLabel(aa.imageZoom));
-  viewer.querySelector('[data-viewer-zoom="-1"]')?.setAttribute('aria-disabled', String(position <= 0));
+  viewer.querySelector('[data-viewer-zoom="-1"]')?.setAttribute('aria-disabled', String(aa.imageZoom <= 100));
+  const range = viewer.querySelector('[data-viewer-range]');
+  if (range) { range.value = String(aa.imageZoom); range.setAttribute('aria-valuetext', aa.imageZoom + '%'); }
   viewer.querySelector('[data-viewer-zoom="1"]')?.setAttribute('aria-disabled',
-    String(position >= aa.imageSteps.length - 1));
+    String(aa.imageZoom >= 400));
   const pan = viewer.querySelector('.viewer-pan');
   if (pan) pan.hidden = !(aa.imageZoom > 100);
   // 확대 비율은 바뀐 경우에만 한 번 말합니다 (작품을 새로 그릴 때는 말하지 않음).
@@ -13197,7 +13345,7 @@ function panViewer(direction) {
 let viewerZoomBase = 100;
 function restoreViewerZoomBase() {
   const aa = window.collectorAa;
-  if (aa && aa.imageSteps.includes(viewerZoomBase) && aa.imageZoom !== viewerZoomBase) aa.setImageZoom(viewerZoomBase);
+  if (aa && aa.imageZoom !== viewerZoomBase) aa.setImageZoom(viewerZoomBase);
 }
 function stepViewer(direction, focusAction) {
   if (!viewer.open || !viewerEntry) return;
@@ -14095,7 +14243,7 @@ viewer.addEventListener('keydown', event => {
 // Artist Discover viewer: keep the artwork point under the zoom anchor.
 function zoomViewerAt(viewport, percent, pointer) {
   const aa = window.collectorAa;
-  if (!aa || !aa.imageSteps.includes(percent) || aa.imageZoom === percent) return;
+  if (!aa || !(percent >= 100 && percent <= 400) || aa.imageZoom === percent) return;
   const geometry = window.collectorViewerGeometry;
   const anchor = geometry.captureScrollAnchor(viewport, pointer);
   aa.setImageZoom(percent);
@@ -14131,7 +14279,23 @@ viewer.addEventListener('click', event => {
   const viewport = viewer.querySelector('.image-viewport');
   if (!viewport) return;
   const delta = Number(control.dataset.viewerZoom);
-  zoomViewerAt(viewport, delta ? aa.imageSteps[aa.imageSteps.indexOf(aa.imageZoom) + delta] : 100);
+  zoomViewerAt(viewport, delta ? aa.nextImageZoom(delta) : 100);
+});
+// ELSOL 2026-12-27: the zoom slider and + − 0 keys use the same zoom as the buttons, the wheel and the pinch.
+viewer.addEventListener('input', event => {
+  const viewport = event.target.matches?.('[data-viewer-range]') && viewer.querySelector('.image-viewport');
+  if (viewport) zoomViewerAt(viewport, Number(event.target.value));
+});
+viewer.addEventListener('keydown', event => {
+  const aa = window.collectorAa, viewport = viewer.querySelector('.image-viewport');
+  if (!aa || !viewport || event.altKey || event.ctrlKey || event.metaKey) return;
+  const slider = event.target.matches?.('[data-viewer-range]');
+  if (event.target.closest('select, input, textarea') && !slider) return;
+  const delta = event.key === '+' || event.key === '=' ? 1 : event.key === '-' ? -1 :
+    slider && ['ArrowRight', 'ArrowUp'].includes(event.key) ? 1 : slider && ['ArrowLeft', 'ArrowDown'].includes(event.key) ? -1 : 0;
+  if (!delta && event.key !== '0') return;
+  event.preventDefault();
+  zoomViewerAt(viewport, delta ? aa.nextImageZoom(delta) : 100);
 });
 viewer.addEventListener('dblclick', event => {
   const viewport = event.target.closest('.image-viewport');
@@ -14140,7 +14304,7 @@ viewer.addEventListener('dblclick', event => {
 
 let artworkGesture;
 let artworkTap;
-const {touchDistance, pinchZoomStep} = window.collectorViewerGeometry;
+const {touchDistance, pinchZoom} = window.collectorViewerGeometry;
 
 viewer.addEventListener('touchstart', event => {
   const viewport = event.target.closest('.image-viewport');
@@ -14162,7 +14326,7 @@ viewer.addEventListener('touchmove', event => {
   const [first, second] = Array.from(event.touches);
   if (gesture.mode === 'pinch' && first && second && gesture.distance > 0) {
     if (event.cancelable) event.preventDefault();
-    const next = pinchZoomStep(aa.imageSteps, gesture.zoom, gesture.distance, first, second);
+    const next = pinchZoom(aa.imageSteps, gesture.zoom, gesture.distance, first, second);
     zoomViewerAt(gesture.viewport, next, {
       clientX: (first.clientX + second.clientX) / 2,
       clientY: (first.clientY + second.clientY) / 2
@@ -14214,8 +14378,7 @@ viewer.addEventListener('wheel', event => {
   const now = event.timeStamp;
   if (now - wheelAt < 140 || !event.deltaY) return; // one step per wheel notch, no jitter
   wheelAt = now;
-  const index = aa.imageSteps.indexOf(aa.imageZoom) + (event.deltaY < 0 ? 1 : -1);
-  if (index >= 0 && index < aa.imageSteps.length) zoomViewerAt(viewport, aa.imageSteps[index], event);
+  zoomViewerAt(viewport, aa.nextImageZoom(event.deltaY < 0 ? 1 : -1), event);
 }, {passive: false});
 let artworkDrag;
 viewer.addEventListener('pointerdown', event => {

@@ -6,7 +6,7 @@
 <script>/* ELSOL 2026-12-25: the domain sends /collector/<name>/ to ?c=<name> (personal addresses). The policy pages have such addresses too; go on to the document. */
 (function(){try{var c=/^\?c=(privacy|terms|support|subscription|delete-account|accessibility|notice)(?:&|$)/.exec(location.search);
 if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/index.html');}catch(e){}})();</script>
-<meta name="theme-color" content="#052E38">
+<meta name="theme-color" content="#F3EDDE">
 <meta name="robots" content="index,follow">
 <script>/* ELSOL 2026-12-14 SEO policy: only the public Collector introduction (/collector/ with no query) is indexable.
    Collector pages (?c=, ?p=, shared work links) and every member screen stay noindex until an explicit search-consent feature exists. */
@@ -69,7 +69,7 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
     --bio-scale: 1;
     --image-scale: 1;
     /* ELSOL 2026-12-27 gallery colour tokens (first screen; one source for web, iOS and Android) */
-    --gallery-slate: #344B60; --gallery-paper: #FFFCF5; --gallery-plum: #795363; --gallery-white: #FFF9EE; --gallery-gold: #B89A5C;
+    --gallery-slate: #30475A; --gallery-paper: #FFFCF5; --gallery-plum: #75505F; --gallery-white: #FFF9EE; --gallery-gold: #B89A56;
     color-scheme: light;
     font-size: calc(100% * var(--ui-scale));
     scroll-behavior: auto;
@@ -438,11 +438,10 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
   }
 
   :root:not([data-contrast="true"]) .languages > button[aria-pressed="true"] {
-    background-image: linear-gradient(125deg, #DECF9E, #E9D8A7 48%, #F9EBCD);
   }
 
   :root:not([data-contrast="true"]) :is(button, .button, .aa-settings summary):not(#collector-home-reset, #dzCaptionReader *) {
-    color: #4E381A;
+    color: var(--accent);
   }
 
   button:disabled {
@@ -1640,7 +1639,7 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
   main .feed-grid > .art-card > h3 { padding-block-start: 10px; font-size: 1em; }
   main .feed-grid > .art-card > p { padding-block-start: 3px; font-size: .9em; }
   main .feed-grid > .art-card > :is(h3, p) .localized { display: inline; }
-  main .feed-grid > .art-card > :is(h3, p) .localized + .localized::before { content: " \00b7 "; }
+  main .feed-grid > .art-card > :is(h3, p) .localized + .localized::before { content: " \00b7\00a0"; }
   main .feed-grid > .art-card > .actions { padding-block: 8px 12px; margin-top: auto; }
   main .feed-grid > .art-card > .actions > :is(button, .button) { inline-size: 100%; min-height: 44px; padding-inline: .5em; font-size: .9em; }
   main .feed-grid > .art-card > .actions:empty { display: none; }
@@ -1737,39 +1736,17 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
     main .archive-search:not(#elsol-specificity) { padding-inline-start: min(.7rem, 14px); border-radius: min(1.15rem, 23px); }
     main .archive-search .archive-search__submit:not(#elsol-specificity) { padding-inline: min(.85rem, 17px); }
   }
-  /* Aa 200–400% (and 150% up to tablet width): the field wraps instead of overflowing — magnifier + text on the first row, × and the search button
+  /* Aa 400%: the field wraps instead of overflowing — magnifier + text on the first row, × and the search button
      on the second; the magnifier and × keep a fixed 28/48px so the typed text keeps the room. */
-  :root:is([data-text-scale="200"], [data-text-scale="300"], [data-text-scale="400"]) main .archive-search:not(#elsol-specificity) {
+  :root[data-text-scale="400"] main .archive-search:not(#elsol-specificity) {
     flex-wrap: wrap; row-gap: .35rem; padding: min(.4rem, 8px) min(.5rem, 10px); }
-  :root:is([data-text-scale="200"], [data-text-scale="300"], [data-text-scale="400"]) main .archive-search__icon { inline-size: 28px; block-size: 28px; }
-  :root:is([data-text-scale="200"], [data-text-scale="300"], [data-text-scale="400"]) main .archive-search .archive-search__input:not(#elsol-specificity) {
+  :root[data-text-scale="400"] main .archive-search__icon { inline-size: 28px; block-size: 28px; }
+  :root[data-text-scale="400"] main .archive-search .archive-search__input:not(#elsol-specificity) {
     flex: 1 1 calc(100% - 40px); }
-  :root:is([data-text-scale="200"], [data-text-scale="300"], [data-text-scale="400"]) main .archive-search .archive-search__clear:not(#elsol-specificity) {
+  :root[data-text-scale="400"] main .archive-search .archive-search__clear:not(#elsol-specificity) {
     inline-size: 48px; block-size: 48px; min-width: 48px; min-height: 48px; font-size: 32px; }
-  :root:is([data-text-scale="200"], [data-text-scale="300"], [data-text-scale="400"]) main .archive-search .archive-search__submit:not(#elsol-specificity) {
+  :root[data-text-scale="400"] main .archive-search .archive-search__submit:not(#elsol-specificity) {
     flex: 1 1 auto; min-width: 0; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
-  @media (max-width: 900px) {
-    :root[data-text-scale="150"] main .archive-search:not(#elsol-specificity) {
-      flex-wrap: wrap; row-gap: .35rem; padding: min(.4rem, 8px) min(.5rem, 10px); }
-    :root[data-text-scale="150"] main .archive-search__icon { inline-size: 28px; block-size: 28px; }
-    :root[data-text-scale="150"] main .archive-search .archive-search__input:not(#elsol-specificity) {
-      flex: 1 1 calc(100% - 40px); }
-    :root[data-text-scale="150"] main .archive-search .archive-search__clear:not(#elsol-specificity) {
-      inline-size: 48px; block-size: 48px; min-width: 48px; min-height: 48px; font-size: 32px; }
-    :root[data-text-scale="150"] main .archive-search .archive-search__submit:not(#elsol-specificity) {
-      flex: 1 1 auto; min-width: 0; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
-  }
-  @media (max-width: 359.98px) {
-    :root main .archive-search:not(#elsol-specificity) {
-      flex-wrap: wrap; row-gap: .35rem; padding: min(.4rem, 8px) min(.5rem, 10px); }
-    :root main .archive-search__icon { inline-size: 28px; block-size: 28px; }
-    :root main .archive-search .archive-search__input:not(#elsol-specificity) {
-      flex: 1 1 calc(100% - 40px); }
-    :root main .archive-search .archive-search__clear:not(#elsol-specificity) {
-      inline-size: 48px; block-size: 48px; min-width: 48px; min-height: 48px; font-size: 32px; }
-    :root main .archive-search .archive-search__submit:not(#elsol-specificity) {
-      flex: 1 1 auto; min-width: 0; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
-  }
   :root[data-contrast="true"] main .archive-search:not(#elsol-specificity) { background: #000; border: 2px solid #fff; }
   :root[data-contrast="true"] main .archive-search:not(#elsol-specificity):focus-within { border-color: #FFD75E; box-shadow: 0 0 0 3px #FFD75E; }
   :root[data-contrast="true"] main :is(.archive-search__icon, .archive-search__clear, .archive-search-hint, .cs-count, .cs-field > label) { color: #fff !important; }
@@ -1897,6 +1874,7 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
   html:root .md .md-close:not(#elsol-specificity) { flex: none; width: 48px; height: 48px; min-width: 48px; padding: 0; margin: 0;
     display: inline-flex; align-items: center; justify-content: center; cursor: pointer; border-radius: 50%;
     border: 1px solid var(--md-line); background: rgba(255, 232, 163, .1); color: var(--md-gold); }
+#manage-drawer-answer{margin:.75rem 0 0;padding:.75rem;border-radius:12px;background:#fffdf5;color:#10263e;border:2px solid #d9b46a;overflow-wrap:anywhere}
   .md-panel { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
     padding: 18px 20px max(24px, env(safe-area-inset-bottom)); box-sizing: border-box; }
   .md-account { margin: 0 0 18px; }
@@ -2032,6 +2010,7 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
   main small { overflow-wrap: anywhere; min-inline-size: 0; }
   /* 300–400%: the space inside a button stays as it is at 100%, so the words keep the width of the screen */
   html:root:is([data-text-scale="300"], [data-text-scale="400"]) :is(main, #nav, .md, .cq-sheet) :is(button, .button, summary, select):not(#elsol-specificity):not(#elsol-form) { padding-inline: 12px; }
+  html:root[data-text-scale="400"] main select:not(#elsol-specificity):not(#elsol-form) { padding-inline: 6px; }
 </style>
 
 <style>
@@ -2743,6 +2722,303 @@ main .long-list > .art-card { content-visibility: auto; contain-intrinsic-size: 
 #dzCaptionReader.dzcr-cosmos .dzcr-mail-trigger { color: #F1D398; border-color: #D4B46D; }
 
 </style>
+<style>
+/* ELSOL 2026-12-28 · COLLECTOR DESIGN SYSTEM (대표 지시: 첫 로그인 화면 = Golden Design Baseline).
+   Loaded last. One ground, one button, one tab, one line; every colour comes from the tokens below.
+     ivory #F3EDDE ground · deep blue #30475A main button and selected state · antique gold #B89A56 brand line
+     · muted burgundy #75505F "컬렉션 경험하기" · text #243444 (10.7:1) / #4B5966 (6.1:1) / gold text #72541A (5.9:1).
+   Only tokens change in high contrast (black, white, #FFDC70). Text in rem follows Aa 100–400%; frames stay in px. */
+:root:not([data-contrast="true"]) {
+  --page: #F3EDDE; --surface: #FBF8F0; --surface-raised: #F8F3E6; --ink: #243444; --muted: #4B5966; --accent: #30475A;
+  --antique-gold: #72541A; --active-gold: #30475A; --active-ink: #FFF9EE; --line: #DDD3BA; --control-line: #A08A5A; --focus: #72541A;
+  --field-label: #243444; --field-ink: #243444; --support-ink: #4B5966; --field-surface: #FFFDF8; --field-border: #8F7A4C;
+  --artwork-cta-fill: #30475A; --artwork-cta-ink: #FFF9EE; --navy: #30475A; --navy-hover: #263A4B; --gold-bright: #FFF9EE; --gold-line: #30475A;
+  --cf-ivory: #F3EDDE; --cf-navy: #30475A; --cf-gold: #30475A; --cf-gold-bright: #FFF9EE; --cf-gold-ink: #30475A; --cf-line: #A08A5A;
+  --cf-box: #FFFDF8; --cf-hint-ink: #4B5966; --cc-emerald: #30475A; --cc-emerald-ink: #30475A;
+}
+:root { --radius: 14px; --button: max(48px, 2.75rem); }
+
+/* ---- buttons ---- */
+html:root:not([data-contrast="true"]) :is(button, .button):hover { border-color: var(--accent); }
+html:root :is(#main, #account, .page-foot) :is(button, .button):not(.art-open, .collection-open, .archive-search__submit, .archive-search__clear, .cc-back) { border-radius: var(--radius); box-shadow: none; }
+html:root:not([data-contrast="true"]) :is(button, .button):is(.primary, .active, [aria-current="page"], [aria-pressed="true"]):not(#elsol-specificity) { background: #30475A; border-color: #30475A; color: #FFF9EE; }
+html:root:not([data-contrast="true"]) :is(button, .button):is(.primary, .active, [aria-current="page"], [aria-pressed="true"]):not(#elsol-specificity):hover { background: #263A4B; }
+.hero, .panel, .art-card, dialog { border-radius: var(--radius); }
+.notice { border-inline-start: 2px solid var(--control-line); border-radius: 0; background: transparent; color: var(--muted); padding: 2px 0 2px 12px; }
+h1, h2, h3 { font-family: inherit; }
+main h2 { letter-spacing: 0; }
+#home-collection > h2:is(:lang(ko), :lang(en)), #home-collection > h2 [lang], #home-cosmos > h2 { font-family: inherit; font-weight: 700; letter-spacing: 0; }
+main .hero { min-height: 0; padding: clamp(14px, 3vw, 24px); }
+main h2[data-sr-focus]:focus-visible { outline: none; }
+
+/* ---- header: one or two quiet lines ---- */
+html:root .masthead:not(#elsol-specificity) { padding: max(8px, env(safe-area-inset-top)) 0 8px; border-bottom: 1px solid var(--line); }
+html:root .masthead > .shell:not(#elsol-specificity) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+html:root .masthead .edition-title:not(#elsol-specificity) { flex: 1 1 auto; min-inline-size: 0; padding: 0; text-align: start; }
+html:root .masthead .edition-title h1:not(#elsol-specificity) { font-family: "Collector Bodoni", "Bodoni Moda", Georgia, serif; font-size: min(1.1875rem, 9vw); font-weight: 700; line-height: 1.2; letter-spacing: .06em; color: #72541A; }
+html:root .masthead #collector-home-reset { min-height: 44px; text-align: start; }
+html:root:not([data-contrast="true"]) .masthead #collector-home-reset { color: #72541A; }
+html:root .masthead #account { flex: 0 1 auto; min-inline-size: 0; }
+html:root .masthead #account:empty { display: none; }
+html:root .masthead #account .actions { margin: 0; justify-content: flex-end; }
+html:root .masthead #account .actions > button:not(#elsol-specificity) { min-height: 44px; padding: 6px 16px; border: 1px solid #30475A; border-radius: var(--radius); font-size: 1rem; font-weight: 700; letter-spacing: 0; }
+html:root:not([data-contrast="true"]) .masthead #account .actions > button:not(#elsol-specificity) { background: #30475A; color: #FFF9EE; }
+html:root .header-controls:not(#elsol-specificity) { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
+html:root .masthead .languages { display: flex; flex-wrap: wrap; gap: 2px; justify-content: flex-start; }
+html:root .languages > button:not(#elsol-specificity) { min-height: 44px; min-width: 44px; padding: 4px 12px; border: 0; border-radius: var(--radius); background: transparent; color: var(--muted); font-size: .9375rem; font-weight: 600; }
+html:root .languages > button[aria-pressed="true"]:not(#elsol-specificity) { font-weight: 700; text-decoration: none; }
+html:root:not([data-contrast="true"]) .languages > button:not([aria-pressed="true"]):not(#elsol-specificity):hover { background: #FBF8F0; }
+html:root .aa-settings > summary:not(#elsol-specificity):not(#elsol-b) { display: inline-flex; inline-size: auto; min-height: 44px; min-inline-size: 48px; padding: 4px 14px; gap: 6px; border: 1px solid var(--control-line); border-radius: var(--radius); background: transparent; color: var(--accent); font-size: 1rem; font-weight: 700; justify-content: center; }
+html:root .header-controls .aa-settings > summary .aa-mark { font-size: inherit; }
+html:root .entry-home:not(#elsol-specificity) { flex: none; inline-size: 44px; min-inline-size: 44px; min-height: 44px; padding: 0; margin-inline-start: -10px; border: 0; background: transparent; color: var(--accent); display: inline-flex; align-items: center; justify-content: center; }
+html:root .entry-home[hidden]:not(#elsol-specificity) { display: none; }
+@media (min-width: 720px) {
+  html:not([data-text-scale="200"], [data-text-scale="400"]) .header-controls:not(#elsol-specificity) { flex: 0 1 auto; order: 1; }
+  html:not([data-text-scale="200"], [data-text-scale="400"]) .masthead #account { order: 2; }
+  html:root .masthead .edition-title h1:not(#elsol-specificity) { font-size: min(1.375rem, 6vw); }
+}
+/* signed in: own name (opens the menu) and My Collection */
+html:root .collector-name:not(#elsol-specificity) { flex: 0 1 auto; min-inline-size: 0; margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; text-align: end; }
+html:root .collector-name[hidden]:not(#elsol-specificity) { display: none; }
+html:root .collector-name .collector-name-text:not(#elsol-specificity):not(#elsol-name) { font-family: inherit; font-size: 1rem; font-weight: 700; letter-spacing: 0; padding: 6px 8px; -webkit-text-stroke: 0; }
+html:root:not([data-contrast="true"]) .collector-name .collector-name-text:not(#elsol-specificity):not(#elsol-name) { color: #30475A !important; }
+html:root .collector-name .collector-name-text:not(#elsol-specificity):not(#elsol-name)::after { content: none; }
+html:root .collector-name .my-archive:not(#elsol-specificity), html:root .manage-page .manage-my-archive:not(#elsol-specificity) { min-height: 44px; padding: 6px 16px; border-radius: var(--radius); font-size: 1rem; font-weight: 700; letter-spacing: 0; }
+html:root:not([data-contrast="true"]) :is(.collector-name .my-archive, .manage-page .manage-my-archive):not(#elsol-specificity) { background: #30475A; border-color: #30475A; color: #FFF9EE; }
+.preparation { padding-block: 8px; }
+
+/* ---- main menu: three equal tabs, only the selected one is filled ---- */
+html:root nav:not(#elsol-specificity) { margin-block: 10px 4px; padding: 0; }
+html:root #nav:not(#elsol-specificity) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding-block: 0; align-items: stretch; }
+html:root #nav > button:not(#elsol-specificity) { min-inline-size: 0; min-height: var(--button); padding: 6px 4px; border: 1px solid var(--line); border-radius: var(--radius); font-family: inherit; font-size: 1.0625rem; font-weight: 650; letter-spacing: 0; line-height: 1.25; }
+html:root:not([data-contrast="true"]) #nav > button:not(#elsol-specificity) { background: transparent; color: #30475A; border-color: #CFC2A0; }
+html:root:not([data-contrast="true"]) #nav > button:not(#elsol-specificity):hover { background: #FBF8F0; }
+html:root:not([data-contrast="true"]) #nav > button[aria-current="page"]:not(#elsol-specificity) { background: #30475A; border-color: #30475A; color: #FFF9EE; font-weight: 700; }
+html:root #nav > .nav-break { display: none; }
+html:root #nav > a.collector-link:not(#elsol-specificity) { grid-column: 1 / -1; justify-self: start; min-height: 44px; min-inline-size: 0; padding: 4px 2px; border: 0; border-radius: 0; background: transparent; font-family: inherit; font-size: 1rem; font-weight: 600; letter-spacing: 0; text-decoration: underline; text-underline-offset: 4px; }
+html:root:not([data-contrast="true"]) #nav > a.collector-link:not(#elsol-specificity) { background: transparent; color: #30475A; }
+html:is([data-text-scale="200"], [data-text-scale="400"]):root #nav:not(#elsol-specificity) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr)); }
+html[data-mode="KREN"]:root #nav > button:not(#elsol-specificity) { font-size: .875rem; padding-inline: 2px; }
+html:root main:not(#elsol-specificity) { padding-block: 8px 16px; }
+
+/* ---- COSMOS and lists: tabs · one search · filter ---- */
+html main .cosmos-panel:not(#elsol-specificity) { padding: 0; border: 0; background: transparent; }
+html main .cosmos-toolbar:not(#elsol-specificity) { display: grid; gap: 6px; padding: 0; border: 0; }
+.cosmos-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; min-inline-size: 0; }
+html:root main .cosmos-tabs:not(#elsol-specificity) { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 0; }
+html:root main .cosmos-tabs > button:not(#elsol-specificity) { min-height: 44px; min-inline-size: 0; padding: 4px 0; border: 0; border-radius: 0; background: transparent; font-size: 1rem; font-weight: 600; }
+html:root:not([data-contrast="true"]) main .cosmos-tabs > button:not(#elsol-specificity) { color: #4B5966; background: transparent; }
+html:root main .cosmos-tabs > button[aria-pressed="true"]:not(#elsol-specificity) { font-weight: 800; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 7px; text-decoration-color: #B89A56; }
+html:root:not([data-contrast="true"]) main .cosmos-tabs > button[aria-pressed="true"]:not(#elsol-specificity):not(#elsol-b) { color: #30475A; background: transparent; }
+html:root main a.cosmos-site-link:not(#elsol-specificity) { display: inline-block; min-height: 0; padding: 10px 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--muted); font-size: .9375rem; font-weight: 500; text-align: start; text-decoration: underline; text-underline-offset: 4px; }
+html:root[data-contrast="true"] main a.cosmos-site-link:not(#elsol-specificity) { color: #FFDC70; background: #000; }
+html main .collector-search.form-grid:not(#elsol-specificity) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px; margin: 0; }
+html main .collector-search.form-grid:not(#elsol-specificity):not(:has(.cs-filter)) { grid-template-columns: minmax(0, 1fr); }
+main .collector-search > .cs-field { display: block; min-inline-size: 0; }
+html:root main .archive-search:not(#elsol-specificity) { flex-wrap: nowrap; min-height: var(--button); padding: 0 0 0 14px; gap: 0; border: 1px solid var(--field-border); border-radius: var(--radius); background: var(--field-surface); box-shadow: none; }
+html:root main .archive-search:not(#elsol-specificity):focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+html:root main .archive-search .archive-search__input:not(#elsol-specificity) { flex: 1 1 0; min-width: 0; min-height: 46px; padding: 4px 0; font-size: max(16px, 1rem); }
+html:root main .archive-search > *:not(#elsol-specificity) { margin: 0; }
+html:root main .archive-search :is(.archive-search__submit, .archive-search__clear):not(#elsol-specificity) { flex: none; inline-size: 44px; min-width: 44px; block-size: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--accent); font-size: 24px; display: inline-flex; align-items: center; justify-content: center; }
+html:root main .archive-search__input:placeholder-shown ~ .archive-search__clear:not(#elsol-specificity) { display: none; }
+html:root main .archive-search__icon:not(#elsol-specificity) { inline-size: 22px; block-size: 22px; color: inherit; }
+html:root main .cs-filter:not(#elsol-specificity) { min-height: var(--button); padding: 4px 14px; gap: 6px; border: 1px solid var(--field-border); background: transparent; color: var(--accent); font-size: 1rem; font-weight: 650; flex-wrap: wrap; }
+html:root:not([data-contrast="true"]) main .cs-filter[aria-expanded="true"]:not(#elsol-specificity) { background: #FBF8F0; border-color: #30475A; }
+.cs-filter > svg { flex: none; }
+.cs-filter-count { min-inline-size: 1.5em; padding: 0 .4em; border-radius: 999px; background: var(--accent); color: var(--surface); font-size: .875rem; line-height: 1.6; text-align: center; }
+html:root main .cs-selects:not(#elsol-specificity) { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+html:root main .cs-selects[hidden]:not(#elsol-specificity) { display: none; }
+html:root main .cs-selects > label:not(#elsol-specificity) { gap: 4px; font-size: .9375rem; }
+html:root main .cs-selects select:not(#elsol-specificity) { min-height: 48px; padding: 6px 10px; border-radius: 12px; font-size: 1rem; }
+html:is([data-text-scale="200"], [data-text-scale="400"]) main .collector-search.form-grid:not(#elsol-specificity) { grid-template-columns: minmax(0, 1fr); }
+html:is([data-text-scale="200"], [data-text-scale="400"]):root main .cs-filter:not(#elsol-specificity) { justify-self: start; }
+html:root main .cs-status:not(#elsol-specificity) { margin: 6px 0 0; min-height: 0; gap: 4px 14px; }
+main .cs-count, html:root:not([data-contrast="true"]) main .cs-count { color: var(--muted); font-size: .9375rem; font-weight: 500; }
+html:root main :is(.cs-status .cs-reset, .cs-matches .cs-chip):not(#elsol-specificity) { min-height: 44px; padding: 4px 12px; border: 1px solid var(--control-line); border-radius: var(--radius); background: transparent; color: var(--accent); font-size: .9375rem; }
+main .cs-matches { margin-block-end: 0; }
+.cosmos-scope { font-size: 1.25rem; }
+html main #results { margin-block-start: 10px; }
+
+/* ---- cards: picture, name, then the buttons on one line at the bottom ---- */
+html main .feed-grid { gap: 20px 14px; }
+html main .feed-grid > .art-card:not(#elsol-specificity) { border: 0; border-radius: 0; background: transparent; overflow: visible; }
+html:root[data-contrast="true"] main .feed-grid > .art-card:not(#elsol-specificity) { border: 1px solid #fff; }
+html main .feed-grid > .art-card > :is(.art-open, .card-picture):not(#elsol-specificity) { position: relative; display: block; inline-size: 100%; block-size: auto; aspect-ratio: 1 / 1; padding: 0; border: 0; border-radius: 4px; background: #EBE3CF; overflow: hidden; }
+html[data-contrast="true"] main .feed-grid > .art-card > :is(.art-open, .card-picture):not(#elsol-specificity):not(#elsol-b) { background: #000; }
+/* the whole picture in its own proportions (Zero-Crop) */
+html main .feed-grid > .art-card > :is(.art-open, .card-picture):not(#elsol-specificity) > img { position: absolute; inset: 0; display: block; inline-size: 100%; block-size: 100%; max-height: none; aspect-ratio: auto; object-fit: contain; background: transparent; border-radius: 0; }
+.no-picture { display: grid; place-items: center; inline-size: 100%; block-size: 100%; min-block-size: 96px; color: #72541A; }
+html[data-contrast="true"] .no-picture { color: #FFDC70; }
+html main .feed-grid > .art-card > :is(h3, p, .actions):not(#elsol-specificity) { padding-inline: 0; }
+html main .feed-grid > .art-card > h3:not(#elsol-specificity) { padding-block-start: 8px; color: var(--ink); font-size: 1.0625rem; font-weight: 700; line-height: 1.35; }
+html main .feed-grid > .art-card > p:not(#elsol-specificity) { padding-block-start: 2px; color: var(--muted); font-size: .9375rem; }
+html main .feed-grid > .art-card > .actions:not(#elsol-specificity) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding-block: 10px 0; margin-top: auto; }
+html main .feed-grid > .art-card > .actions > :is(button, .button):not(#elsol-specificity) { inline-size: 100%; min-height: 44px; padding: 6px 8px; border: 1px solid var(--control-line); font-size: .9375rem; font-weight: 600; background: transparent; color: var(--accent); }
+html:root:not([data-contrast="true"]) main .feed-grid > .directory-card > .actions > [data-action="directory-works"]:not(#elsol-specificity) { background: #30475A; border-color: #30475A; color: #FFF9EE; }
+@media (min-width: 1100px) { html main .feed-grid > .directory-card > .actions:not(#elsol-specificity) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); } }
+#feed-controls { justify-content: center; margin-block-start: 20px; }
+/* larger text: three columns become two and one, by the room a name needs */
+@media (max-width: 767.98px) { html:is([data-text-scale="150"]) main .feed-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr)); } }
+
+/* ---- panels, forms and other pages ---- */
+html main .panel:not(.cosmos-panel):not(#elsol-specificity) { padding: 0; border: 0; border-radius: 0; background: transparent; }
+main .panel > h2, #main > .panel > h2, main .hero h2, .artwork-registration > h2 { font-size: 1.5rem !important; font-weight: 700; color: var(--accent); }
+html:root:not([data-contrast="true"]) :is(#home-collection, #home-cosmos) > .actions > button:not(#elsol-specificity) { min-height: 48px; padding: 6px 18px; border-radius: var(--radius); background: transparent; border: 1px solid #A08A5A; color: #30475A; font-family: inherit; font-size: 1.0625rem; font-weight: 650; letter-spacing: 0; }
+html:root:not([data-contrast="true"]) #home-cosmos > .actions > button[data-id="cosmos"]:not(#elsol-specificity), html:root:not([data-contrast="true"]) #home-collection > .actions > button[data-id="collection"]:not(#elsol-specificity) { background: #30475A; border-color: #30475A; color: #FFF9EE; }
+:root:not([data-contrast="true"]) .cosmos-tagline { color: #72541A; font-weight: 500; }
+html:root :is(input:not([type="checkbox"], [type="radio"], [type="range"], .archive-search__input), select, textarea) { border-radius: 12px; }
+html:root:not([data-contrast="true"]) .collections-page .cc-toolbar > button:not(#elsol-specificity) { background: transparent; border: 1px solid #A08A5A; box-shadow: none; }
+html:root:not([data-contrast="true"]) .collections-page .cc-toolbar > .cc-primary:not(#elsol-specificity), html:root:not([data-contrast="true"]) .collections-page .cc-toolbar > .cc-primary:not(#elsol-specificity):hover { background: #30475A; border-color: #30475A; color: #FFF9EE; box-shadow: none; }
+html .collections-page .cc-toolbar > button:not(#elsol-specificity), html .collections-page .cc-toolbar > .cc-primary:not(#elsol-specificity) { border-radius: var(--radius); font-size: 1rem; min-height: 48px; }
+html .collections-page .cc-tools > .cc-tool:not(#elsol-specificity) { border-radius: var(--radius); }
+.collection-open { border-color: var(--line); }
+.collection-cover { background: #EBE3CF; } .collection-cover-empty { color: #72541A; }
+html[data-contrast="true"] .collection-cover { background: #000; }
+main .pdf-pick { border-block-end: 1px solid var(--line); }
+.page-foot { display: flex; justify-content: flex-end; border-top: 0; padding-block: 4px max(12px, env(safe-area-inset-bottom)); }
+html:root .contrast-toggle:not(#elsol-specificity):not(#elsol-b) { display: inline-flex; inline-size: auto; min-height: 44px; padding: 4px 8px; border: 0; background: transparent; color: var(--muted); font-size: .9375rem; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
+html:root[data-contrast="true"] .contrast-toggle:not(#elsol-specificity):not(#elsol-b) { color: #FFDC70; background: #000; }
+
+/* ---- menu, account, QR and administration: the same paper and ink ---- */
+html:root:not([data-contrast="true"]) .md { --md-surface: #F8F6F1; --md-deep: #FFFFFF; --md-gold: #23384A; --md-ink: #23384A; --md-line: #DDD8CE; box-shadow: 0 8px 28px rgba(36, 52, 68, .18); }
+.md, .cq-sheet { border-radius: 16px; }
+@media (min-width: 768px) { .md, .cq-sheet { border-radius: 16px 0 0 16px; width: min(30rem, 92vw) !important; min-width: 0; max-width: none; } html:is([data-text-scale="200"], [data-text-scale="400"]) :is(.md, .cq-sheet) { width: min(64rem, 92vw) !important; } }
+html:root:not([data-contrast="true"]) .md .md-item.md-my-archive:not(#elsol-specificity):not(#elsol-form), html:root:not([data-contrast="true"]) .md .md-item.md-my-archive:not(#elsol-specificity):not(#elsol-form):hover { background: #23384A; color: #FFFFFF; border-radius: var(--radius); }
+html:root:not([data-contrast="true"]) .md .md-item[aria-pressed="true"]:not(#elsol-specificity):not(#elsol-form) { background: #23384A; color: #FFFFFF; }
+html:root .md .md-close:not(#elsol-specificity), html:root #collector-my-qr.cq-sheet .cq-close { border: 0; background: transparent; }
+html:root:not([data-contrast="true"]) #manage-drawer-answer { background: #FFFFFF; color: #23384A; border: 1px solid #23384A; }
+html:root:not([data-contrast="true"]) .cq-sheet { --cq-surface: #F8F6F1; --cq-raised: transparent; --cq-gold: #23384A; --cq-gold-soft: #4B5966; --cq-ink: #23384A; --cq-line: #DDD8CE; box-shadow: 0 8px 28px rgba(36, 52, 68, .18); }
+html:root #collector-my-qr.cq-sheet :is(.cq-btn, .cq-back) { border-radius: var(--radius); border-width: 1px; min-height: 48px; font-size: 1.0625rem; }
+html:root:not([data-contrast="true"]) #collector-my-qr.cq-sheet :is(.cq-btn:not(.cq-btn-main), .cq-back):hover:not(:disabled) { background: #FFFFFF; }
+html:root:not([data-contrast="true"]) #collector-my-qr.cq-sheet .cq-btn-main, html:root:not([data-contrast="true"]) #collector-my-qr.cq-sheet .cq-btn-main:hover:not(:disabled) { background: #23384A; color: #FFFFFF; border-color: #23384A; }
+html:root:not([data-contrast="true"]) .cq-msg-error { color: #8F1D12; } html:root:not([data-contrast="true"]) .cq-sheet :focus-visible { outline-color: #72541A; }
+html:root:not([data-contrast="true"]) :is(.manage-page, .admin-page):not(#elsol-specificity) { background: #F8F6F1; color: #23384A; border: 1px solid #DDD8CE; border-radius: 16px; }
+html:root:not([data-contrast="true"]) :is(.manage-page, .admin-page) :is(h2, h3, h4, th, strong, .admin-stat-value, .manage-tile-title, .admin-gold, .md-name, .md-group):not(#elsol-specificity) { color: #23384A !important; }
+html:root:not([data-contrast="true"]) :is(.manage-page, .admin-page) :is(p, dd, dt, td, li, label, span, .notice, .form-hint, small):not(#elsol-specificity):not(button *) { color: #23384A !important; }
+html:root:not([data-contrast="true"]) :is(.manage-page, .admin-page) a:not(#elsol-specificity) { color: #23384A; }
+html:root:not([data-contrast="true"]) :is(.manage-page, .admin-page) button:not(.art-open):not(#elsol-specificity):not(#elsol-form) { background: transparent; color: #23384A; border: 1px solid #8C7B55; border-radius: var(--radius); }
+html:root:not([data-contrast="true"]) :is(.manage-page, .admin-page) button:is(.primary, [aria-selected="true"], [aria-pressed="true"], [type="submit"]):not(#elsol-specificity):not(#elsol-form) { background: #23384A; color: #FFFFFF; border-color: #23384A; }
+html:root:not([data-contrast="true"]) :is(.manage-page, .admin-page) :is(.admin-stat, .admin-access, .admin-table tr, .manage-tile, .pub-works) { background: transparent; border-color: #DDD8CE; }
+html:root:not([data-contrast="true"]) .admin-table td::before { color: #4B5966; } html:root:not([data-contrast="true"]) .admin-error { background: transparent; color: #8F1D12 !important; border-color: #8F1D12; }
+html:root:not([data-contrast="true"]) .pub-card { background: transparent; border: 0; } html:root:not([data-contrast="true"]) .pub-card h3 { color: #23384A; }
+/* 관리 메뉴 (작가 지시 2026-12-28): 웜 아이보리 바탕, 흰 묶음, 구분선 하나, 현재 화면은 샴페인 골드 선 */
+html:root .md .md-list:not(#elsol-specificity) { margin: 0 0 14px; padding: 0; border: 0; border-radius: var(--radius); overflow: hidden; list-style: none; }
+html:root:not([data-contrast="true"]) .md .md-list:not(#elsol-specificity) { background: #FFFFFF; }
+html:root .md .md-row:not(#elsol-specificity) { margin: 0; padding: 0; }
+html:root .md .md-row + .md-row:not(#elsol-specificity) { border-top: 1px solid var(--md-line); }
+html:root .md :is(button, a).md-item:not(#elsol-specificity):not(#elsol-form) { box-sizing: border-box; inline-size: 100%; min-height: 52px; margin: 0; padding: 12px 16px; border: 0; border-radius: 0; font-size: 1.0625rem; font-weight: 500; line-height: 1.4; text-align: start; text-decoration: none; overflow-wrap: anywhere; }
+html:root:not([data-contrast="true"]) .md :is(button, a).md-item:not(#elsol-specificity):not(#elsol-form) { background: transparent; color: #23384A; }
+html:root:not([data-contrast="true"]) .md :is(button, a).md-item:not(#elsol-specificity):not(#elsol-form):hover { background: #F8F6F1; color: #23384A; }
+html:root .md .md-item[aria-current="page"]:not(#elsol-specificity):not(#elsol-form) { font-weight: 700; box-shadow: inset 4px 0 0 #C5B28D; }
+html:root .md .md-item.md-my-archive:not(#elsol-specificity):not(#elsol-form) { justify-content: center; text-align: center; font-weight: 700; }
+html:root:not([data-contrast="true"]) .md .md-item.md-my-archive:not(#elsol-specificity):not(#elsol-form):is(*, :hover) { background: #23384A; color: #FFFFFF; }
+html:root:not([data-contrast="true"]) .md .md-item[aria-pressed="true"]:not(#elsol-specificity):not(#elsol-form):is(*, :hover) { background: #23384A; color: #FFFFFF; }
+html:root .md .md-foot:not(#elsol-specificity), html:root .md .md-admin:not(#elsol-specificity) { border-top: 0; padding-top: 0; }
+html:root .md .md-group:not(#elsol-specificity) { min-height: 48px; display: flex; align-items: center; margin: 0; padding: 8px 16px; letter-spacing: 0; cursor: pointer; }
+html:root .md .md-account:not(#elsol-specificity) { padding-inline: 16px; }
+html:root .md #manage-drawer-panel { overflow-y: auto; overscroll-behavior: contain; }
+.md-inline .md-item { color: inherit; }
+
+/* ---- dialog cards (add to my collection, artist details) ---- */
+html:root:not([data-contrast="true"]) dialog#viewer[data-mode="form"] { background: #F3EDDE; }
+html:root:not([data-contrast="true"]) .cform { --cf-card: #FBF8F0; --cf-ivory: #243444; --cf-dim: #4B5966; --cf-gold: #30475A; border-color: #DDD3BA; border-radius: 16px; }
+html:root:not([data-contrast="true"]) .cform .cf-artwork { background: transparent; border-color: #DDD3BA; } html:root:not([data-contrast="true"]) .cform .cf-thumb-wrap { background: #EBE3CF; }
+html:root:not([data-contrast="true"]) .cform :is(.cf-link, .cf-status) { color: #30475A; } html:root:not([data-contrast="true"]) .cform .cf-footer { border-color: #DDD3BA; }
+html:root:not([data-contrast="true"]) .cform :is(.cf-save, .cf-footer button):not(#elsol-specificity):not(#elsol-form) { background: #30475A; color: #FFF9EE; border-color: #30475A; border-radius: var(--radius); }
+html:root:not([data-contrast="true"]) .cform .cf-close:not(#elsol-specificity):not(#elsol-form) { border: 0; color: #30475A; }
+html:root:not([data-contrast="true"]) dialog#viewer .cform .collector-safety label { color: #243444; }
+
+.cform #viewer-title:not(#elsol-specificity):not(#elsol-form), .cform .cf-head h2:not(#elsol-specificity):not(#elsol-form) { font-size: 1.375rem; }
+@media (max-width: 359.98px) { html:root main .cs-filter:not(#elsol-specificity) { padding-inline: 8px; } html:root main .archive-search:not(#elsol-specificity) { padding-inline-start: 10px; } html[data-mode="KREN"] main .cs-filter > svg { display: none; } }
+
+/* ---- More · accessibility menus ---- */
+.more-menu { min-inline-size: 0; max-inline-size: 100%; }
+.more-menu > summary { display: inline-flex; align-items: center; gap: .4em; min-height: 44px; padding: 4px 2px; cursor: pointer; list-style: none; color: inherit; font-size: 1rem; font-weight: 600; text-decoration: underline; text-underline-offset: 5px; text-decoration-color: #B89A56; overflow-wrap: anywhere; }
+.more-menu > summary::-webkit-details-marker { display: none; }
+.more-body { display: grid; justify-items: start; gap: 10px; padding-block: 6px 10px; min-inline-size: 0; }
+.more-body > * { max-inline-size: 100%; margin: 0; }
+.more-label, .more-answer { font-size: .9375rem; } .more-answer:empty { display: none; }
+html:root .more-body button:not(#elsol-specificity):not(#elsol-form) { min-height: 48px; min-inline-size: 48px; padding: 6px 14px; border-radius: var(--radius); font-size: 1rem; }
+.collector-safety { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; } .collector-safety label { display: grid; gap: 4px; min-inline-size: 0; max-inline-size: 100%; }
+
+/* ---- artwork viewer: the picture, the caption, nothing else ---- */
+html:root:not([data-contrast="true"]) dialog#viewer:not([data-mode="form"]) { --fsv-black: #0B0F13; --fsv-navy: #16212B; --fsv-gold: #D9C48F; --fsv-gold-bright: #E6D3A2; --fsv-text: #F6F0E2; --fsv-dim: #C9CED6; }
+#viewer .viewer-band { display: none; }
+html #viewer .viewer-close:not(#elsol-specificity) { position: fixed; z-index: 7; color: #F6F0E2; }
+html #viewer .viewer-close:not(#elsol-specificity)::before { background: rgba(11, 15, 19, .72); border-color: rgba(246, 240, 226, .5); }
+html #viewer .fsv-tools:not(#elsol-specificity) { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+html #viewer .fsv-side:not(#elsol-specificity) { background: var(--fsv-navy); }
+html #viewer #viewer-title:not(#elsol-specificity) { font-family: inherit; font-size: 1.375rem; font-weight: 700; line-height: 1.35; margin-block: 2px 10px; }
+html #viewer .fsv-id:not(#elsol-specificity) { margin: 0; font-size: .9375rem; letter-spacing: .03em; }
+html #viewer :is(.viewer-menus, .viewer-secondary):not(#elsol-specificity) { margin-block-start: 14px; padding-block-start: 0; border: 0; }
+html #viewer .viewer-menus { display: grid; justify-items: start; gap: 2px; color: var(--fsv-dim); border-top: 1px solid rgba(246, 240, 226, .16); padding-block-start: 8px !important; }
+html #viewer:not([data-mode="form"]) .more-body button:not(#elsol-specificity):not(#elsol-form) { background: transparent; border: 1px solid rgba(246, 240, 226, .5); color: #F6F0E2; }
+html #viewer .more-body :is(.viewer-zoom, .viewer-pan):not(#elsol-specificity) { display: flex; flex-wrap: wrap; gap: 8px; border: 0; padding: 0; background: transparent; }
+html #viewer .more-body .viewer-pan[hidden]:not(#elsol-specificity) { display: none; }
+html #viewer .fsv-caption-toggle:not(#elsol-specificity):not(#elsol-b) { border-radius: var(--radius); min-height: 44px; }
+html #viewer #viewer-title:focus-visible { outline: 2px solid var(--fsv-gold); outline-offset: 4px; }
+@media (min-width: 881px) { html #viewer .fsv-side:not(#elsol-specificity) { margin-block-start: 60px; padding-block-start: 4px; block-size: calc(100% - 60px); }
+  html #viewer .fsv::after { content: ""; position: absolute; z-index: 0; inset: 0 0 auto auto; block-size: 60px; inline-size: clamp(280px, 26vw, 388px); background: var(--fsv-navy); } }
+@media (max-width: 880px), (orientation: portrait) and (max-width: 1100px), (max-height: 500px) and (max-width: 1000px) {
+  #viewer:not([data-mode="form"]) .viewer-band { display: block; position: sticky; inset-block-start: 0; z-index: 6; block-size: calc(env(safe-area-inset-top) + 48px); margin-block-end: calc(-1 * (env(safe-area-inset-top) + 48px)); background: var(--fsv-black); }
+  html #viewer .fsv-side:not(#elsol-specificity) { margin-block-start: 0; block-size: auto; padding-block-start: 12px; }
+  html #viewer .fsv::after { content: none; }
+}
+main > .notice, main > [role="status"] { margin-block-end: 12px; }
+html main :is(.cc-toolbar, .notice, .pdf-collection, .collection-head) + .collector-search.form-grid:not(#elsol-specificity):not(#elsol-b), html main .panel > .collector-search.form-grid:not(#elsol-specificity):not(#elsol-b) { margin-block-start: 12px; }
+main .pdf-pick > label { display: block; padding-block: 8px; font-size: 1rem; font-weight: 600; } main .pdf-pick > label > input { display: inline-block; margin: 0 .4em 0 0; vertical-align: -.35em; }
+html #viewer .fsv-side:not(#elsol-specificity) { position: relative; }   /* spoken-only text stays inside the caption column */
+@media (min-width: 1101px) {
+  dialog#viewer:not([data-mode="form"]) { overflow: clip; }
+  html:is([data-text-scale="200"], [data-text-scale="400"]) #viewer .fsv { grid-template-columns: minmax(0, 1fr) 42vw; }
+  html:is([data-text-scale="200"], [data-text-scale="400"]) #viewer .fsv::after { inline-size: 42vw !important; }
+}
+html #viewer .fsv-nav:not(#elsol-specificity) { z-index: 7; }   /* previous and next stay above the band that holds × */
+
+/* 고대비: 밝은 화면용으로 정해 둔 글자색이 검은 바탕에 남지 않게 한다. */
+html:root[data-contrast="true"] .masthead #collector-home-reset:not(#elsol-specificity) { color: #FFDC70; }
+html:root[data-contrast="true"] main .cosmos-tabs > button:not(#elsol-specificity):not(#elsol-b) { color: #fff; background: #000; }
+html:root[data-contrast="true"] main .cosmos-tabs > button[aria-pressed="true"]:not(#elsol-specificity):not(#elsol-b) { color: #FFDC70; background: #000; text-decoration-color: #FFDC70; }
+html:root[data-contrast="true"] main :is(form, .panel) :is(label, legend, small, .form-hint):not(#elsol-specificity):not(#elsol-b) { color: #fff !important; }
+html:root[data-contrast="true"] main .panel > .form-hint:not(#elsol-specificity):not(#elsol-b) { color: #fff !important; }
+html:root[data-contrast="true"] .languages > button[aria-pressed="true"]:not(#elsol-specificity):not(#elsol-b) { color: #000; background: #FFDC70; }
+html:root[data-contrast="true"] main .feed-grid > .art-card:not(#elsol-specificity) { padding-bottom: 8px; }
+html:root[data-contrast="true"] main .feed-grid > .art-card > :not(.art-open, .card-picture):not(#elsol-specificity) { margin-inline: 8px; }
+html:root[data-contrast="true"] main :is(.cpick-none, .cc-count, h2 span, h2 small):not(#elsol-specificity):not(#elsol-b) { color: #fff; }
+html:root[data-contrast="true"] main .panel > h2:not(#elsol-specificity):not(#elsol-b) { color: #FFDC70; }
+html:root[data-contrast="true"] #art-form .artwork-save-row > button:not(.artwork-submit):not(#elsol-specificity):not(#elsol-form) { color: #FFDC70; background: #000; border-color: #FFDC70; }
+html:root:not([data-contrast="true"]) #art-form .artwork-save-row > .artwork-submit:not(#elsol-specificity):not(#elsol-form) { color: #FFF9EE; background: #30475A; border-color: #30475A; box-shadow: none; }
+html:root:not([data-contrast="true"]) #art-form .artwork-save-row > .artwork-submit:not(#elsol-specificity):not(#elsol-form):hover { background: #263A4B; }
+html:root:not([data-contrast="true"]) #art-form .artwork-save-row > button:not(.artwork-submit):not(#elsol-specificity):not(#elsol-form) { color: #30475A; background: transparent; border: 1px solid #A08A5A; }
+/* 100%에서는 칸 안의 안내문이, 더 큰 글자에서는 칸 위의 이름표가 검색 대상을 알려 준다(안내문은 줄바꿈이 되지 않는다). */
+html[data-text-scale="100"] main .cs-label { position: absolute; inline-size: 1px; block-size: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; opacity: 0; }
+html:not([data-text-scale="100"]) main .collector-search .cs-label:not(#elsol-specificity) { display: block; margin: 0 0 6px; color: var(--muted); font-size: .9375rem; font-weight: 600; overflow-wrap: anywhere; }
+html:not([data-text-scale="100"]) main .collector-search:not(#elsol-specificity) { align-items: end; }
+/* 큰 탭 세 개: 자리가 되면 같은 너비, 낱말이 들어가지 않으면 그 탭만 넓어지고, 그래도 모자라면 다음 줄로 간다. 낱말은 끊지 않는다. */
+html:root #nav:not(#elsol-specificity):not(#elsol-b) { display: flex; flex-wrap: wrap; }
+html:root #nav > button:not(#elsol-specificity):not(#elsol-b) { flex: 1 1 0; inline-size: auto; min-inline-size: auto; max-inline-size: 100%; }
+html:root #nav > a.collector-link:not(#elsol-specificity):not(#elsol-b) { flex: 1 0 100%; }
+html:root :is(#nav > button, .cosmos-tabs > button, .cs-filter, .directory-card .actions > *, .cs-label):not(#elsol-specificity):not(#elsol-b), html:root #nav > button :is(span, small):not(#elsol-specificity):not(#elsol-b) { word-break: keep-all; overflow-wrap: break-word; hyphens: none; letter-spacing: 0; }
+html:root main .cosmos-tabs > button:not(#elsol-specificity) { text-align: start; justify-content: flex-start; }
+@media (max-width: 599.98px) { html[data-text-scale="400"]:root #nav > button:not(#elsol-specificity):not(#elsol-b) { flex-basis: 100%; padding-inline: 2px; }
+  html[data-text-scale="400"]:root :is(#nav > button, #nav > button :is(span, small), .cosmos-tabs > button, .cs-filter, .cs-label, .directory-card .actions > *):not(#elsol-specificity):not(#elsol-b) { overflow-wrap: anywhere; } }
+html:root:not([data-contrast="true"]) .admin-page :is(.admin-table a, .admin-jump, .admin-jump *, .admin-save-row p, .admin-history span):not(#elsol-specificity):not(button) { color: #23384A !important; }
+/* Aa+ : 붙여 쓴 한 낱말 */
+.aa-settings > summary::after { content: none !important; }
+/* ---- Collector Bio ---- */
+.bio-page { max-inline-size: 46rem; margin-inline: auto; }
+.bio-head { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 22px; margin: 8px 0 22px; }
+.bio-head .avatar { flex: none; inline-size: min(9rem, 40vw, 180px); block-size: auto; max-block-size: none; aspect-ratio: auto; margin: 0; border-radius: var(--radius); object-fit: contain; }
+.bio-head .bio-name { flex: 1 1 12rem; min-inline-size: 0; margin: 0; font-size: 1.625rem; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; color: var(--accent); }
+.bio-page h3 { margin: 26px 0 8px; font-size: 1.25rem; line-height: 1.4; color: var(--accent); overflow-wrap: anywhere; }
+.bio-page .reader-bio { margin: 0; max-inline-size: none; font-size: 1.0625rem; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
+/* Aa+ in the artwork viewer */
+#viewer .fsv-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+html:root #viewer .fsv-tools .aa-settings:not(#elsol-specificity) { margin: 0; flex: none; }
+html:root #viewer .fsv-tools .aa-settings > summary:not(#elsol-specificity):not(#elsol-b) { border: 1px solid var(--fsv-gold); background: transparent; color: var(--fsv-gold-bright); }
+.bio-page .reader-bio, .bio-page h3 { word-break: keep-all; }
+
+</style>
 <meta name="collector-pwa" content="https://dungzaklab.art/collector/">
 </head>
 <body>
@@ -2755,19 +3031,16 @@ document.documentElement.classList.add('entry-boot');document.getElementById('en
 setTimeout(function(){document.documentElement.classList.remove('entry-boot');},6000);}}catch(e){}})();</script>
 <a class="skip" href="#main" tabindex="0">본문으로 이동 · Skip to content</a>
 <header class="masthead"><div class="shell">
-<div class="masthead-top">
+<button type="button" id="entry-home" class="entry-home" hidden></button>
 <div class="edition-title">
-<h1><button type="button" id="collector-home-reset" data-action="my-archive" aria-label="Collector Edition · 대표 공개 컬렉션으로 이동">COLLECTOR EDITION</button></h1>
-<p lang="en">The Art of Collecting</p>
+<h1><button type="button" id="collector-home-reset" data-logotype data-action="my-archive" aria-label="Collector Edition · 대표 공개 컬렉션으로 이동">COLLECTOR EDITION</button></h1>
 </div>
 <div id="collector-name" class="collector-name" aria-live="polite" hidden></div>
-<button type="button" id="entry-home" class="entry-home" hidden></button>
-</div>
-<div class="languages" aria-label="언어 · Language">
+<div id="account"></div>
+<div class="header-controls">
+<div class="languages" role="group" aria-label="언어 · Language">
 <button data-lang="KR" lang="ko">KR</button><button data-lang="EN" lang="en">EN</button><button data-lang="KREN">KREN</button>
 </div>
-<div class="header-controls">
-<div id="account"></div>
 <style>
   .aa-settings { margin: .9rem 0 1.25rem; min-width: 0; }
   .aa-settings summary {
@@ -2776,18 +3049,15 @@ setTimeout(function(){document.documentElement.classList.remove('entry-boot');},
     border: 1px solid var(--control-line, #887C63); border-radius: min(.55rem, 11px); cursor: pointer; list-style: none;
     background: var(--surface, #F0F6F5); color: var(--accent, #76571F); font-weight: 650; overflow-wrap: anywhere;
   }
-  html:is([data-text-scale="200"], [data-text-scale="300"], [data-text-scale="400"]) :is(.ap-sheet-aa, .md-aa, .cq-aa) .aa-name { display: none; }
-  html:is([data-text-scale="200"], [data-text-scale="300"], [data-text-scale="400"]) :is(.ap-sheet-aa, .md-aa, .cq-aa) .aa-settings summary::after { content: none; }
   .aa-settings summary::-webkit-details-marker { display: none; }
-  .aa-settings summary::after { content: "+"; flex: none; font-size: 1.4em; font-weight: 800; line-height: 1; }
-  .aa-settings[open] summary::after { content: "−"; }
+  .aa-settings summary::after { content: "+"; flex: none; font-size: 1.1em; font-weight: 700; line-height: 1; }
   /* ELSOL 2026-12-27: the settings open as their own sheet (bottom sheet on phones, card top right from 768px) above the
      page, in the browser's top layer, so they never push or squeeze the fields and buttons of the screen below. */
   .aa-panel {
     position: fixed; z-index: 95; inset: auto 0 0; inline-size: 100%; max-inline-size: none; block-size: auto; max-block-size: min(88vh, 88dvh); margin: 0; padding: 0;
     box-sizing: border-box; overflow: hidden; text-align: start; font-size: 1rem; font-weight: 500; line-height: 1.35; letter-spacing: normal;
-    border: 1px solid var(--gallery-gold, #B89A5C); border-block-end: 0; border-radius: 16px 16px 0 0; box-shadow: 0 -6px 24px rgba(20, 33, 61, .16);
-    background: var(--gallery-paper, #FFFCF5); color: var(--gallery-slate, #344B60);
+    border: 1px solid var(--gallery-gold, #B89A56); border-block-end: 0; border-radius: 16px 16px 0 0; box-shadow: 0 -6px 24px rgba(20, 33, 61, .16);
+    background: var(--gallery-paper, #FFFCF5); color: var(--gallery-slate, #30475A);
   }
   .aa-settings[open] > .aa-panel { display: flex; flex-direction: column; }
   .aa-settings:not([open]) > .aa-panel { display: none; }
@@ -2795,82 +3065,56 @@ setTimeout(function(){document.documentElement.classList.remove('entry-boot');},
   .aa-head { flex: none; display: flex; align-items: center; justify-content: flex-end; gap: 12px;
     padding: 6px max(8px, env(safe-area-inset-right)) 0 max(18px, env(safe-area-inset-left)); }
   .aa-heading { flex: 1 1 auto; min-inline-size: 0; font-size: 1.125rem; font-weight: 700; overflow-wrap: anywhere; }
-  .aa-body > .aa-heading { display: none; }
-  html:is([data-text-scale="200"], [data-text-scale="300"], [data-text-scale="400"]) .aa-head > .aa-heading { display: none; }
-  html:is([data-text-scale="200"], [data-text-scale="300"], [data-text-scale="400"]) .aa-body > .aa-heading { display: block; }
   .aa-body { flex: 1 1 auto; min-block-size: 0; overflow: hidden auto; overscroll-behavior: contain; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px;
     padding: 6px max(18px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left)); }
-  .aa-group { min-inline-size: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
-  .aa-group-title { min-inline-size: 0; overflow-wrap: anywhere; font-weight: 650; }
-  .aa-stepper { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; max-inline-size: 100%; }
-  .aa-stepper output { min-inline-size: 3.4em; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .aa-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(48px, 3.4rem), 1fr)); gap: 8px; min-inline-size: 0; }
+  html:root #aa-panel .aa-steps > button:not(#elsol-specificity):not(#elsol-aa) { padding: 6px 4px; font-variant-numeric: tabular-nums; }
   .aa-select-text { display: block; margin-block-start: .25em; font-weight: 650; overflow-wrap: anywhere; }
-  .aa-range { flex: 1 1 100%; inline-size: 100%; min-inline-size: 0; block-size: 44px; min-block-size: 44px; margin: 0; padding: 0; border: 0; background: transparent; accent-color: var(--gallery-slate, #344B60); cursor: pointer; }
   html:root #aa-panel button:not(#elsol-specificity):not(#elsol-aa) {
     box-sizing: border-box; display: inline-block; inline-size: auto; min-height: 48px; min-width: 48px; max-width: 100%; margin: 0; font: inherit; font-weight: 700; box-shadow: none;
-    padding: 6px 14px; border: 1px solid var(--gallery-gold, #B89A5C); border-radius: 14px;
-    background: #fff; color: var(--gallery-slate, #344B60); white-space: normal; overflow-wrap: anywhere; cursor: pointer;
+    padding: 6px 14px; border: 1px solid var(--gallery-gold, #B89A56); border-radius: 14px;
+    background: #fff; color: var(--gallery-slate, #30475A); white-space: normal; overflow-wrap: anywhere; cursor: pointer;
   }
   html:root #aa-panel .aa-close:not(#elsol-specificity):not(#elsol-aa) { flex: none; min-inline-size: 48px; inline-size: 48px; block-size: 48px; padding: 0; border: 0; border-radius: 50%;
     background: transparent; display: inline-flex; align-items: center; justify-content: center; }
   html:root #aa-panel button[aria-disabled="true"]:not(#elsol-specificity):not(#elsol-aa) { border-style: dashed; cursor: default; }
-  html:root #aa-panel button[aria-pressed="true"]:not(#elsol-specificity):not(#elsol-aa) { background: var(--gallery-slate, #344B60); color: var(--gallery-white, #FFF9EE); border-color: var(--gallery-slate, #344B60); }
-  .aa-switch { display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0 .5em; }
-  .aa-row { display: flex; flex-wrap: wrap; gap: 10px; }
-  .aa-row > button { flex: 1 1 min(9rem, 100%); }
+  html:root #aa-panel button[aria-pressed="true"]:not(#elsol-specificity):not(#elsol-aa) { background: var(--gallery-slate, #30475A); color: var(--gallery-white, #FFF9EE); border-color: var(--gallery-slate, #30475A); }
   #aa-status { overflow-wrap: anywhere; }
   #aa-status:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; }
   @media (min-width: 768px) {
     .aa-panel { inset: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) auto auto; inline-size: min(24rem, calc(100vw - 32px));
-      max-block-size: calc(100vh - 32px); max-block-size: calc(100dvh - 32px); border-block-end: 1px solid var(--gallery-gold, #B89A5C); border-radius: 16px; box-shadow: 0 10px 30px rgba(20, 33, 61, .18); }
+      max-block-size: calc(100vh - 32px); max-block-size: calc(100dvh - 32px); border-block-end: 1px solid var(--gallery-gold, #B89A56); border-radius: 16px; box-shadow: 0 10px 30px rgba(20, 33, 61, .18); }
   }
   /* beside the sign-in sheet there is room on the left: the settings do not cover its fields */
-  @media (min-width: 1180px) { html:not([data-text-scale="300"], [data-text-scale="400"]) .ap-sheet-aa .aa-panel { inset: 16px auto auto 16px; inline-size: min(22rem, 33vw); } }
+  @media (min-width: 1180px) { html:not([data-text-scale="400"]) .ap-sheet-aa .aa-panel { inset: 16px auto auto 16px; inline-size: min(22rem, 33vw); } }
   /* very short screens (phone on its side): the whole height is available */
-  @media (max-height: 480px) { .aa-panel { max-block-size: 100vh; max-block-size: 100dvh; } }
+  @media (max-height: 480px) { .aa-panel { max-block-size: 100vh; max-block-size: 100dvh; } 
+    /* the title scrolls with the sizes so nothing is cut at 400%; × stays in the corner */
+    .aa-settings[open] > .aa-panel { overflow: hidden auto; }
+    .aa-head { display: contents; }
+    .aa-heading { flex: none; order: 1; padding: 6px 64px 4px max(18px, env(safe-area-inset-left)); }
+    html:root #aa-panel .aa-close:not(#elsol-specificity):not(#elsol-aa) { order: 0; position: sticky; inset-block-start: 4px; align-self: flex-end; margin: 4px 8px -52px 0; background: var(--gallery-paper, #FFFCF5); z-index: 1; }
+    html[data-contrast="true"]:root #aa-panel .aa-close:not(#elsol-specificity):not(#elsol-aa) { background: #000; }
+    .aa-body { flex: none; order: 2; overflow: visible; } }
   .aa-settings :focus-visible { outline: 3px solid var(--focus, #70521E); outline-offset: 3px; }
-  .aa-panel :focus-visible { outline-color: var(--gallery-slate, #344B60); }
+  .aa-panel :focus-visible { outline-color: var(--gallery-slate, #30475A); }
   #aa-panel:not(#elsol-aa):focus { outline: none; }
   html[data-contrast="true"] .aa-settings :is(summary, .aa-panel) { background: #000; color: #fff; border-color: #fff; }
   html[data-contrast="true"]:root #aa-panel button:not(#elsol-specificity):not(#elsol-aa) { background: #000; color: #fff; border-color: #fff; }
   html[data-contrast="true"]:root #aa-panel button[aria-pressed="true"]:not(#elsol-specificity):not(#elsol-aa) { background: #ffdc70; color: #000; border-color: #ffdc70; }
-  html[data-contrast="true"] .aa-range { accent-color: #ffdc70; }
   html[data-contrast="true"] .aa-panel :focus-visible { outline-color: #ffdc70; }
 </style>
 
 <details class="aa-settings" id="aa-settings">
-  <summary><span data-aa-label="title">Aa 보기 설정</span></summary>
+  <summary aria-label="글자 크기 조절 Aa+"><span class="aa-mark" aria-hidden="true">Aa+</span></summary>
   <div class="aa-panel" id="aa-panel" role="dialog" aria-labelledby="aa-heading" tabindex="-1" popover="manual">
     <div class="aa-head">
-      <span class="aa-heading" id="aa-heading" data-aa-label="heading">보기 설정</span>
-      <button id="aa-close" type="button" class="aa-close" data-aa-name="close" aria-label="보기 설정 닫기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+      <span class="aa-heading" id="aa-heading" data-aa-label="text">글자 크기</span>
+      <button id="aa-close" type="button" class="aa-close" data-aa-name="close" aria-label="글자 크기 조절 닫기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
     </div>
     <div class="aa-body">
-      <span class="aa-heading" aria-hidden="true" data-aa-label="heading">보기 설정</span>
-      <div class="aa-group" role="group" aria-labelledby="aa-text-label">
-        <span class="aa-group-title" id="aa-text-label" data-aa-label="text">글자 크기</span>
-        <div class="aa-stepper">
-          <button id="aa-text-minus" type="button" data-aa-name="textDown" aria-label="글자 작게 Aa−">Aa−</button>
-          <output id="aa-text-value" aria-labelledby="aa-text-label" for="aa-text-minus aa-text-plus aa-text-range">100%</output>
-          <button id="aa-text-plus" type="button" data-aa-name="textUp" aria-label="글자 크게 Aa+">Aa+</button>
-        </div>
-        <input class="aa-range" id="aa-text-range" type="range" min="0" max="4" step="1" value="0" aria-labelledby="aa-text-label" aria-valuetext="100%">
-      </div>
-      <div class="aa-group" role="group" aria-labelledby="aa-image-label">
-        <span class="aa-group-title" id="aa-image-label" data-aa-label="image">작품 이미지</span>
-        <div class="aa-stepper">
-          <button id="aa-image-minus" type="button" data-aa-name="imageDown" aria-label="작품 이미지 축소">−</button>
-          <output id="aa-image-value" aria-labelledby="aa-image-label" for="aa-image-minus aa-image-plus aa-image-range">100%</output>
-          <button id="aa-image-plus" type="button" data-aa-name="imageUp" aria-label="작품 이미지 확대">+</button>
-        </div>
-        <input class="aa-range" id="aa-image-range" type="range" min="100" max="400" step="1" value="100" aria-labelledby="aa-image-label" aria-valuetext="100%">
-      </div>
-      <div class="aa-row">
-        <button class="aa-switch" id="aa-contrast" type="button" aria-pressed="false" aria-labelledby="aa-contrast-label aa-contrast-state">
-          <span data-aa-label="contrast" id="aa-contrast-label">고대비</span>
-          <span id="aa-contrast-state">OFF</span>
-        </button>
-        <button type="button" id="aa-reset" data-aa-label="reset">기본 설정 복원</button>
+      <div class="aa-steps" role="group" aria-labelledby="aa-heading">
+        <button type="button" data-aa-step="100" aria-pressed="true">100%</button><button type="button" data-aa-step="125" aria-pressed="false">125%</button><button type="button" data-aa-step="150" aria-pressed="false">150%</button><button type="button" data-aa-step="200" aria-pressed="false">200%</button><button type="button" data-aa-step="400" aria-pressed="false">400%</button>
       </div>
       <span id="aa-status" role="status"></span>
     </div>
@@ -2887,30 +3131,21 @@ setTimeout(function(){document.documentElement.classList.remove('entry-boot');},
   const root = document.documentElement;
   const settings = document.getElementById('aa-settings');
   const status = document.getElementById('aa-status');
-  const contrast = document.getElementById('aa-contrast');
-  const contrastState = document.getElementById('aa-contrast-state');
   const labels = {
-    title: ['Aa 보기 설정', 'Aa View Settings'],
-    heading: ['보기 설정', 'View Settings'],
-    close: ['보기 설정 닫기', 'Close view settings'],
+    open: ['글자 크기 조절', 'Adjust text size'],
+    close: ['글자 크기 조절 닫기', 'Close text size'],
     text: ['글자 크기', 'Text size'],
-    textDown: ['글자 작게', 'Decrease text size'],
-    textUp: ['글자 크게', 'Increase text size'],
-    image: ['작품 이미지', 'Artwork image'],
-    imageDown: ['작품 이미지 축소', 'Decrease artwork zoom'],
-    imageUp: ['작품 이미지 확대', 'Increase artwork zoom'],
-    contrast: ['고대비', 'High contrast'],
-    reset: ['기본 설정 복원', 'Restore defaults'],
-    restored: ['기본 보기 설정을 복원했습니다.', 'Default view settings restored.'],
     storage: ['현재 화면에 적용했습니다. 이 기기에 저장할 수 없습니다.', 'Settings applied here. This device could not save them.']
   };
   const defaults = { text: 100, image: 100, contrast: false };
   const values = { ...defaults };
-  const steps = Object.freeze([100, 150, 200, 300, 400]);                 // text
-  // Artwork: buttons, wheel and keys move by 25%; the slider and a pinch may stop at any whole percent between 100 and 400.
+  // ELSOL 2026-12-28 (대표 지시): the Aa button sets the text size only, in these five steps. The artwork is enlarged in the
+  // viewer (always from 100%, never saved); high contrast is the separate button at the foot of the page and in the menu.
+  const steps = Object.freeze([100, 125, 150, 200, 400]);
+  // Artwork: buttons, wheel and keys move by 25%; a pinch may stop at any whole percent between 100 and 400.
   const imageSteps = Object.freeze(Array.from({length: 13}, (_, index) => 100 + index * 25));
   const panel = document.getElementById('aa-panel');
-  const fieldControls = {};
+  const stepButtons = [...settings.querySelectorAll('[data-aa-step]')];
   let language = 'KR';
   let statusKey = '';
   let selectFrame = 0;
@@ -2927,24 +3162,10 @@ setTimeout(function(){document.documentElement.classList.remove('entry-boot');},
     ko.lang = 'ko';
     english.lang = 'en';
     ko.textContent = kr;
-    english.textContent = key === 'title' ? 'View Settings' : en;
+    english.textContent = en;
     element.removeAttribute('lang');
     element.replaceChildren(ko, ' · ', english);
   }
-  // ELSOL 2026-12-11: larger "Aa" mark in the summary label (styled by .aa-mark); the words after it (.aa-name) step aside
-  // for large text in the narrow header of a sheet, where the button keeps its full name for screen readers.
-  function markAa(element) {
-    const first = element.firstChild;
-    const node = first?.nodeType === 3 ? first : first?.firstChild;
-    if (node?.nodeType !== 3 || !node.data.startsWith('Aa ')) return;
-    settings.querySelector('summary').setAttribute('aria-label', element.textContent);
-    node.data = node.data.slice(2);
-    const mark = document.createElement('span'), name = document.createElement('span');
-    mark.className = 'aa-mark'; mark.textContent = 'Aa';
-    name.className = 'aa-name'; name.append(...element.childNodes);
-    element.append(mark, name);
-  }
-
   function announce(key) {
     statusKey = key;
     if (key) setLabel(status, key);
@@ -2965,21 +3186,14 @@ setTimeout(function(){document.documentElement.classList.remove('entry-boot');},
       root.style.setProperty('--' + type + '-scale', String(values.text / 100));
     }
     root.style.setProperty('--image-scale', String(values.image / 100));
-    for (const [type, { decrease, increase, output, range }] of Object.entries(fieldControls)) {
-      range.value = String(type === 'text' ? steps.indexOf(values.text) : values.image);
-      range.setAttribute('aria-valuetext', values[type] + '%');
-      output.value = values[type] + '%';
-      decrease.setAttribute('aria-disabled', String(values[type] === 100));
-      increase.setAttribute('aria-disabled', String(values[type] === steps.at(-1)));
-    }
+    for (const button of stepButtons) button.setAttribute('aria-pressed', String(Number(button.dataset.aaStep) === values.text));
     root.dataset.contrast = String(values.contrast);
-    contrast.setAttribute('aria-pressed', String(values.contrast));
-    contrastState.textContent = values.contrast ? 'ON' : 'OFF';
+    for (const button of document.querySelectorAll('[data-aa-contrast]')) button.setAttribute('aria-pressed', String(values.contrast));
     queueSelectText();
   }
 
   function persist() {
-    localStorage.setItem(storageKey, JSON.stringify(values));
+    localStorage.setItem(storageKey, JSON.stringify({ text: values.text, contrast: values.contrast }));
   }
 
   function commit(patch, message = '') {
@@ -3030,35 +3244,17 @@ setTimeout(function(){document.documentElement.classList.remove('entry-boot');},
     }
   }
 
-  for (const type of ['text', 'image']) {
-    const decrease = document.getElementById('aa-' + type + '-minus');
-    const increase = document.getElementById('aa-' + type + '-plus');
-    const output = document.getElementById('aa-' + type + '-value');
-    const range = document.getElementById('aa-' + type + '-range');
-    fieldControls[type] = { decrease, increase, output, range };
-    range.addEventListener('input', () => setScale(type, type === 'text' ? steps[Number(range.value)] : Number(range.value)));
-    range.addEventListener('keydown', event => {          // arrow keys use the same steps as the buttons
-      const direction = ['ArrowRight', 'ArrowUp'].includes(event.key) ? 1 : ['ArrowLeft', 'ArrowDown'].includes(event.key) ? -1 : 0;
-      if (!direction) return;
-      event.preventDefault();
-      setScale(type, nextStep(type, direction));
+  for (const button of stepButtons) button.addEventListener('click', () => {
+    const before = values.text;
+    setScale('text', Number(button.dataset.aaStep));
+    if (values.text !== before) speakValue('text');
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => {      // the chosen step stays in view after the text grew
+      if (settings.open && button.isConnected) button.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
     });
-    function adjust(control, direction) {
-      const before = values[type];
-      setScale(type, nextStep(type, direction));
-      if (values[type] !== before) speakValue(type);
-      if (typeof requestAnimationFrame !== 'function') return;
-      requestAnimationFrame(() => {
-        if (!settings.open || !control.isConnected) return;
-        const box = control.getBoundingClientRect();
-        if (box.top < 0 || box.bottom > innerHeight || box.left < 0 || box.right > innerWidth) {
-          control.scrollIntoView({block: 'center', inline: 'nearest', behavior: 'instant'});
-        }
-      });
-    }
-    decrease.addEventListener('click', () => adjust(decrease, -1));
-    increase.addEventListener('click', () => adjust(increase, 1));
-  }
+  });
+  document.addEventListener('click', event => {
+    if (event.target.closest?.('[data-aa-contrast]')) commit({ contrast: !values.contrast });
+  });
 
   try {
     const current = readStored(storageKey);
@@ -3068,7 +3264,6 @@ setTimeout(function(){document.documentElement.classList.remove('entry-boot');},
       const formerText = [legacy.ui, legacy.card, legacy.caption, legacy.bio]
         .filter(isSavedScale);
       preview.text = Math.max(defaults.text, ...formerText);
-      preview.image = legacy.image;
       preview.contrast = legacy.contrast;
     }
     const earlyPreview = current || legacy ? null : readStored(previewKey);
@@ -3078,21 +3273,17 @@ setTimeout(function(){document.documentElement.classList.remove('entry-boot');},
     }
     const saved = current || preview;
     values.text = restoreScale(saved.text);
-    values.image = isImageZoom(saved.image) ? saved.image : 100;
     values.contrast = saved.contrast === true;
     if (legacy || earlyPreview) persist();
   } catch {
     // Live settings remain available if device storage fails.
   }
 
-  contrast.addEventListener('click', () => commit({ contrast: !values.contrast }));
-  document.getElementById('aa-reset').addEventListener('click', () => commit(defaults, 'restored'));
-
   window.setAaLanguage = function setAaLanguage(mode) {
     language = ['KR', 'EN', 'KREN'].includes(mode) ? mode : 'KR';
     for (const element of settings.querySelectorAll('[data-aa-label]')) setLabel(element, element.dataset.aaLabel);
-    const summaryTitle = settings.querySelector('summary [data-aa-label="title"]');
-    if (summaryTitle) markAa(summaryTitle);
+    const [openKr, openEn] = labels.open;
+    settings.querySelector('summary')?.setAttribute('aria-label', (language === 'KREN' ? openKr + ' · ' + openEn : language === 'EN' ? openEn : openKr) + ' Aa+');
     for (const button of settings.querySelectorAll('[data-aa-name]')) {
       const [kr, en] = labels[button.dataset.aaName];
       const name = language === 'KREN' ? kr + ' · ' + en : language === 'EN' ? en : kr;
@@ -3104,6 +3295,11 @@ setTimeout(function(){document.documentElement.classList.remove('entry-boot');},
   };
 
   window.collectorAa = Object.freeze({
+    get textSize() { return values.text; },
+    get textSteps() { return steps; },
+    setText(percent) { setScale('text', percent); },
+    get contrast() { return values.contrast; },
+    toggleContrast() { commit({ contrast: !values.contrast }); },
     get imageZoom() { return values.image; },
     imageSteps,
     nextImageZoom(direction) { return nextStep('image', direction); },
@@ -3113,7 +3309,7 @@ setTimeout(function(){document.documentElement.classList.remove('entry-boot');},
   // A closed select cannot wrap. When its chosen text is wider than its box, the full text also stands below it.
     function showSelectText() {
     selectFrame = 0;
-    for (const select of document.querySelectorAll('main select')) {
+    for (const select of document.querySelectorAll('main select, #viewer select')) {
       const style = getComputedStyle(select), shown = select.nextElementSibling?.classList.contains('aa-select-text') ? select.nextElementSibling : null;
       const text = select.selectedOptions?.[0]?.textContent.trim() || '';
       const pen = showSelectText.pen ||= document.createElement('canvas').getContext('2d');
@@ -3127,10 +3323,11 @@ setTimeout(function(){document.documentElement.classList.remove('entry-boot');},
   }
   function queueSelectText() { if (!selectFrame && typeof requestAnimationFrame === 'function') selectFrame = requestAnimationFrame(showSelectText); }
   document.addEventListener('change', queueSelectText);
+  document.addEventListener('toggle', queueSelectText, true);   // a report reason inside the opened More menu
   window.addEventListener?.('resize', queueSelectText);
   if (typeof MutationObserver === 'function') addEventListener('DOMContentLoaded', () => {
     const main = document.querySelector('main');
-    if (main) new MutationObserver(queueSelectText).observe(main, { childList: true, subtree: true });
+    if (main) new MutationObserver(queueSelectText).observe(main, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
   });
 
   // ---- the sheet: its own ×, Escape and a tap outside close only the settings; the screen below keeps its state ----
@@ -3164,7 +3361,7 @@ setTimeout(function(){document.documentElement.classList.remove('entry-boot');},
     if (event.key === 'Escape') {                       // the sign-in sheet or menu below stays open
       event.preventDefault(); event.stopImmediatePropagation(); closeSettings();
     } else if (event.key === 'Tab') {
-      const items = Array.from(panel.querySelectorAll('button, input'));
+      const items = Array.from(panel.querySelectorAll('button'));
       const index = items.indexOf(document.activeElement);
       event.preventDefault(); event.stopImmediatePropagation();
       items[(index + (event.shiftKey ? (index < 0 ? 0 : -1) : 1) + items.length) % items.length].focus();
@@ -3182,6 +3379,7 @@ setTimeout(function(){document.documentElement.classList.remove('entry-boot');},
 </aside>
 <nav aria-label="Collector Edition"><div class="shell actions" id="nav"></div></nav>
 <main class="shell" id="main" tabindex="-1"></main>
+<div class="shell page-foot"><button type="button" class="contrast-toggle" data-aa-contrast aria-pressed="false">고대비 화면</button></div>
 <!-- ELSOL 2026-12-13 VoiceOver: one persistent polite live region (outside the re-rendered main) -->
 <div id="collector-sr-live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 <!-- ELSOL 2026-12-15 manage menu: Artist Edition right slide-in drawer (Collector colours) -->
@@ -3569,10 +3767,13 @@ setTimeout(function(){document.documentElement.classList.remove('entry-boot');},
   "use strict";
 
   const copy = {
-    defaultTitle: ["내 컬렉터 이야기 도록", "My Collector Story Catalogue"],
+    defaultTitle: ["나의 컬렉션 도록", "My Collection Catalog"],
+    edition: "ARCHIVE PRO — Collector Edition",
+    about: ["Collector Bio", "Collector Bio"],
+    story: ["나의 컬렉터 이야기", "My Collector Story"],
     print: ["인쇄 / PDF로 저장", "Print / Save as PDF"],
-    empty: ["도록에 담을 작품을 1~50점 선택해 주세요.", "Select 1–50 works for the catalogue."],
-    blocked: ["도록 미리보기를 열 수 없습니다. 팝업 설정을 확인해 주세요.", "Allow pop-ups to open the catalogue preview."],
+    empty: ["도록에 담을 작품을 1~50점 선택해 주세요.", "Select 1–50 works for the catalog."],
+    blocked: ["도록 미리보기를 열 수 없습니다. 팝업 설정을 확인해 주세요.", "Allow pop-ups to open the catalog preview."],
     unavailable: ["이미지를 불러올 수 없습니다.", "Image unavailable."],
     contents: ["목차", "Contents"],
     untitled: ["제목 미상", "Untitled"]
@@ -3622,37 +3823,59 @@ setTimeout(function(){document.documentElement.classList.remove('entry-boot');},
     return null;
   }
 
+  // ELSOL 2026-12-28: every sheet is laid out as its own page (the Artist Edition catalogue's method: text is measured at paper
+  // width, enlarged so that rounded screen letter widths do not count, and split between sheets), so page numbers are exact in every browser, long texts are never cut and pictures stay whole.
+  // SHEET fits A4 and Letter also where a browser keeps its own printer margins.
   const styles = `
-    @page { size: A4; margin: 16mm; @bottom-center { content: counter(page); font: 9pt sans-serif; } }
+    @page { size: A4; margin: 16mm 16mm 12mm; }
+    :root { --s: var(--ui-scale, 1); }
     * { box-sizing: border-box; }
-    body { margin: 0; color: #172426; background: #e9eeeb; font: 1rem/1.5 "Noto Sans CJK KR", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", "Microsoft YaHei", sans-serif; overflow-wrap: anywhere; }
+    body { margin: 0; color: #23384A; background: #F8F6F1; font: 1rem/1.7 "Noto Sans CJK KR", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", "Microsoft YaHei", sans-serif; overflow-wrap: anywhere; word-break: keep-all; text-rendering: geometricPrecision; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     body[data-contrast="true"] { color: #000; background: #fff; }
-    header { padding: 1rem; background: white; text-align: center; }
-    button { font: inherit; min-height: 44px; color: #fff; background: #052e38; padding: .45em 1em; border: 1px solid #0b484b; border-radius: .4rem; cursor: pointer; }
-    button:focus-visible { outline: 3px solid #a66c00; outline-offset: 3px; }
+    header { position: sticky; top: 0; z-index: 1; padding: max(.75rem, env(safe-area-inset-top)) 1rem .75rem; background: #F8F6F1; border-bottom: 1px solid #DDD8CE; text-align: center; }
+    button { font: inherit; font-weight: 700; min-height: 48px; color: #fff; background: #23384A; padding: .45em 1.4em; border: 1px solid #23384A; border-radius: 14px; cursor: pointer; }
+    button:focus-visible, a:focus-visible { outline: 3px solid #72541A; outline-offset: 3px; }
     button:disabled { opacity: .65; cursor: wait; }
     main { max-width: 210mm; margin: auto; padding: 1rem; }
-    article { background: white; padding: clamp(1rem, 5vw, 12mm); margin-block: 1rem; }
-    h1, h2, p { margin: 0 0 .4em; }
-    h1, h2, .bio, .description { white-space: pre-wrap; }
-    nav a { color: inherit; }
-    nav li { margin-block: .3em; }
-    h1 { font-size: calc(2rem * var(--ui-scale, 1)); }
-    h2, article p { font-size: calc(1rem * var(--caption-scale, 1)); }
-    .cover-image { display: block; max-inline-size: 100%; max-block-size: 55vh; object-fit: contain; margin-block: 1rem; }
-    .bio { margin-block-start: 1rem; font-size: calc(1rem * var(--bio-scale, 1)); }
-    img { display: block; max-width: 100%; max-height: 165mm; width: auto; height: auto; object-fit: contain; margin: 0 auto 1rem; }
+    article { background: #fff; padding: clamp(1rem, 6vw, 16mm); margin-block: 1rem; display: flex; flex-direction: column; }
+    .flow { flex: 1 0 auto; }
+    h1, h2, h3, p, ol { margin: 0; }
+    h1 { font-size: calc(2rem * var(--s)); line-height: 1.35; font-weight: 700; white-space: pre-wrap; }
+    h2 { font-size: calc(1.375rem * var(--s)); line-height: 1.4; font-weight: 700; margin-block-end: .4em; white-space: pre-wrap; }
+    h3 { font-size: calc(1.125rem * var(--s)); line-height: 1.5; font-weight: 700; margin-block: 1.2em .4em; white-space: pre-wrap; }
+    p, li { font-size: calc(1rem * var(--s)); }
+    .text { white-space: pre-wrap; margin-block-end: .5em; }
+    .edition { color: #6B5A33; font-size: calc(.875rem * var(--s)); letter-spacing: .06em; margin-block-end: 1.6em; }
+    .collector { margin-block-start: .6em; font-weight: 600; }
+    .cover h1 { padding-block-end: .5em; border-block-end: 2px solid #C5B28D; }
+    .cover .text { margin-block-start: 1em; }
+    .cover-image { max-height: 105mm; margin: 1.2rem auto; }
+    .cover figure { margin-block-start: 1.6rem !important; font-size: .8125rem; }
+    .cover figure canvas { inline-size: 34mm; }
+    img { display: block; max-width: 100%; width: auto; height: auto; object-fit: contain; }
+    .portrait { max-width: 46mm; max-height: 60mm; margin-block-end: 1.2rem; }
+    .plate { display: flex; align-items: center; justify-content: center; margin-block-end: 1.4rem; }
+    .plate img { max-height: 150mm; } .plate.short img { max-height: 118mm; }
+    .fact { margin-block-end: .15em; } .fact + .text { margin-block-start: .9em; }
+    .code { color: #5A6673; font-size: calc(.875rem * var(--s)); }
+    nav a { color: inherit; text-decoration: none; display: flex; gap: 1em; justify-content: space-between; padding-block: .1em; line-height: 1.55; border-block-end: 1px solid #DDD8CE; }
+    nav a > span:first-child { min-inline-size: 0; }
+    nav ol { padding: 0; list-style: none; }
+    .page-number { margin-block-start: 1.5rem; text-align: center; font-size: .8125rem; color: #5A6673; }
+    .paper { zoom: 4; --s: 1; position: absolute; left: -400mm; top: 0; width: 178mm; padding: 0; margin: 0; display: block; visibility: hidden; font-size: 11pt; }
+    .paper h1 { font-size: 24pt; } .paper h2 { font-size: 16pt; } .paper h3 { font-size: 13pt; } .paper :is(p, li) { font-size: 11pt; } .paper :is(.code, .edition) { font-size: 9.5pt; }
     @media print {
-      html, body, main { background: white; color: #000; margin: 0; padding: 0; }
-      header { display: none; }
-      article { margin: 0; padding: 0; }
+      :root { --s: 1; }
+      html, body, main { background: #fff; margin: 0; padding: 0; max-width: none; }
+      header, .paper { display: none; }
+      article { margin: 0; padding: 0; min-height: 238mm; }
       article + article { break-before: page; }
-      h1 { font-size: 2rem; }
-      h2 { font-size: 1.3rem; }
-      article p, .bio { font-size: 1rem; }
-      img, h2 { break-inside: avoid; }
+      h1 { font-size: 24pt; } h2 { font-size: 16pt; } h3 { font-size: 13pt; } p, li { font-size: 11pt; } .code, .edition { font-size: 9.5pt; }
+      .plate { height: 150mm; } .plate.short { height: 118mm; }
+      .page-number { font-size: 9pt; margin-block-start: 0; }
     }
   `;
+  const SHEET = 226;   // mm of text and pictures on one sheet; the page number stands below
 
   window.openCollectorCatalogue = function (items, profile = {}, mode = "KR", {
     publicUrl, publicationConfirmed = false, resolvePublicUrl
@@ -3687,27 +3910,72 @@ setTimeout(function(){document.documentElement.classList.remove('entry-boot');},
     if (window.CollectorNative?.platform === "apple") print.hidden = true;   // the iPhone and iPad app prints from its own bar
 
     const main = append(doc, doc.body, "main");
-    const cover = append(doc, main, "article");
+    const paper = append(doc, doc.body, "div", undefined, "paper");
+    paper.setAttribute("aria-hidden", "true");
+    const unit = append(doc, paper, "div"); unit.style.height = "100mm";
+    const limit = unit.getBoundingClientRect().height / 100 * SHEET; unit.remove();
+    const images = [], numbers = [];
+    let sheet, flow, room;
+    // a sheet; its height is measured in the hidden paper, never on the (possibly narrow) screen
+    function newSheet(className, id) {
+      sheet = append(doc, main, "article", undefined, className);
+      if (id) sheet.id = id;
+      flow = append(doc, sheet, "div", undefined, "flow");
+      room = append(doc, paper, "div", undefined, className);
+      room.style.display = "flow-root";
+      const number = append(doc, sheet, "p", undefined, "page-number");
+      numbers.push([sheet, number]);
+      return sheet;
+    }
+    const fits = () => room.getBoundingClientRect().height <= limit;
+    const used = () => room.childNodes.length > 0;
+    function put(node, continued) {           // a heading, picture frame or short line: moves to the next sheet as a whole
+      const copy = node.cloneNode(true);
+      room.append(copy);
+      if (!fits() && room.childNodes.length > 1) { copy.remove(); newSheet(continued); room.append(node.cloneNode(true)); }
+      flow.append(node);
+      return node;
+    }
+    function text(pair, className, continued) {   // running text: as much as fits, the rest goes on
+      for (const {lang, text: value} of typeof pair === "string" ? [{lang: mode === "EN" ? "en" : "ko", text: pair}] : localized(pair, mode)) {
+        for (let rest of String(value).replace(/\r/g, "").split(/\n/)) {
+          if (!rest.trim()) continue;
+          for (;;) {
+            const node = doc.createElement("p"); node.className = className; node.lang = lang; node.textContent = rest;
+            const probe = node.cloneNode(true); room.append(probe);
+            if (fits()) { flow.append(node); break; }
+            const words = rest.match(/\S+\s*/g) || [rest];
+            let low = 0, high = words.length;
+            while (low < high) { const mid = (low + high + 1) >> 1; probe.textContent = words.slice(0, mid).join(""); if (fits()) low = mid; else high = mid - 1; }
+            if (low) { probe.textContent = node.textContent = words.slice(0, low).join("").trimEnd(); flow.append(node); rest = words.slice(low).join(""); }
+            else { probe.remove(); if (!used()) {   // one unbroken word longer than a sheet
+              let size = rest.length; const all = rest; const single = append(doc, room, "p", all, className); while (size > 1 && !fits()) { size = Math.floor(size * .8); single.textContent = all.slice(0, size); }
+              node.textContent = all.slice(0, size); flow.append(node); rest = all.slice(size); if (!rest) break; } }
+            newSheet(continued);
+          }
+        }
+      }
+    }
+    const line = (tag, value, className) => { const node = doc.createElement(tag); if (className) node.className = className; if (typeof value === "string") node.textContent = value; else for (const {lang, text: part} of localized(value, mode)) { if (node.childNodes.length) append(doc, node, "br"); append(doc, node, "span", part).lang = lang; } return node; };
+    const fact = value => { const node = doc.createElement("p"); node.className = "fact"; for (const {lang, text: part} of typeof value === "string" ? [{lang: "ko", text: value}] : localized(value, mode)) { if (node.childNodes.length) node.append(" · "); append(doc, node, "span", part).lang = lang; } return node; };
+    const hasText = pair => typeof pair === "string" ? Boolean(pair.trim()) : localized(pair || {}, mode).some(entry => entry.text.trim());
+    const picture = (source, alt, className) => { const node = doc.createElement("img"); node.className = className; node.alt = alt; node.referrerPolicy = "no-referrer"; node.src = source; return node; };
+
+    // 1. cover: collection title, collector name, edition
+    const cover = newSheet("cover");
     const title = localized(profile.title, mode).length ? profile.title : copy.defaultTitle;
-    const coverHeading = append(doc, cover, "h1");
-    for (const {lang, text} of localized(title, mode)) {
-      if (coverHeading.childNodes.length) append(doc, coverHeading, "br");
-      append(doc, coverHeading, "span", text).lang = lang;
-    }
-    // ELSOL 2026-12-15 · per-collection catalogue: optional collection intro and cover artwork (image only when
-    // the work has PDF image permission; the caller decides). Without them the cover is exactly as before.
-    appendLocalized(doc, cover, "p", profile.intro, mode, "bio");
+    put(line("p", copy.edition, "edition"));
+    put(line("h1", title));
+    if (hasText(profile.name)) put(line("p", profile.name, "collector"));
     const coverImage = imageSource(profile.coverImage);
-    let coverPicture;
     if (coverImage) {
-      coverPicture = append(doc, cover, "img");
-      coverPicture.className = "cover-image";
-      coverPicture.alt = localized(title, mode).map(entry => entry.text).join(" / ");
-      coverPicture.referrerPolicy = "no-referrer";
-      coverPicture.src = coverImage;
+      const node = picture(coverImage, localized(title, mode).map(entry => entry.text).join(" / "), "cover-image");
+      const frame = append(doc, room, "div"); frame.style.height = "115mm";   // room for the picture before it has loaded
+      flow.append(node);
+      images.push(node.decode().catch(() => node.remove()));
     }
-    appendLocalized(doc, cover, "p", profile.name, mode);
-    appendLocalized(doc, cover, "p", profile.bio, mode, "bio");
+    const coverFlow = flow, coverSpace = append(doc, room, "div"); coverSpace.style.height = "62mm";   // kept for the QR
+    if (hasText(profile.intro)) text(profile.intro, "text", "cover-more");
 
     // Open synchronously for popup blockers. A slow or unavailable public endpoint
     // must not prevent printing an offline catalogue or add a late QR after print.
@@ -3720,7 +3988,7 @@ setTimeout(function(){document.documentElement.classList.remove('entry-boot');},
         if (!url || preview.closed) return;
         const qr = doc.createElement("div");
         window.renderCollectorQR(qr, url, {mode, publicationConfirmed: true, compact: true});
-        cover.append(qr);
+        coverFlow.append(qr);
       } catch {
         // No public address was verified. Leave the cover private.
       } finally {
@@ -3729,42 +3997,69 @@ setTimeout(function(){document.documentElement.classList.remove('entry-boot');},
     }
     const coverReady = confirmCover();
 
-    const contents = append(doc, main, "article");
-    const nav = append(doc, contents, "nav");
-    appendLocalized(doc, nav, "h2", copy.contents, mode);
-    const list = append(doc, nav, "ol");
-    const images = coverPicture ? [coverPicture.decode().catch(() => coverPicture.remove())] : [];
-    for (const [index, item] of items.entries()) {
-      const page = append(doc, main, "article");
-      page.id = "artwork-" + (index + 1);
-      const link = append(doc, append(doc, list, "li"), "a");
-      link.href = "#" + page.id;
-      const title = localized(item.title, mode).length ? item.title : copy.untitled;
-      for (const {lang, text} of localized(title, mode)) {
-        if (link.childNodes.length) append(doc, link, "span", " / ");
-        append(doc, link, "span", text).lang = lang;
+    // 2. Collector Bio and story: only when chosen and written
+    const about = profile.about;
+    if (about && [about.bio, about.storyTitle, about.story].some(hasText)) {
+      newSheet("about", "collector-bio");
+      put(line("p", copy.about[0], "edition"));
+      const photo = imageSource(about.photo);
+      if (photo) {
+        const node = picture(photo, hasText(about.name) ? localized(about.name, mode).map(entry => entry.text).join(" / ") : copy.about[0], "portrait");
+        const frame = append(doc, room, "div"); frame.style.height = "66mm";
+        flow.append(node);
+        images.push(node.decode().catch(() => node.remove()));
       }
+      if (hasText(about.name)) put(line("h2", about.name));
+      const separate = hasText(about.story);
+      if (hasText(about.storyTitle) && !separate) put(line("h3", about.storyTitle), "about");
+      if (hasText(about.bio)) text(about.bio, "text", "about");
+      if (separate) { put(line("h3", hasText(about.storyTitle) ? about.storyTitle : copy.story), "about"); text(about.story, "text", "about"); }
+    }
+
+    // 3. contents, with page numbers filled in at the end
+    newSheet("contents");
+    const contents = [], entries = [];
+    put(line("h2", copy.contents));
+    const listOf = () => { const nav = append(doc, flow, "nav"); nav.setAttribute("aria-label", localized(copy.contents, mode).map(entry => entry.text).join(" · ")); const real = append(doc, nav, "ol"), test = append(doc, append(doc, room, "nav"), "ol"); return [real, test]; };
+    let [real, test] = listOf();
+    for (const [index, item] of items.entries()) {
+      const name = localized(item.title, mode).length ? item.title : copy.untitled, row = doc.createElement("li"), link = append(doc, row, "a");
+      link.href = "#artwork-" + (index + 1);
+      const label = append(doc, link, "span");
+      for (const {lang, text: part} of localized(name, mode)) { if (label.childNodes.length) append(doc, label, "span", " / "); append(doc, label, "span", part).lang = lang; }
+      entries.push(append(doc, link, "span", "00"));
+      const probe = row.cloneNode(true); test.append(probe);
+      if (!fits()) { probe.remove(); newSheet("contents"); [real, test] = listOf(); test.append(row.cloneNode(true)); }
+      real.append(row);
+    }
+
+    // 4. one artwork, one sheet; only a long description goes on to the next
+    for (const [index, item] of items.entries()) {
+      contents.push(newSheet("work", "artwork-" + (index + 1)));
+      const name = localized(item.title, mode).length ? item.title : copy.untitled;
       const image = imageSource(item.image);
       if (image) {
-        const picture = append(doc, page, "img");
-        picture.alt = localized(title, mode).map(entry => entry.text).join(" / ");
-        picture.referrerPolicy = "no-referrer";
-        picture.src = image;
-        images.push(picture.decode().catch(() => {
-          const failure = append(doc, page, "p");
+        const kind = [item.description, item.source].some(pair => pair && hasText(pair)) ? "plate short" : "plate";   // keeps the words beside their picture
+        const frame = append(doc, flow, "div", undefined, kind);
+        const space = append(doc, room, "div", undefined, kind); space.style.height = kind === "plate" ? "150mm" : "118mm";
+        const node = picture(image, localized(name, mode).map(entry => entry.text).join(" / "), "");
+        frame.append(node);
+        images.push(node.decode().catch(() => {
+          const failure = append(doc, frame, "p");
           appendLocalized(doc, failure, "span", copy.unavailable, mode);
-          picture.replaceWith(failure);
+          node.replaceWith(failure);
         }));
       }
-      if (item.code) append(doc, page, "p", item.code);
-      appendLocalized(doc, page, "h2", title, mode);
-      appendLocalized(doc, page, "p", item.artist, mode);
-      appendLocalized(doc, page, "p", item.material, mode);
-      const details = [item.year, item.size].filter(Boolean).join(" · ");
-      if (details) append(doc, page, "p", details);
-      appendLocalized(doc, page, "p", item.description, mode, "description");
-      appendLocalized(doc, page, "p", item.source, mode);
+      if (item.code) put(line("p", item.code, "code"));
+      put(line("h2", name), "work");
+      for (const pair of [item.artist, item.material]) if (pair && hasText(pair)) put(fact(pair), "work");
+      const details = [item.size, item.year].filter(Boolean).join(" · ");
+      if (details) text(details, "fact", "work");
+      for (const pair of [item.description, item.source]) if (pair && hasText(pair)) text(pair, "text", "work");
     }
+    numbers.forEach(([node, number], index) => { node.dataset.page = String(index + 1); if (index) number.textContent = String(index + 1); });
+    entries.forEach((node, index) => { node.textContent = contents[index].dataset.page; });
+    paper.remove();
     Promise.all([doc.fonts.ready, coverReady, ...images]).then(() => { print.disabled = false; });
     return preview;
   };
@@ -7637,7 +7932,7 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-pair .ap-sheet-link-btn { wi
 /* Collector Edition — ARCHIVE PRO sign-in sheet (2026-12-11, ELSOL, P0 "identical Artist login format")
  * Same structure, order and proportions as the Artist Edition sign-in panel
  * (app/js/cms-ui.js renderLogin/renderSignup + css/display-settings.css .dzds-auth-frame, web22 2026-12-06):
- *   header [Aa 보기 설정] [X] · 만 14세 이상 · Google로 계속하기 · Apple로 계속하기 · ─ ·
+ *   header [Aa+] [X] · 만 14세 이상 · Google로 계속하기 · Apple로 계속하기 · ─ ·
  *   이메일 · 비밀번호 · 로그인 유지 · 이메일로 로그인 · 회원가입 · 아이디 찾기·비밀번호 재설정 · 이용약관 · 개인정보처리방침
  *   (ELSOL 2026-12-15 AUTHENTICATION FINAL 04: long intro removed, sign-up before find-ID/reset)
  * Only the Collector skin differs (blue-green surface, gold type). Uses the shared engine via the driver.
@@ -7667,7 +7962,7 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-pair .ap-sheet-link-btn { wi
     artistReset: { kr: 'Artist Edition 계정 비밀번호 재설정', en: 'Reset my Artist Edition password' },
     email: { kr: '이메일', en: 'Email' },
     password: { kr: '비밀번호', en: 'Password' },
-    passwordNew: { kr: '비밀번호 (6자 이상)', en: 'Password (6+ characters)', kren: '비밀번호 · Password (6+)' },
+    passwordNew: { kr: '비밀번호 (6자 이상)', en: 'Password (min. 6)', kren: '비밀번호 · Password (6+)' },
     passwordConfirm: { kr: '비밀번호 확인', en: 'Confirm password', kren: '비밀번호 확인 · Confirm' },
     keep: { kr: '로그인 유지', en: 'Keep me signed in' },
     emailLogin: { kr: '이메일로 로그인', en: 'Log In with Email' },
@@ -7679,7 +7974,7 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-pair .ap-sheet-link-btn { wi
       en: 'If you joined with Google or Apple, use the same button on the log-in screen. If you joined with email, look for the “ARCHIVE PRO” or “Collector” verification message: the address that received it is your ID.' },
     findHelp: { kr: '그래도 찾기 어려우시면 고객 지원으로 문의해 주세요.', en: 'If you still cannot find it, please contact support.' },
     support: { kr: '고객 지원', en: 'Support' },
-    nameKr: { kr: '한국어 컬렉터명', en: 'Name in Korean (optional)', kren: '한글 이름 · Korean name' },
+    nameKr: { kr: '한국어 컬렉터명', en: 'Korean name (optional)', kren: '한글 이름 · Korean name' },
     nameEn: { kr: '영문 컬렉터명', en: 'Name in English', kren: '영문 이름 · English name' },
     nameHint: { kr: '한국어와 영문 중 하나만 입력하셔도 됩니다.', en: 'One name is enough. A Korean name is not required.' },
     nameNeeded: { kr: '컬렉터명을 한국어 또는 영문으로 입력해 주세요.', en: 'Enter your collector name in English or Korean.' },
@@ -8380,6 +8675,23 @@ window.CollectorPrimaryLink = (function () {
     try { localStorage.setItem('archivepro.collector.keepSignedIn',remember?'1':'0'); } catch {}
     return engine.session();
   }
+  // Account deletion of an Apple member: confirm with Apple once more. This renews the sign-in (the server asks for one
+  // within five minutes) and gives the server what it needs to withdraw the Apple authorization.
+  async function appleProof() {
+    const user = app().auth().currentUser, fb = window.firebase.auth;
+    if (!user?.providerData.some(x => x?.providerId === 'apple.com')) return null;
+    if (ios) {
+      const caps = await native('capabilities');
+      if (!caps.appleSignIn) return null;
+      const result = await native('appleSignIn');
+      if (!result.idToken) throw error('auth/invalid-credential');
+      await user.reauthenticateWithCredential(new fb.OAuthProvider('apple.com').credential({idToken:result.idToken,rawNonce:result.rawNonce}));
+      return result.authorizationCode ? {platform:'ios',code:result.authorizationCode} : null;
+    }
+    if (platform || !(await window.archiveProAuthUi?.engine?.appleWebCheck?.())) return null;
+    const result = await user.reauthenticateWithPopup(new fb.OAuthProvider('apple.com'));
+    return result.credential?.accessToken ? {platform:'web',accessToken:result.credential.accessToken} : null;
+  }
   let busy = false;
   const plans = Object.freeze({monthly:{period:'P1M',won:9900},annual:{period:'P1Y',won:99000}});
   function checkQuote(product,plan,expected) {
@@ -8475,7 +8787,7 @@ window.CollectorPrimaryLink = (function () {
       })().catch(() => done({code:'unavailable'}));
     });
   }
-  window.CollectorNative = Object.freeze({platform,enabled,gateway,signIn,store,readPage,saveFile,savesFiles:!!files,
+  window.CollectorNative = Object.freeze({platform,enabled,gateway,signIn,appleProof,store,readPage,saveFile,savesFiles:!!files,
     capabilities:()=>native('capabilities')});
 })();
 
@@ -8600,13 +8912,27 @@ async function collectorAction(action,id,target) {
       if(box)box.innerHTML=list.map(entry=>'<p>'+(entry.scope==='collector'?t('자료','Data'):t('계정','Account'))+' · '+
         (entry.status.startsWith('awaiting-')?button('withdraw-deletion',t('검토 대기 · 철회','Pending review · Withdraw'),entry.scope):
          entry.status==='none'?t('요청 없음','No request'):entry.status==='withdrawn'?t('철회됨','Withdrawn'):h(entry.status))+'</p>').join('');
+      document.getElementById('manage-drawer-answer')?.remove();   // the state below is newer
+      box?.scrollIntoView?.({block:'nearest'});
     } else if(action==='request-deletion'){
       const shared=id==='shared';
-      const prompt=shared?t('Collector 계정과 자료를 삭제 요청할까요? Artist 계정은 유지됩니다.',
-        'Delete the Collector account and its data? Your Artist account is separate.'):
+      const prompt=shared?t('Collector 계정과 자료를 삭제 요청할까요? 삭제하면 복구할 수 없습니다. Artist 계정은 유지됩니다. 스토어 구독은 자동으로 해지되지 않으니, 구독 중이면 스토어에서 먼저 해지해 주세요.',
+        'Request deletion of your Collector account and its data? This cannot be undone. Your Artist account is separate. Store subscriptions are not cancelled automatically: if you subscribe, cancel in the store first.'):
         t('Collector 계정과 Artist 기록을 유지하고 Collector 기록과 공개 페이지만 삭제 요청할까요?',
           'Request deletion of Collector records and public pages only? Your Collector account and Artist records will be kept.');
       if(!confirm(prompt))return true;
+      let appleProof=null;
+      if(shared){
+        try { appleProof=await bridge.appleProof(); }
+        catch(e){
+          if(['cancelled','auth/popup-closed-by-user','auth/cancelled-popup-request'].includes(e?.code)){
+            report(t('Apple 확인을 취소해 삭제를 요청하지 않았습니다.','Apple confirmation was cancelled. No deletion was requested.'));return true;
+          }
+          if(e?.code==='auth/user-mismatch'){
+            report(t('로그인한 계정과 다른 Apple 계정입니다. 삭제를 요청하지 않았습니다.','That is a different Apple account. No deletion was requested.'));return true;
+          }
+        }
+      }
       // ELSOL 2026-12-15 AUTHENTICATION FINAL 01: the server accepts a deletion request only within 5 minutes of a
       // fresh sign-in. Check first and guide a re-sign-in instead of a generic error (no bypass, same server check).
       const authTime=Number((await window.archiveProAuthUi.claims(true))?.auth_time)||0;
@@ -8617,9 +8943,12 @@ async function collectorAction(action,id,target) {
         window.archiveProAuthSheet?.open?.('login');
         return true;
       }
-      const result=await bridge.gateway('deletion',{scope:id,confirm:id});
-      if(result.received&&result.scope===id)report(t('삭제 요청을 접수했습니다. 검토 후 처리됩니다.',
-        'Your deletion request was received and awaits review.'));
+      const result=await bridge.gateway('deletion',{scope:id,confirm:id,...(appleProof?{appleProof}:{})});
+      if(result.received&&result.scope===id)report(t('삭제 요청을 접수했습니다. 10일 안에 처리됩니다.',
+        'Your deletion request was received. It is completed within 10 days.')+
+        (result.apple==='revoked'?' '+t('Apple 로그인 연결도 해제했습니다.','Sign in with Apple has been disconnected.'):
+         result.apple==='needed'?' '+t('Apple 로그인 연결은 iPhone 설정 → 내 이름 → Apple로 로그인에서 이 앱을 골라 직접 해제해 주세요.',
+           'Please disconnect Sign in with Apple yourself: iPhone Settings → your name → Sign in with Apple → this app.'):''));
     } else if(action==='review-reports'||action==='handle-report'){
       if(!isAdminRole())return true;
       if(action==='handle-report'){
@@ -9460,7 +9789,7 @@ const SIGN_IN_INTENT = 'collector.sign-in-intent.v1';
 // reload) the signed-in collector keeps their own archive screen. sessionStorage ends with the tab or the app process,
 // so a full quit and relaunch shows the public archive first. Holds only the UID and the page name — no content.
 const OWN_ARCHIVE_SESSION = 'collector.own-archive-session.v1';
-const RESTORABLE = ['home', 'collection', 'pdf', 'profile', 'add', 'cosmos', 'mypage']; // manage = drawer (ELSOL 2026-12-15)
+const RESTORABLE = ['home', 'collection', 'pdf', 'bio', 'profile', 'add', 'cosmos', 'mypage']; // manage = drawer (ELSOL 2026-12-15)
 function keepOwnArchive() {
   try {
     const owner = window.archiveProAuthUi?.uid?.() || '';
@@ -9809,7 +10138,7 @@ async function openServerWorkspace(generation) {
 const pages = {
   home: ['홈', 'Home'], cosmos: ['COSMOS', 'COSMOS'],
   collection: ['컬렉션', 'Collection'], add: ['작품 등록', 'Add work'],
-  pdf: ['PDF 도록', 'PDF catalogue'], profile: ['내 컬렉터 이야기', 'My Collector Story'],
+  pdf: ['PDF 도록', 'PDF Catalog'], bio: ['Collector Bio', 'Collector Bio'], profile: ['Collector Bio 수정', 'Edit Collector Bio'],
   settings: ['설정', 'Settings'], manage: ['관리 메뉴', 'Manage'], admin: ['관리자 대시보드', 'Admin dashboard'],
   mypage: ['공개 페이지 관리', 'Public page settings'], publicpage: ['컬렉터 공개 페이지', 'Collector page'],
   weblink: ['컬렉터 지정 웹 링크', 'Collector web link']
@@ -9819,7 +10148,8 @@ const button = (action, content, id = '') => '<button type="button" data-action=
   '" data-id="' + h(id) + '">' + content + '</button>';
 const go = page => button('navigate', label(page), page);
 const actions = (...items) => '<div class="actions">' + items.join('') + '</div>';
-const heading = page => '<h2>' + stacked(page) + '</h2>';
+// The three main-menu screens are named by their selected tab; their title stays for screen readers only.
+const heading = page => '<h2' + (['cosmos', 'collection', 'pdf', 'bio'].includes(page) ? ' class="sr-only"' : '') + '>' + stacked(page) + '</h2>';
 // KREN: titles and the main menu show Korean above English instead of one long line.
 const stacked = page => page === 'COSMOS' || page === 'cosmos' ? 'COSMOS' : titleT(...pages[page]);
 const titleT = (kr, en) => mode === 'KREN' && kr && en && kr !== en ? kr + '\n' + en : t(kr, en);
@@ -10053,6 +10383,7 @@ function render(focus = false) {
   const skip = document.querySelector?.('a.skip');
   if (skip) skip.textContent = t('본문으로 이동', 'Skip to content');
   document.querySelector?.('.languages')?.setAttribute?.('aria-label', t('언어', 'Language'));
+  for (const control of document.querySelectorAll('.page-foot [data-aa-contrast]')) control.textContent = t('고대비 화면', 'High contrast');
   brandLabel();
   // ELSOL 2026-12-15 a11y: a re-render that is not a page change keeps the focused control (VoiceOver/TalkBack place).
   const keep = !focus && window.ArchiveProA11y ? window.ArchiveProA11y.keepFocus : (_, paint) => paint();
@@ -10083,11 +10414,11 @@ function paintScreen() {
   //   작품 등록 and DUNGZAK LAB 홈 moved into the manage menu (functions unchanged). The COLLECTOR EDITION title
   //   still returns home (home-reset).
   // FINAL LOGIN & NAVIGATION 02: menu buttons are not doubled in KR+EN mode (English only), like the header.
-  byId('nav').innerHTML = chrome(() => ['cosmos', 'collection', 'pdf'].map(page =>
+  byId('nav').innerHTML = chrome(() => ['bio', 'collection', 'cosmos', 'pdf'].map(page =>
     '<button type="button" data-action="navigate" data-id="' + page + '"' +
     (active === page ? ' aria-current="page" class="active"' : '') + '>' + stacked(page) + '</button>').join('') +
     collectorLinkButton());
-  const screens = {home, cosmos, collection, add, pdf, profile, settings, auth, preview, manage, admin: adminScreen,
+  const screens = {home, cosmos, collection, add, pdf, bio, profile, settings, auth, preview, manage, admin: adminScreen,
     mypage: myPageScreen, publicpage: publicPageScreen, weblink: weblinkScreen};
   const kept = keepEntries();
   clearUploadPreviews();
@@ -10129,17 +10460,18 @@ function collectorLinkButton() {
 }
 const labHomeLabel = () => t('DUNGZAK LAB 홈', 'DUNGZAK LAB HOME');
 
+const migrationNotice = () => cloudLoaded && migrationCount ? '<section class="panel" id="home-migration"><h2>' +
+  t('이 브라우저의 작품을 계정으로 옮기기', 'Move this browser’s works to your account') + '</h2>' +
+  notice(t('이 브라우저에 저장된 작품 ' + migrationCount + '점을 ARCHIVE PRO 계정으로 한 번 옮깁니다. 이 브라우저의 원본은 지우지 않습니다.',
+    'Copy ' + migrationCount + ' works stored in this browser to your ARCHIVE PRO account once. The browser copy is not deleted.')) +
+  actions(button('migrate-browser', t('계정으로 옮기기', 'Move to my account'))) + '</section>' : '';
 function home() {
   const page = localMode && state.profile;
   return '<section class="hero" id="home-collection"><h2>' +
-    (page ? bilingual(page.title) || label('profile') : label('profile')) +
+    (page ? bilingual(page.title) || storyLabel() : storyLabel()) +
     '</h2>' + actions(...(localMode && manageRight !== false ? [button('navigate', t('작품 등록', 'Register artwork'), 'add')] : []),
-      go('collection'), go('profile'), ...(serverWorkspace ? [go('settings')] : [])) + '</section>' + accessGuide() +
-    (cloudLoaded && migrationCount ? '<section class="panel" id="home-migration"><h2>' +
-      t('이 브라우저의 작품을 계정으로 옮기기', 'Move this browser’s works to your account') + '</h2>' +
-      notice(t('이 브라우저에 저장된 작품 ' + migrationCount + '점을 ARCHIVE PRO 계정으로 한 번 옮깁니다. 이 브라우저의 원본은 지우지 않습니다.',
-        'Copy ' + migrationCount + ' works stored in this browser to your ARCHIVE PRO account once. The browser copy is not deleted.')) +
-      actions(button('migrate-browser', t('계정으로 옮기기', 'Move to my account'))) + '</section>' : '') +
+      go('collection'), go('bio'), ...(serverWorkspace ? [go('settings')] : [])) + '</section>' + accessGuide() +
+    migrationNotice() +
     '<section class="panel" id="home-cosmos"><h2>COSMOS</h2><p class="cosmos-tagline">We Are the Cosmos</p><p>' +
     t('예술가와 소장자가 공개한 작품과 컬렉션을 탐색합니다.',
       'Explore works and collections shared by artists and collectors.') +
@@ -10393,6 +10725,7 @@ async function refreshAdminRole(generation) {
   const before = adminRole, uid = window.archiveProAuthUi?.uid?.();
   adminRole = null; ownAccess = undefined; manageRight = undefined; adminCache = {};
   myPage = undefined; myPageLoading = false; myPageError = false; myPagePromise = null;
+  qrSheet?.close();   // ELSOL 2026-12-28: the QR of the account that just left never stays on screen
   if (qrSheet) qrSheet.close();
   let role = null, access;
   if (commonAccount() && authState === 'authenticated' && window.archiveProAdmin) {
@@ -10468,7 +10801,7 @@ const MANAGE_ITEMS = [
   ['add', '', '작품 등록 및 업로드', 'Register and upload works'],
   ['collection', 'all-works-title', '소장 작품 관리', 'Manage owned works'],
   ['collection', 'collections-title', '컬렉션 관리', 'Manage collections'],
-  ['pdf', '', 'PDF 도록 생성', 'Create PDF catalogue'],
+  ['pdf', '', 'PDF 도록 생성', 'Create PDF Catalog'],
   ['cosmos', '', 'COSMOS', 'COSMOS'],
   ['my-qr', '', '내 QR 코드', 'My QR code'],   // ELSOL 2026-12-16: independent QR modal (Artist My QR Code)
   ['mypage', '', '공개 페이지 관리', 'Manage public page'],
@@ -10495,12 +10828,13 @@ function manageMenuHtml() {
     (email ? '<p class="md-email">' + h(email) + '</p>' : '') +
     (isAdminRole() ? '<p class="md-role md-role-admin"><strong>' + t('관리자 계정', 'Administrator') + '</strong></p>' : '') + '</section>';
   const items = MANAGE_ITEMS.map(([page, focus, kr, en]) => menuRow((page === 'my-qr' ? 'data-action="my-qr" data-id=""' : 'data-action="navigate" data-id="' + page + '"') +
-    (focus ? ' data-focus="' + focus + '"' : ''), page === 'weblink' && ownPrimaryLink() ? t(kr, en) + ' <span class="md-sub">' + h(ownPrimaryLink().display) + '</span>' : t(kr, en))).join('');
+    (focus ? ' data-focus="' + focus + '"' : '') + (page === active && focus !== 'collections-title' ? ' aria-current="page"' : ''), page === 'weblink' && ownPrimaryLink() ? t(kr, en) + ' <span class="md-sub">' + h(ownPrimaryLink().display) + '</span>' : t(kr, en))).join('');
   const admin = isAdminRole() ? '<details class="md-admin"><summary id="md-admin-title" class="md-group">' +
     t('시스템 관리', 'System administration') + '</summary><ul class="md-list" aria-labelledby="md-admin-title">' +
     ADMIN_TABS.map(([tab, kr, en]) => menuRow('data-action="admin-tab" data-id="' + tab + '"', t(kr, en), 'md-admin-item')).join('') + '</ul></details>' : '';
   const foot = '<ul class="md-list md-foot">' +
     menuRow('data-action="manage-view" data-id="account"', t('구독 및 계정 관리', 'Subscription and account')) +
+    menuRow('data-aa-contrast aria-pressed="' + Boolean(window.collectorAa?.contrast) + '"', t('고대비 화면', 'High contrast')) +
     '<li class="md-row"><a class="md-item" href="/collector/notice/" target="_blank" rel="noopener">' + t('정책 개정 안내', 'Policy notice') + '</a></li>' +
     '<li class="md-row"><a class="md-item" href="https://dungzaklab.art/">' + h(labHomeLabel()) + '</a></li>' +
     (connectedAuth.capabilities.signOut ? menuRow('data-action="sign-out"', t('로그아웃', 'Sign out'), 'md-signout') : '') + '</ul>';
@@ -10942,8 +11276,8 @@ function weblinkScreen() {
   const saved = state.profile?.primaryLink || {};
   const current = ownPrimaryLink();
   return '<section class="manage-page weblink-page"><h2>' + label('weblink') + '</h2>' +
-    notice(t('개인 홈페이지, 갤러리, Instagram, Facebook, LinkedIn, YouTube, 블로그 등 원하는 웹 주소 하나를 등록합니다. 등록하면 PDF 도록 메뉴 바로 아래에 버튼으로 표시됩니다.',
-      'Register one web address of your choice — your website, a gallery, Instagram, Facebook, LinkedIn, YouTube, a blog or another site. It appears as a button directly below the PDF catalogue menu.')) +
+    notice(t('개인 홈페이지, 갤러리, Instagram, Facebook, LinkedIn, YouTube, 블로그 등 원하는 웹 주소 하나를 등록합니다. 등록하면 상단 메뉴 바로 아래에 버튼으로 표시됩니다.',
+      'Register one web address of your choice — your website, a gallery, Instagram, Facebook, LinkedIn, YouTube, a blog or another site. It appears as a button directly below the main menu.')) +
     (current ? '<p class="form-hint">' + t('현재 표시 중', 'Showing now') + ': <strong>' + h(current.display) + '</strong> · ' +
       '<a href="' + h(current.url) + '" target="_blank" rel="noopener noreferrer nofollow">' + h(current.url) + '</a></p>' : '') +
     '<form id="weblink-form" class="cform form-grid" novalidate>' +
@@ -11424,6 +11758,21 @@ function pairFields(name, kr, en, value = {}, area = false) {
 function readPair(data, key) {
   return {kr: data.get(key + 'kr') || '', en: data.get(key + 'en') || ''};
 }
+const storyLabel = () => t('나의 컬렉터 이야기', 'My Collector Story');
+// ELSOL 2026-12-28 (대표 지시): Collector Bio is for reading. The same saved profile, nothing entered twice; what is empty is not shown.
+// Writing stays in the manage menu (Collector Bio 수정).
+function bio() {
+  if (!localMode) return locked('bio');
+  const p = state.profile || {}, has = pair => Boolean(plainText(bilingual(pair)));
+  const story = has(p.title) || (feature('profile-extended') && has(p.philosophy));
+  if (!has(p.name) && !has(p.bio) && !story && !p.avatar) return '<section class="panel bio-page">' + heading('bio') +
+    notice(t('아직 작성한 소개가 없습니다.', 'Nothing written yet.')) + actions(button('navigate', t('Collector Bio 작성', 'Write my Collector Bio'), 'profile')) + '</section>';
+  return '<section class="panel bio-page">' + heading('bio') + '<div class="bio-head">' + imageMarkup(p.avatar, 'avatar') +
+    (has(p.name) ? '<p class="bio-name">' + bilingual(p.name) + '</p>' : '') + '</div>' +
+    (has(p.title) ? '<h3>' + bilingual(p.title) + '</h3>' : '') +
+    (has(p.bio) ? '<p class="reader-bio">' + bilingual(p.bio) + '</p>' : '') + philosophyBlock(p) +
+    (identityReady() ? '' : actions(go('profile'))) + '</section>';   // without an account there is no manage menu to edit from
+}
 function profile() {
   if (!localMode) return locked('profile');
   const p = {...(state.profile || {}), name: hasName(state.profile) || !cloudLoaded ? state.profile?.name : signupName() || state.profile?.name};
@@ -11432,7 +11781,7 @@ function profile() {
     pairFields('name', '컬렉터 이름', 'Collector Name', p.name) +
     pairFields('title', '컬렉터 이야기 제목', 'Collector Story Title', p.title) +
     pairFields('bio', '컬렉터 소개', 'Collector Bio', p.bio, true) +
-    (feature('profile-extended') ? pairFields('philosophy', '소장 철학', 'Collecting Philosophy', p.philosophy, true) : '') +
+    (feature('profile-extended') ? pairFields('philosophy', '나의 컬렉터 이야기(소장 철학)', 'My Collector Story (collecting philosophy)', p.philosophy, true) : '') +
     countryNames() + field('country', t('국가', 'Country'), p.country).replace('name="country"', 'name="country" list="country-names"') +
     '<label>' + t('프로필 이미지', 'Profile Image') + '<input type="file" name="avatar" accept="image/jpeg,image/png,image/webp"></label>' +
     '<label><input type="checkbox" name="public"' + (p.public ? ' checked' : '') + '> ' +
@@ -11441,16 +11790,14 @@ function profile() {
     '</label><div class="actions"><button type="submit">' + t('저장', 'Save') + '</button></div></form>' +
     (p.public ? actions('<a class="button" href="' + h(serverWorkspace ? publicURL(p.id) : localPreviewURL(p.id)) + '">' +
        t('컬렉터 이야기 미리보기', 'Preview Collector Story') + '</a>') + '<div id="qr"></div>' : '') +
-    (commonAccount() && authState === 'authenticated' ? actions('<button type="button" class="story-qr" data-action="my-qr" data-id="">' +
-      t('내 QR 코드', 'My QR code') + '</button>') : '') +
-    actions(button('navigate', t('외부 웹 링크 설정', 'External web link'), 'weblink'), button('navigate', t('공개 페이지 관리', 'Manage public page'), 'mypage'), go('collection'), go('add'), go('cosmos'), go('pdf'), ...(serverWorkspace ? [go('settings')] : [])) + '</section>';
+    (serverWorkspace ? actions(go('settings')) : '') + '</section>';
 }
 function profileIdentity(p) {
   return imageMarkup(p.avatar, 'avatar') + '<p>' + bilingual(p.name) +
     '</p><p class="reader-bio">' + bilingual(p.bio) + '</p>' +
     philosophyBlock(p);
 }
-const philosophyBlock = p => feature('profile-extended') && plainText(bilingual(p.philosophy)) ? '<section class="collector-philosophy"><h3>' + titleT('소장 철학', 'Collecting Philosophy') + '</h3><p class="reader-bio">' + bilingual(p.philosophy) + '</p></section>' : '';
+const philosophyBlock = p => feature('profile-extended') && plainText(bilingual(p.philosophy)) ? '<section class="collector-philosophy"><h3>' + storyLabel() + '</h3><p class="reader-bio">' + bilingual(p.philosophy) + '</p></section>' : '';
 function settings() {
   if (window.collectorServer?.commonFirebase) {
     const canDelete = serverWorkspace && connectedAuth.capabilities.deleteAccount;
@@ -11511,7 +11858,7 @@ async function setQR() {
 }
 function preview() {
   if (requestedPublic && serverPublic) {
-    return '<section class="panel"><h2>' + (bilingual(serverPublic.title) || (requestedPublic[1] === 'p' ? label('profile') : bilingual(serverPublic.name)) ||
+    return '<section class="panel"><h2>' + (bilingual(serverPublic.title) || (requestedPublic[1] === 'p' ? storyLabel() : bilingual(serverPublic.name)) ||
       t('공개 작품', 'Public work')) + '</h2><p class="reader-bio">' +
       bilingual(serverPublic.bio || serverPublic.description) + '</p><div id="qr"></div><div class="card-grid feed-grid">' +
       serverPublicWorks.map(remoteCard).join('') + '</div></section>';
@@ -11523,7 +11870,7 @@ function preview() {
   }
   const p = state.profile;
   const cards = state.works.filter(isPublished).map(item => card(item, false)).join('');
-  return '<section class="panel"><h2>' + (bilingual(p.title) || label('profile')) +
+  return '<section class="panel"><h2>' + (bilingual(p.title) || storyLabel()) +
     '</h2>' + profileIdentity(p) + '<div id="qr"></div><div class="card-grid feed-grid">' +
     (cards || empty()) + '</div></section>';
 }
@@ -11556,9 +11903,8 @@ function countrySelect() {
 }
 const inCountry = item => countryScope === 'all' || (countryScope === 'none' ? !countryOf(item) : countryOf(item) === countryScope);
 function searchPlaceholder() {
-  if (mode === 'KREN') return ' ';   // label, button and the full list of fields around the box already show both languages
-  return active === 'cosmos' ? t('작품 · 작가…', 'Works, artists…')
-    : t('작가 · 작품…', 'Artists, works…');
+  if (mode === 'KREN') return '검색 Search';
+  return active === 'cosmos' ? t('작품 · 작가', 'Works, artists') : t('작가 · 작품', 'Artist, title');
 }
 function searchHint() {
   return active === 'cosmos'
@@ -11602,29 +11948,67 @@ function sortWorks(works) {
   } : (a, b) => (!text(a) - !text(b)) || text(a).localeCompare(text(b), mode === 'EN' ? 'en' : 'ko', {numeric: true});
   return [...works].sort(compare);
 }
+// ELSOL 2026-12-28 · one search field and one Filter button (분류 · 국가 · 재료 · 연도 · 크기 · 정렬). Material, year and size
+// come from the listed works themselves; in COSMOS a chosen filter first reads the remaining public works.
+const facet = {material: '', year: '', size: ''};
+let filterOpen = false;
+const facetCount = () => Object.values(facet).filter(Boolean).length;
+const filterCount = () => facetCount() + (kind !== 'all') + (countryScope !== 'all') + (active === 'collection' && (collectionScope !== 'all') + (workSort !== 'default'));
+const clearFacets = () => { for (const key of Object.keys(facet)) facet[key] = ''; };
+const SIZE_BANDS = [['30', '30cm 이하', 'Up to 30 cm'], ['60', '30~60cm', '30–60 cm'], ['100', '60~100cm', '60–100 cm'], ['over', '100cm 초과', 'Over 100 cm']];
+function sizeBand(size) {
+  const text = String(size || '').toLowerCase(), unit = /mm/.test(text) && !/cm/.test(text) ? .1 : /cm/.test(text) ? 1 : /in|"|″/.test(text) ? 2.54 : 1;
+  const sides = (text.replace(/,/g, '').match(/\d+(?:\.\d+)?/g) || []).slice(0, 3).map(Number);
+  const longest = Math.max(0, ...sides) * unit;
+  return !longest ? '' : longest <= 30 ? '30' : longest <= 60 ? '60' : longest <= 100 ? '100' : 'over';
+}
+const materialKey = item => plainPair({kr: item.material?.kr, en: item.material?.kr ? '' : item.material?.en}).toLowerCase().replace(/\s+/g, ' ');
+const yearOf = item => /\d{4}/.exec(item.year || '')?.[0] || '';
+const facetMatch = item => (!facet.material || materialKey(item) === facet.material) && (!facet.year || yearOf(item) === facet.year) &&
+  (!facet.size || sizeBand(item.size) === facet.size);
+function facetOptions(name) {
+  const pool = active === 'cosmos' ? feedItems : localMode ? collectionPageWorks() : [];
+  const all = '<option value="">' + t('전체', 'All') + '</option>', row = (value, text) => '<option value="' + h(value) + '"' + (facet[name] === value ? ' selected' : '') + '>' + h(text) + '</option>';
+  if (name === 'size') return all + SIZE_BANDS.map(([value, kr, en]) => row(value, t(kr, en))).join('');
+  const found = new Map();
+  for (const item of pool) { const value = name === 'year' ? yearOf(item) : materialKey(item); if (value && !found.has(value)) found.set(value, name === 'year' ? value : plainPair(item.material)); }
+  if (facet[name] && !found.has(facet[name])) found.set(facet[name], facet[name]);
+  return all + [...found].sort((a, b) => name === 'year' ? b[0] - a[0] : a[1].localeCompare(b[1], 'ko')).map(([value, text]) => row(value, text)).join('');
+}
+const facetSelect = (name, kr, en) => '<label>' + t(kr, en) + '<select id="facet-' + name + '" data-facet="' + name + '">' + facetOptions(name) + '</select></label>';
+function refreshFacets() {
+  for (const control of main.querySelectorAll?.('[data-facet]') || []) {
+    if (control === document.activeElement) continue;
+    const options = facetOptions(control.dataset.facet);
+    if (control.dataset.painted !== options) { control.innerHTML = options; control.dataset.painted = options; }
+  }
+  const mark = main.querySelector?.('.cs-filter-count'), count = filterCount();
+  if (mark) { mark.textContent = count ? String(count) : ''; mark.hidden = !count; }
+}
 function filters(searchOnly = false) {
-  const box = '<div class="cs-field"><label for="query" id="query-label">' + t('검색', 'Search') + '</label>' +
+  const box = '<div class="cs-field"><label for="query" id="query-label" class="cs-label">' + t('검색', 'Search') + (mode === 'KREN' ? '' : '<span class="cs-label-more" aria-hidden="true"> · ' + h(searchPlaceholder()) + '</span>') + '</label>' +
     '<form id="collector-search-form" class="archive-search" role="search" action="#">' +
-    '<svg class="archive-search__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="22" height="22">' +
-    '<circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/>' +
-    '<path d="M15.4 15.4 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>' +
     '<input type="search" id="query" class="archive-search__input" value="' + h(query) + '" placeholder="' +
     h(searchPlaceholder()) + '" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" ' +
     'aria-describedby="query-hint query-count">' +
     '<button type="button" class="archive-search__clear" data-search-action="clear" aria-label="' +
     h(t('검색어 지우기', 'Clear search')) + '">×</button>' +
-    '<button type="submit" class="archive-search__submit">' + t('검색', 'Search') + '</button></form>' +
-    '<p id="query-hint" class="archive-search-hint">' + searchHint() + '</p></div>';
-  const kindSelect = '<label>' + t('분류', 'Filter') +
+    '<button type="submit" class="archive-search__submit" aria-label="' + h(t('검색', 'Search')) + '"><svg class="archive-search__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="22" height="22">' +
+    '<circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.4 15.4 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></form>' +
+    '<p id="query-hint" class="archive-search-hint sr-only">' + searchHint() + '</p></div>';
+  const kindSelect = '<label>' + t('분류', 'Type') +
     '<select id="kind"><option value="all">' + t('전체', 'All') + '</option><option value="owned"' +
     (kind === 'owned' ? ' selected' : '') + '>' + t('소장 작품', 'Owned works') +
     '</option><option value="wishlist"' + (kind === 'wishlist' ? ' selected' : '') + '>' +
     t('소장 희망 작품', 'Wishlist') +
     '</option><option value="interest"' + (kind === 'interest' ? ' selected' : '') + '>' +
     t('관심 작품', 'Works of interest') + '</option></select></label>';
+  const works = !searchOnly && (active === 'cosmos' ? feedType === 'works' : localMode);
   return '<div class="form-grid collector-search">' + box +
-    (searchOnly ? '' : '<div class="cs-selects">' + (active === 'collection' && localMode && !collectionView.id ? collectionScopeSelect() : '') +
-      kindSelect + ((active === 'cosmos' && feature('cosmos-publish')) || (active === 'collection' && localMode) ? countrySelect() : '') + (active === 'collection' && localMode ? '<label>' + t('정렬', 'Sort') + '<select id="work-sort">' + workSorts().map(([value, text]) =>
+    (searchOnly ? '' : '<button type="button" class="cs-filter" data-search-action="filter" aria-expanded="' + filterOpen + '" aria-controls="cs-filters"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M4 7h16M7 12h10M10 17h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>' +
+      t('필터', 'Filter') + '</span><span class="cs-filter-count"' + (filterCount() ? '' : ' hidden') + '>' + (filterCount() || '') + '</span></button>' +
+      '<div class="cs-selects" id="cs-filters"' + (filterOpen ? '' : ' hidden') + '>' + (active === 'collection' && localMode && !collectionView.id ? collectionScopeSelect() : '') +
+      kindSelect + (works ? facetSelect('material', '재료', 'Material') + facetSelect('year', '연도', 'Year') + facetSelect('size', '크기', 'Size') : '') + ((active === 'cosmos' && !feedScope && feature('cosmos-publish')) || (active === 'collection' && localMode) ? countrySelect() : '') + (active === 'collection' && localMode ? '<label>' + t('정렬', 'Sort') + '<select id="work-sort">' + workSorts().map(([value, text]) =>
         '<option value="' + value + '"' + (workSort === value ? ' selected' : '') + '>' + h(text) + '</option>').join('') + '</select></label>' : '') + '</div>') + '</div>' +
     '<div class="cs-status"><p id="query-count" class="cs-count"></p>' +
     '<button type="button" class="cs-reset" data-search-action="reset" hidden>' + t('검색 초기화', 'Reset search') + '</button></div>' +
@@ -11676,24 +12060,21 @@ function cosmos() {
     '<button type="button" data-action="feed-type" data-id="' + type + '" aria-pressed="' +
     String(feedType === type) + '">' + t(kr, en) + '</button>').join('');
   const scopeTitle = feedScope ? bilingual(feedScope.title || feedScope.name) : '';
-  // ELSOL 2026-12-15 COSMOS refine: one compact header (title · tagline · public-site link), then a single toolbar
-  // (directory tabs + search/filter) and the artwork grid — no second panel around the grid.
-  return '<section class="hero cosmos-hero"><div class="cosmos-hero-text"><h2>COSMOS</h2>' +
-    '<p class="cosmos-tagline">We Are the Cosmos</p></div>' +
-    '<a class="cosmos-site-link" href="https://dungzaklab.art/discover" target="_blank" rel="noopener noreferrer">' +
-      '<span>' + t('COSMOS 공개 사이트', 'Public COSMOS website') + '</span>' +
-      '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M9 6h9v9M18 6L7 17" ' +
-      'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
-      '<span class="sr-only">' + t(' (새 창)', ' (opens in a new window)') + '</span></a>' +
+  // ELSOL 2026-12-28: tabs + public-site text link, one search field with a Filter button, then the works at once.
+  // The screen title stays for screen readers; the main menu already shows where one is.
+  return '<section class="cosmos-page"><h2 class="sr-only">COSMOS</h2>' +
     (feedAvailable() ? '' : notice(t('Collector 안의 공개 피드는 연결 대기 중입니다.',
-      'The public feed inside Collector is pending.'))) + '</section><section class="panel cosmos-panel">' +
-    '<div class="cosmos-toolbar"><div class="actions cosmos-tabs" role="group" aria-label="COSMOS">' + tabs + '</div>' +
+      'The public feed inside Collector is pending.'))) + '<div class="panel cosmos-panel">' +
+    '<div class="cosmos-toolbar"><div class="cosmos-head"><div class="actions cosmos-tabs" role="group" aria-label="COSMOS">' + tabs + '</div>' +
+    '<a class="cosmos-site-link" href="https://dungzaklab.art/discover" target="_blank" rel="noopener noreferrer">' +
+      '<span class="sr-only">COSMOS </span>' + t('공개 사이트', 'Website') + ' <span aria-hidden="true">↗</span>' +
+      '<span class="sr-only">' + t(' (새 창)', ' (opens in a new window)') + '</span></a></div>' +
     (feedScope ? '<h3 class="cosmos-scope">' + scopeTitle + '</h3>' +
       actions(button('feed-type', t('전체 작품', 'All works'), 'works')) : '') +
-    filters(feedType !== 'works' || !!feedScope) + '</div>' +
+    filters(feedType !== 'works') + '</div>' +
     (hiddenCosmosCreators.size ? actions(button('show-cosmos-creators',
       t('숨긴 작성자 다시 표시', 'Show hidden creators'))) : '') + '<div id="results"></div>' +
-    '<div id="feed-controls" class="actions"></div></section>';
+    '<div id="feed-controls" class="actions"></div></div></section>';
 }
 function resetFeed() {
   clearTimeout(feedTimer);
@@ -11704,7 +12085,7 @@ function resetFeed() {
   feedState = feedAvailable() ? 'loading' : 'unavailable';
 }
 
-async function loadFeed(append = false) {
+async function loadFeed(append = false, quiet = false) {
   if (!append) resetFeed();
   if (active !== 'cosmos' || !feedAvailable()) return;
   if (append && !feedCursor) return;
@@ -11735,9 +12116,40 @@ async function loadFeed(append = false) {
   feedCursor = response.nextCursor;
   feedState = response.status;
   updateResults();
-  announceFeed(append, before);
+  if (feedType !== 'works') void fillCovers(generation);
+  // ELSOL 2026-12-28 (전체 예술가 누락 없이): directories are read to the end; the count is spoken once, when complete.
+  const more = feedState === 'ok' && feedCursor && (feedType !== 'works' || facetCount()) && feedItems.length < 960;
+  if (more) return loadFeed(true, true);
+  announceFeed(append && !quiet, before);
   if (!append) restoreCosmosPosition();
 }
+// An artist or collection without a picture shows one of its own public works; if that is missing too, the common
+// drawing. A picture that cannot be loaded is replaced the same way, so a card is never empty and never left out.
+const feedCovers = new Map();
+async function fillCovers(generation) {
+  const missing = feedItems.filter(item => (!item.image || brokenPictures.has(item.image)) && !feedCovers.has(remoteKey(item)));
+  if (!missing.length || !connectedCosmos.available) return;
+  for (const item of missing) feedCovers.set(remoteKey(item), '');
+  await Promise.all(missing.map(async item => {
+    try {
+      const scope = item.creatorId !== undefined && feedType === 'collections' ? {collectionId: item.id} : {creatorId: item.id};
+      const found = await connectedCosmos.list({...scope, edition: item.edition, cursor: null, limit: 1});
+      feedCovers.set(remoteKey(item), found.items?.[0]?.image || '');
+    } catch { feedCovers.delete(remoteKey(item)); }
+  }));
+  if (generation === feedGeneration && active === 'cosmos') updateResults();
+}
+const brokenPictures = new Set();
+const noPicture = () => '<span class="no-picture" aria-hidden="true"><svg viewBox="0 0 48 48" width="48" height="48" focusable="false"><path d="M8 10h32v28H8zM13 32l8-10 6 7 4-4 5 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="31" cy="18" r="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span>';
+document.addEventListener('error', event => {
+  const picture = event.target;
+  if (picture?.tagName !== 'IMG' || !picture.closest?.('#results .art-card')) return;
+  const address = picture.getAttribute('src');
+  if (!address || address.startsWith('data:')) return;
+  brokenPictures.add(address);
+  if (active === 'cosmos' && feedType !== 'works') { updateResults(); void fillCovers(feedGeneration); }
+  else picture.insertAdjacentHTML('afterend', noPicture()), picture.remove();
+}, true);
 // ELSOL 2026-12-15 a11y · COSMOS 음성 안내: tab name + count once the feed has loaded; "no results" said plainly;
 // after "Load more" the reader is placed on the first new work instead of losing focus.
 function announceFeed(append, before) {
@@ -11809,11 +12221,17 @@ function directoryCard(item) {
   const title = bilingual(item.name || item.title);
   const owner = bilingual(item.artist || {}) || h(countryText(item.country));
   const count = Number.isSafeInteger(item.count) && item.count > 0 ? t(item.count + '점', item.count + ' works') : '';
-  return '<article class="art-card">' + remoteImage(item.image) + '<h3>' + (title || untitled()) + '</h3>' +
+  const cover = [item.image, feedCovers.get(remoteKey(item))].find(url => url && !brokenPictures.has(url));
+  return '<article class="art-card directory-card"><span class="card-picture">' + (cover ? remoteImage(cover) : noPicture()) + '</span><h3>' + (title || untitled()) + '</h3>' +
     (owner || count ? '<p>' + [owner, count].filter(Boolean).join(' · ') + '</p>' : '') + actions(
       button('directory-detail', t('자세히 보기', 'View details'), remoteKey(item)),
       ...(connectedCosmos.available ? [button('directory-works', t('공개 작품 보기', 'View public works'), remoteKey(item))] : [])) +
     '</article>';
+}
+// ELSOL 2026-12-28: reporting and hiding a creator are kept together in one "More" menu (viewer and artist details).
+function moreMenu(content) {
+  return content ? '<details class="more-menu"><summary><span aria-hidden="true">⋯</span> ' + t('더보기 · 신고', 'More · Report') + '</summary><div class="more-body">' + content +
+    '<p class="more-answer" role="status"></p></div></details>' : '';
 }
 function directoryDetail(item, trigger) {
   viewerTrigger = trigger;
@@ -11827,7 +12245,7 @@ function directoryDetail(item, trigger) {
     (item.sourceUrl ? '<p class="cf-text"><a class="cf-link" href="' + h(item.sourceUrl) + '" rel="noreferrer">' +
       (item.edition === 'collector' && feedType === 'collectors'
         ? t('공개 컬렉터 이야기', 'Public Collector Story') : t('공개 원본 페이지', 'Public source page')) + '</a></p>' : '') +
-    (hideCreatorButton(item, feedType) ? '<div class="cf-footer">' + hideCreatorButton(item, feedType) + '</div>' : '') + '</div>');
+    moreMenu(hideCreatorButton(item, feedType)) + '</div>');
   viewer.showModal();
   viewer.scrollTop = 0;
   viewer.querySelector('button').focus();
@@ -12098,7 +12516,7 @@ function collection() {
       '<p class="collection-meta">' + t('작품', 'Works') + ' ' + works.length + ' ' + visibilityBadge(open) + '</p>' +
       (intro ? '<p class="collection-intro">' + intro + '</p>' : '') +
       '<p class="cf-code">' + t('컬렉션 고유 ID', 'Collection ID') + ' · ' + h(open.id) + '</p></header>' +
-      collectionToolbar(button('collection-pdf', t('PDF 도록', 'PDF catalogue'), open.id),
+      collectionToolbar(button('collection-pdf', t('PDF 도록', 'PDF Catalog'), open.id),
         button('collection-edit', t('이름·소개·대표 이미지', 'Name, intro and cover'), open.id),
         button('collection-visibility', open.public ? t('비공개로 바꾸기', 'Make private') : t('공개로 바꾸기', 'Make public'), open.id)) +
       (open.public ? notice(t('공개 컬렉션에서도 작품은 작품별 공개 승인과 이미지 사용 권한이 있을 때만 보입니다. 구입가·구입처·메모·소장 이력·문서는 공개되지 않습니다.',
@@ -12125,8 +12543,8 @@ function collection() {
   }
   const legacy = CC.legacyGroups(state.works);
   const live = state.works.some(item => !item.trashedAt);
-  return '<section class="panel collections-page">' + heading('collection') +
-    collectionToolbar(go('profile'), button('collection-new', '<span aria-hidden="true">＋</span> ' + t('새 컬렉션', 'New collection'))) +
+  return accessGuide() + migrationNotice() + '<section class="panel collections-page">' + heading('collection') +
+    collectionToolbar(button('collection-new', '<span aria-hidden="true">＋</span> ' + t('새 컬렉션', 'New collection'))) +
     filters() +
     '<section class="collections-overview" aria-labelledby="collections-title">' +
     worksHead('collections-title', t('내 컬렉션', 'My collections') + ' <span class="collection-total">' + list.length + '</span>',
@@ -12512,7 +12930,7 @@ function artworkFields(work, isNew) {
       '</label><label><input type="checkbox" name="rights"' + (work.rights ? ' checked' : '') + '> ' +
       t('이미지 공개에 필요한 권한을 확인했습니다.', 'I have the rights required to publish this image.') +
       '</label><label><input type="checkbox" name="pdfRights"' + (work.pdfRights ? ' checked' : '') + '> ' +
-      t('PDF 도록에 이미지를 넣을 권한을 확인했습니다.', 'I have permission to include the image in a PDF catalogue.') +
+      t('PDF 도록에 이미지를 넣을 권한을 확인했습니다.', 'I have permission to include the image in a PDF catalog.') +
       '</label><p class="form-hint cf-hint-inline">' + (cloudLoaded && feature('cosmos-publish') ? t('‘내 컬렉터 이야기’가 공개 상태일 때 나타나며, 언제든 끄면 COSMOS에서 사라집니다. 구입 정보·메모·문서는 공개되지 않습니다. ',
         'It appears while My Collector Story is public and disappears whenever you turn it off. Purchase details, notes and documents are never shown. ') : '') + t('원작자와 작품 출처는 그대로 표시되며, 공개해도 소유권·저작권이 바뀌지 않습니다.',
         'The original artist and source stay credited. Publishing never changes ownership or copyright.') + '</p>');
@@ -12890,14 +13308,16 @@ function card(item, privateView) {
     privateView ? [button('edit', t('수정', 'Edit'), item.id)] :
       localMode && active === 'cosmos' ? [button('interest', t('관심 기록', 'Save interest'), item.id)] : []);
 }
+// The saved Collector Bio, read as it is for the page after the cover; what is empty stays out. Country, e-mail and links are never included.
+let pdfWithBio = true;
+const hasBio = () => { const p = state.profile || {}; return [p.title, p.bio, feature('profile-extended') && p.philosophy].some(pair => pair && plainText(bilingual(pair))); };
+const catalogueBio = () => { const p = state.profile || {}; return pdfWithBio && hasBio() ? {photo: p.avatar || '', name: p.name, bio: p.bio, storyTitle: p.title, story: feature('profile-extended') ? p.philosophy : null} : null; };
 function pdf() {
   if (!localMode) return locked('pdf');
   return '<section class="panel">' + heading('pdf') +
-    notice(t('최대 50점을 선택해 브라우저에서 인쇄하거나 PDF로 저장합니다.',
-      'Select up to 50 works to print or save as PDF in your browser.')) +
-    notice(t('도록에 사용할 수 있는 이미지가 있는 작품만 이미지를 포함합니다. 다른 작품은 캡션만 넣습니다.',
-      'Images are included when reproduction permission has been recorded. Other works have captions only.')) +
-    ((state.collections || []).length ? '<label class="pdf-collection">' + t('컬렉션으로 도록 만들기', 'Catalogue from a collection') +
+    notice(t('최대 50점을 골라 인쇄하거나 PDF로 저장합니다. 이미지 사용 권한을 기록하지 않은 작품은 캡션만 넣습니다.',
+      'Choose up to 50 works to print or save as PDF. Works without a recorded image permission have captions only.')) +
+    ((state.collections || []).length ? '<label class="pdf-collection">' + t('컬렉션으로 도록 만들기', 'Catalog from a collection') +
       '<select id="pdf-collection"><option value="">' + t('직접 고르기', 'Choose works myself') + '</option>' +
       state.collections.map(item => '<option value="' + h(item.id) + '"' + (item.id === pdfCollection ? ' selected' : '') + '>' +
         h(collectionPlain(item)) + ' · ' + CC.worksIn(item, state.works).length + '</option>').join('') + '</select></label>' +
@@ -12909,8 +13329,9 @@ function pdf() {
         : t('전체 선택 · 최대 50점', 'Select all · up to 50')),
       button('pdf-clear', t('선택 해제', 'Clear selection'))) +
     '<div id="results" class="form-grid"></div>' +
-    '<h3>' + titleT('도록 수록 순서', 'Catalogue order') + '</h3><ol id="pdf-order"></ol>' +
-    actions(button('pdf-print', t('도록 미리보기', 'Preview catalogue')),
+    '<h3>' + titleT('도록 수록 순서', 'Catalog order') + '</h3><ol id="pdf-order"></ol>' +
+    (hasBio() ? '<label class="pdf-bio"><input type="checkbox" id="pdf-bio"' + (pdfWithBio ? ' checked' : '') + '> ' + t('Collector Bio와 이야기 넣기', 'Include Collector Bio and story') + '</label>' : '') +
+    actions(button('pdf-print', t('도록 미리보기', 'Preview catalog')),
       ...(serverWorkspace ? [button('pdf-download', t('PDF 다운로드', 'Download PDF'))] : [])) +
     '<div class="actions" id="pdf-file-actions"></div></section>';
 }
@@ -13030,7 +13451,7 @@ function updateResults() {
     const collections = privateCollections();
     const pool = collectionPageWorks();
     const matches = (window.CollectorSearch ? window.CollectorSearch.search(pool, {query, kind,
-      scope: collectionView.id ? 'all' : collectionScope, collections, audience: 'private'}) : pool).filter(inCountry);
+      scope: collectionView.id ? 'all' : collectionScope, collections, audience: 'private'}) : pool).filter(inCountry).filter(facetMatch);
     drawCards(result, sortWorks(matches), item => collectionView.select
       ? card(item, true).replace(/<\/article>$/, '<label class="collection-pick"><input type="checkbox" data-collection-pick="' +
         h(item.id) + '"' + (collectionView.picked.has(item.id) ? ' checked' : '') + '> ' + t('선택', 'Select') + '</label></article>')
@@ -13055,7 +13476,7 @@ function updateResults() {
   const localCards = matched.map(item => card(item, active === 'collection')).join('');
   if (privateScope) searchStatus(matched.length, eligible.length, collections);
   const publicCards = active === 'cosmos' && !['interest', 'wishlist'].includes(kind)
-    ? feedItems.filter(item => !isCosmosCreatorHidden(item)).map(feedType === 'works' ? remoteCard : directoryCard).join('') : '';
+    ? feedItems.filter(item => !isCosmosCreatorHidden(item) && (feedType !== 'works' || facetMatch(item))).map(feedType === 'works' ? remoteCard : directoryCard).join('') : '';
   if (active === 'cosmos') {
     Promise.resolve().then(() => searchStatus(byId('results')?.querySelectorAll('.art-card').length || 0, null, []));
     const localPreview = localMode && !serverWorkspace && !cloudLoaded && feedType === 'works' && !feedScope;
@@ -13076,7 +13497,22 @@ function updateResults() {
   if (!controls || !feedAvailable()) return;
   if (feedState === 'loading') controls.innerHTML = '<p role="status">' + t('불러오는 중', 'Loading') + '</p>';
   else if (feedState === 'error') controls.innerHTML = button('feed-retry', t('피드 다시 불러오기', 'Retry feed'));
-  else controls.innerHTML = feedCursor ? button('feed-next', t('더 보기', 'Load more')) : '';
+  else {
+    controls.innerHTML = feedCursor ? button('feed-next', t('더 보기', 'Load more')) : '';
+    if (feedCursor && feedType === 'works') watchFeedEnd(controls);
+  }
+}
+// The next public works are read when the end of the list comes near; the button stays for keyboard and screen readers.
+let feedEnd;
+function watchFeedEnd(controls) {
+  feedEnd?.disconnect();
+  if (typeof IntersectionObserver !== 'function') return;
+  feedEnd = new IntersectionObserver(entries => {
+    if (!entries.some(entry => entry.isIntersecting) || controls.contains(document.activeElement)) return;
+    feedEnd.disconnect();
+    if (active === 'cosmos' && feedType === 'works' && feedCursor && feedState === 'ok') loadFeed(true, true).catch(renderFailure);
+  }, {rootMargin: '600px'});
+  feedEnd.observe(controls);
 }
 // ELSOL 2026-12-13 · 캡션 크게 보기 = Artist Edition Gold Caption Reader (DZ_CAPTION_READER.open — same API the
 // Artist/COSMOS adapters use: provider{count,get,raw}, index, lang, trigger, fallbackFocus, onReturn). Closing returns to
@@ -13222,9 +13658,7 @@ function drawViewer(item) {
     zoomStep(-1, '−', t('작품 축소', 'Zoom out')) +
     '<button type="button" data-viewer-zoom="0" aria-label="' + h(zoomResetLabel(aa.imageZoom)) + '">' +
     '<output data-viewer-zoom-value>' + aa.imageZoom + '%</output></button>' +
-    zoomStep(1, '+', t('작품 확대', 'Zoom in')) +
-    '<input type="range" class="viewer-zoom-range" data-viewer-range min="100" max="400" step="1" value="' + aa.imageZoom +
-    '" aria-valuetext="' + aa.imageZoom + '%" aria-label="' + h(t('작품 확대 배율', 'Artwork zoom level')) + '"></div>' : '';
+    zoomStep(1, '+', t('작품 확대', 'Zoom in')) + '</div>' : '';
   // ELSOL 2026-12-15 접근성: 확대한 작품은 손가락 제스처 없이도 버튼으로 이동할 수 있습니다 (VoiceOver·TalkBack·키보드).
   const panStep = (direction, glyph, label) => '<button type="button" data-viewer-pan="' + direction + '" aria-label="' +
     h(label) + '"><span aria-hidden="true">' + glyph + '</span></button>';
@@ -13249,14 +13683,16 @@ function drawViewer(item) {
     (large ? t('캡션 작게 보기', 'Smaller caption') : t('캡션 크게 보기', 'Enlarge caption')) + '</span></button>';
   const row = (key, value) => value ? '<div class="fsv-row"><dt>' + key + '</dt><dd>' + value + '</dd></div>' : '';
   const code = item.code || remote?.code || '';
-  const jump = '<div class="viewer-jump-bar"><button type="button" class="viewer-jump" data-viewer-jump="down" aria-label="' +
-    h(t('캡션으로 이동', 'Go to caption')) + '"><span class="viewer-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false">' +
-    '<path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button></div>';
-  viewer.innerHTML = '<div class="fsv">' +
+  // ELSOL 2026-12-28: the picture and its caption come first. Buttons for enlarging and moving the picture (pinch, drag,
+  // wheel and keys do the same) are in the accessibility menu; reporting and hiding a creator are in More.
+  const access = zoom ? '<details class="more-menu viewer-access"><summary>' + t('접근성 조작', 'Accessible controls') + '</summary><div class="more-body"><p class="more-label">' +
+    t('작품 이미지 확대·이동', 'Enlarge and move the artwork') + '</p>' + zoom + pan + '</div></details>' : '';
+  const more = active === 'cosmos' && item.edition ? moreMenu(hideCreatorButton(item, 'works')) : '';
+  viewer.innerHTML = '<div class="viewer-band" aria-hidden="true"></div><div class="fsv">' +
     '<div class="fsv-stage">' + (image ? '<div class="image-viewport" tabindex="0" role="group" aria-label="' +
       h(t('작품 이미지', 'Artwork image') + ' · ' + plainText(titleOf(item)) + (item.year ? ', ' + item.year : '')) + '">' + image + '</div>' : '') + arrows + '</div>' +
     '<aside class="fsv-side" aria-labelledby="viewer-title">' +
-      '<div class="fsv-tools">' + captionToggle + zoom + pan + '</div>' + referenceStatus +
+      '<div class="fsv-tools">' + captionToggle + '</div>' + referenceStatus +
       (code ? '<p class="fsv-id">' + h(code) + '</p>' : '') +
       '<h2 id="viewer-title" tabindex="-1"' + (count ? ' aria-describedby="viewer-count"' : '') + '>' + (bilingual(item.title) || seriesTitle(item) || untitled()) + '</h2>' +
       '<dl class="fsv-meta reader-caption">' +
@@ -13268,17 +13704,17 @@ function drawViewer(item) {
       (remote?.creatorUrl ? '<p class="viewer-artist-link"><a href="' + h(remote.creatorUrl) + '" rel="noreferrer">' +
         (remote.edition === 'collector' ? t('컬렉터 공개 페이지', 'Collector’s public page') : t('공개 작가 페이지', 'Public artist page')) + '</a></p>' : '') +
       (bilingual(item.description) ? '<p class="fsv-description">' + bilingual(item.description) + '</p>' : '') + count +
-      ((item.edition && localMode) || (active === 'cosmos' && item.edition) ? '<div class="actions viewer-secondary">' +
-        (item.edition && localMode ? button('add-remote', t('내 컬렉션에 추가', 'Add to My Collection'), remoteKey(item)) : '') +
-        (active === 'cosmos' && item.edition ? hideCreatorButton(item, 'works') : '') + '</div>' : '') +
-    '</aside></div>' + closeX + jump;
+      (item.edition && localMode ? '<div class="actions viewer-secondary">' + button('add-remote', t('내 컬렉션에 추가', 'Add to My Collection'), remoteKey(item)) + '</div>' : '') +
+      (access || more ? '<div class="viewer-menus">' + access + more + '</div>' : '') +
+    '</aside></div>' + closeX;
+  placeAaInViewer();
   syncViewerZoom();
-  syncViewerJump();
+  fitViewerBox();
   const art = viewer.querySelector('.image-viewport img');
   if (art) {
     art.draggable = false;
     art.addEventListener('load', () => {
-      if (viewer.contains(art) && viewer.open) syncViewerJump();
+      if (viewer.contains(art) && viewer.open) fitViewerBox();
     });
   }
   // ELSOL 2026-12-13 iOS: the card image shows at once, the full image replaces it when loaded (no black stage)
@@ -13312,8 +13748,6 @@ function syncViewerZoom() {
   value.textContent = aa.imageZoom + '%';
   value.closest?.('button')?.setAttribute('aria-label', zoomResetLabel(aa.imageZoom));
   viewer.querySelector('[data-viewer-zoom="-1"]')?.setAttribute('aria-disabled', String(aa.imageZoom <= 100));
-  const range = viewer.querySelector('[data-viewer-range]');
-  if (range) { range.value = String(aa.imageZoom); range.setAttribute('aria-valuetext', aa.imageZoom + '%'); }
   viewer.querySelector('[data-viewer-zoom="1"]')?.setAttribute('aria-disabled',
     String(aa.imageZoom >= 400));
   const pan = viewer.querySelector('.viewer-pan');
@@ -13342,7 +13776,7 @@ function panViewer(direction) {
   const after = horizontal ? viewport.scrollLeft : viewport.scrollTop;
   if (after === before) srAnnounce(t('더 이상 이동할 수 없습니다', 'Edge of the artwork'), {key: 'viewer-pan'});
 }
-let viewerZoomBase = 100;
+const viewerZoomBase = 100;
 function restoreViewerZoomBase() {
   const aa = window.collectorAa;
   if (aa && aa.imageZoom !== viewerZoomBase) aa.setImageZoom(viewerZoomBase);
@@ -13358,7 +13792,7 @@ function stepViewer(direction, focusAction) {
   viewerEntry = entry;
   previewItem = item;
   viewerZoomSpoken = undefined;   // the new work's size is part of its own announcement, not a zoom change
-  restoreViewerZoomBase();   // every work starts at the reader's Aa image size, position centred
+  restoreViewerZoomBase();   // every work starts whole, at 100%
   viewer.scrollTop = 0;
   drawViewer(item);
   void refreshViewerReference(item, entry);
@@ -13405,7 +13839,24 @@ function report(text) {
     main.prepend(status);
   }
   status.textContent = text;
+  const answer = viewer?.open && viewer.querySelector('.more-menu[open] .more-answer');
+  if (answer) { answer.textContent = text; answer.scrollIntoView?.({block: 'nearest'}); }   // a report is answered where it was sent
+  // ELSOL 2026-12-27: the page is behind the open manage drawer, so the answer (deletion, subscription, restore) also
+  // appears at the foot of the drawer. Already announced above; the next drawer view replaces it.
+  const panel = manageOpen && byId('manage-drawer-panel');
+  if (panel) {
+    let answer = byId('manage-drawer-answer');
+    if (!answer) {
+      answer = document.createElement('p');
+      answer.id = 'manage-drawer-answer';
+      panel.append(answer);
+    }
+    answer.textContent = text;
+    answer.scrollIntoView?.({block: 'nearest'});
+  }
 }
+// ELSOL 2026-12-28 (대표 지시): a signed-in collector's first screen is their own collection — after a sign-in, a restart and the logo.
+const landing = page => page === 'home' && cloudLoaded ? 'collection' : page;
 async function enterLocal(page) {
   if (serverWorkspace) return;
   if (window.CollectorNative?.enabled && !cloudAvailable()) {
@@ -13427,9 +13878,9 @@ async function enterLocal(page) {
   }
   localMode = true;
   if (requestedPreview && active === 'preview') page = 'preview';
-  active = Object.hasOwn(pages, page) || page === 'preview' ? page : 'home';
+  active = landing(Object.hasOwn(pages, page) || page === 'preview' ? page : 'home');
   render(true);
-  rememberPage(active === 'home');
+  rememberPage(page === 'home');
   if (active === 'cosmos') void loadFeed();
   if (cloudLoaded) { await applySignup(); accountLanguage(state.profile); collectorNameBar(); accountBar(); }
 }
@@ -13451,11 +13902,12 @@ window.addEventListener?.('popstate', () => setTimeout(() => {
   if (manageOpen) closeManage(false);
   if (!confirmDiscard(main)) { try { history.pushState({...step, collectorPage: active, collectorCollection: collectionView.id}, ''); } catch {} return; }
   let page = Object.hasOwn(pages, step.collectorPage) ? step.collectorPage : 'home';
-  if ((!localMode && ['collection', 'add', 'pdf', 'profile', 'mypage', 'weblink'].includes(page)) || (page === 'admin' && !isAdminRole())) page = 'home';
+  if ((!localMode && ['collection', 'add', 'pdf', 'bio', 'profile', 'mypage', 'weblink'].includes(page)) || (page === 'admin' && !isAdminRole())) page = 'home';
   historyBack = true;
   try { collectionView = {...collectionView, id: open, select: false, picked: new Set()}; navigate(page); } finally { historyBack = false; }
 }, 0));
 function navigate(page, focus = true) {
+  page = landing(page);
   if (page !== active && !confirmDiscard(main)) return;
   resetFeed();
   active = page;
@@ -13890,7 +14342,7 @@ document.addEventListener('click', async event => {
     }
     if (action === 'navigate' && id === 'collection') collectionView = {...collectionView, id: '', select: false, picked: new Set()};
     if (action === 'navigate' && Object.hasOwn(pages, id) && (id !== 'settings' || serverWorkspace) && (id !== 'admin' || isAdminRole())) {
-      if (!localMode && ['profile', 'collection', 'add', 'pdf', 'mypage'].includes(id) && !accountOnlySignedOut() && (publicEntry || identityReady())) {
+      if (!localMode && ['bio', 'profile', 'collection', 'add', 'pdf', 'mypage'].includes(id) && !accountOnlySignedOut() && (publicEntry || identityReady())) {
         await enterLocal(id);
       } else navigate(id);
     }
@@ -13934,6 +14386,7 @@ document.addEventListener('click', async event => {
       feedScope = null;
       query = '';
       kind = 'all';
+      clearFacets();
       resetFeed();
       render(false);   // ELSOL 2026-12-15 a11y: focus stays on the pressed tab (aria-pressed), the count follows on load
       main.querySelector('[data-action="feed-type"][aria-pressed="true"]')?.focus({preventScroll: true});
@@ -13948,6 +14401,7 @@ document.addEventListener('click', async event => {
         feedType = 'works';
         query = '';
         kind = 'all';
+        clearFacets();
         resetFeed();
         render(true);
         void loadFeed();
@@ -14078,7 +14532,7 @@ document.addEventListener('click', async event => {
       } catch (error) {
         if (error?.code === 'pdf-glyph-unsupported') {
           return report(t('PDF 글꼴에서 지원하지 않는 문자가 있어 생성하지 못했습니다.',
-            'The PDF font does not support a character in this catalogue.'));
+            'The PDF font does not support a character in this catalog.'));
         }
         if (error?.code === 'pdf-font-unavailable') {
           return report(t('PDF 글꼴을 불러올 수 없습니다. 잠시 후 다시 시도해 주세요.',
@@ -14101,14 +14555,13 @@ document.addEventListener('click', async event => {
         description: item.description, source: isWorkReference(item) ? '' : item.source, image: pdfImage(item)
       }));
       if (!selected.length) return report(t('작품을 선택해 주세요.', 'Select at least one work.'));
-      const {title, name, bio} = state.profile || {};
+      const {title, name} = state.profile || {}, about = catalogueBio(), options = {resolvePublicUrl: cataloguePublicUrl};
       const chosen = findCollection(pdfCollection);
       if (chosen) {
         const works = CC.worksIn(chosen, state.works);
         const cover = works.find(work => work.id === chosen.coverWorkId) || works[0];
-        window.openCollectorCatalogue(selected, {title: chosen.name, intro: chosen.intro, coverImage: cover ? pdfImage(cover) : '',
-          name, bio}, mode, {resolvePublicUrl: cataloguePublicUrl});
-      } else window.openCollectorCatalogue(selected, {title, name, bio}, mode, {resolvePublicUrl: cataloguePublicUrl});
+        window.openCollectorCatalogue(selected, {title: chosen.name, intro: chosen.intro, coverImage: cover ? pdfImage(cover) : '', name, about}, mode, options);
+      } else window.openCollectorCatalogue(selected, {title, name, about}, mode, options);
     }
   } catch (error) { renderFailure(error); }
 });
@@ -14181,15 +14634,19 @@ function showViewer(entry, trigger) {
   viewerEntry = entry;
   previewItem = item;
   viewerTrigger = trigger;
-  // the reader's Aa image size is the baseline; zooming inside the viewer is temporary for the current work
-  if (!viewer.open) viewerZoomBase = window.collectorAa?.imageZoom || 100;
+  // ELSOL 2026-12-28: every work opens whole (100%, Zero-Crop); its zoom is separate from the text size and never saved
+  restoreViewerZoomBase();
   viewerZoomSpoken = undefined;
   drawViewer(item);
   viewer.showModal();
   viewer.scrollTop = 0;
-  syncViewerJump();
+  fitViewerBox();
   // ELSOL 2026-12-15 접근성: 열면 작품 제목에서 시작합니다 (제목 → 위치 → 캡션 순으로 읽힘).
-  (viewer.querySelector('#viewer-title') || viewer.querySelector('.image-viewport') || viewer.querySelector('button'))
+  // ELSOL 2026-12-27: Safari scrolls to a focused title below the fold even with preventScroll, which hid the artwork's top
+  // and ×. There (large text, landscape phones) the artwork takes the focus; the dialog's name still announces the title.
+  const heading = viewer.querySelector('#viewer-title'), box = heading?.getBoundingClientRect?.();
+  const visible = heading && !(box && box.bottom > viewer.clientHeight - 120);   // 120: the fixed bar at the foot
+  ((visible && heading) || viewer.querySelector('.image-viewport') || heading || viewer.querySelector('button'))
     .focus({preventScroll: true});
   void refreshViewerReference(item, entry);
   preloadViewerNeighbour(1);
@@ -14204,8 +14661,23 @@ function preloadViewerNeighbour(direction) {
     window.CollectorImages.preload(item && !item.referenceKey && !item.edition ? (item.zoom || item.image) : '');
   } catch { window.CollectorImages.releasePreload(); }
 }
+// ELSOL 2026-12-28 (대표 지시): the one Aa+ control is offered in the artwork viewer too, beside 캡션 크게 보기. It moves there and back,
+// as it does for the first screen, the sign-in sheet and the menu; a repaint only detaches it, so it is always put back.
+const aaControl = byId('aa-settings');
+let viewerAaHome = null;
+function placeAaInViewer() {
+  const slot = viewer.querySelector?.('.fsv-tools');
+  if (!slot || !aaControl?.parentNode && !viewerAaHome) return;
+  viewerAaHome ||= {parent: aaControl.parentNode, next: aaControl.nextSibling};
+  slot.append(aaControl);
+}
+function returnAaFromViewer() {
+  if (viewerAaHome) viewerAaHome.parent.insertBefore(aaControl, viewerAaHome.next);
+  viewerAaHome = null;
+}
 viewer.addEventListener('close', () => {
   window.CollectorImages?.releasePreload();
+  returnAaFromViewer();
   restoreViewerZoomBase();
   delete viewer.dataset.mode;
   viewerReferenceRequest?.abort();
@@ -14257,8 +14729,6 @@ function toggleViewerZoom(viewport, pointer) {
 }
 
 viewer.addEventListener('click', event => {
-  const jump = event.target.closest('[data-viewer-jump]');
-  if (jump?.dataset?.viewerJump) return jumpViewer(jump);
   const captionToggle = event.target.closest('[data-viewer-caption]');
   if (captionToggle && captionToggle.dataset && 'viewerCaption' in captionToggle.dataset && openArtistCaptionReader(captionToggle)) return;
   if (captionToggle && captionToggle.dataset && 'viewerCaption' in captionToggle.dataset) {
@@ -14268,7 +14738,7 @@ viewer.addEventListener('click', event => {
     if (captionToggle.lastElementChild) captionToggle.lastElementChild.textContent = large ? t('캡션 작게 보기', 'Smaller caption') : t('캡션 크게 보기', 'Enlarge caption');
     viewer.scrollTop = 0;
     captionToggle.closest('.fsv-side').scrollTop = 0;
-    syncViewerJump();
+    fitViewerBox();
     return;
   }
   const panControl = event.target.closest('[data-viewer-pan]');
@@ -14281,18 +14751,12 @@ viewer.addEventListener('click', event => {
   const delta = Number(control.dataset.viewerZoom);
   zoomViewerAt(viewport, delta ? aa.nextImageZoom(delta) : 100);
 });
-// ELSOL 2026-12-27: the zoom slider and + − 0 keys use the same zoom as the buttons, the wheel and the pinch.
-viewer.addEventListener('input', event => {
-  const viewport = event.target.matches?.('[data-viewer-range]') && viewer.querySelector('.image-viewport');
-  if (viewport) zoomViewerAt(viewport, Number(event.target.value));
-});
+// The + − 0 keys use the same zoom as the buttons, the wheel and the pinch.
 viewer.addEventListener('keydown', event => {
   const aa = window.collectorAa, viewport = viewer.querySelector('.image-viewport');
   if (!aa || !viewport || event.altKey || event.ctrlKey || event.metaKey) return;
-  const slider = event.target.matches?.('[data-viewer-range]');
-  if (event.target.closest('select, input, textarea') && !slider) return;
-  const delta = event.key === '+' || event.key === '=' ? 1 : event.key === '-' ? -1 :
-    slider && ['ArrowRight', 'ArrowUp'].includes(event.key) ? 1 : slider && ['ArrowLeft', 'ArrowDown'].includes(event.key) ? -1 : 0;
+  if (event.target.closest('select, input, textarea')) return;
+  const delta = event.key === '+' || event.key === '=' ? 1 : event.key === '-' ? -1 : 0;
   if (!delta && event.key !== '0') return;
   event.preventDefault();
   zoomViewerAt(viewport, delta ? aa.nextImageZoom(delta) : 100);
@@ -14404,20 +14868,13 @@ viewer.addEventListener('pointerup', endArtworkDrag);
 viewer.addEventListener('pointercancel', endArtworkDrag);
 viewer.addEventListener('lostpointercapture', endArtworkDrag);
 let lastViewerBox = 0;
-function syncViewerJump() {
-  const jump = viewer.querySelector('.viewer-jump');
-  const caption = viewer.querySelector('#viewer-title');
-  if (!jump || !caption) return;
-  const box = viewer.getBoundingClientRect();
-  const atCaption = viewer.scrollTop > 8 && (caption.getBoundingClientRect().top < box.top + box.height * .5 ||
-    viewer.scrollTop + viewer.clientHeight >= viewer.scrollHeight - 4);
-  // Keep the whole artwork above the caption arrow at the top of the box (golden ratio cap stays in CSS).
+function fitViewerBox() {   // fits the picture box to the screen (the caption is reached by plain scrolling)
   const viewport = viewer.querySelector('.image-viewport');
-  const bar = jump.closest('.viewer-jump-bar');
-  if (viewport) {
+  if (viewport?.getBoundingClientRect && viewer.getBoundingClientRect) {
+    const box = viewer.getBoundingClientRect();
     viewport.style.maxBlockSize = '';
     const room = viewer.clientHeight - (viewport.getBoundingClientRect().top - box.top + viewer.scrollTop) -
-      (bar.hidden ? 0 : bar.offsetHeight) - 8;
+      8;
     let limit = room > 0 && room < viewport.clientHeight ? Math.max(room, 140) : Infinity;
     // No empty bands: the box is never taller than the artwork at 100% (original ratio, no crop).
     const art = viewport.querySelector('img');
@@ -14430,12 +14887,7 @@ function syncViewerJump() {
     if (loaded) lastViewerBox = viewport.getBoundingClientRect().height;
   }
   if (viewport) fitViewerArtwork(viewport);
-  const fits = viewer.scrollHeight <= viewer.clientHeight + 4;
-  jump.closest('.viewer-jump-bar').hidden = fits;
-  jump.dataset.viewerJump = atCaption ? 'up' : 'down';
-  jump.setAttribute('aria-label', atCaption ? t('작품 이미지로 이동', 'Back to artwork') : t('캡션으로 이동', 'Go to caption'));
 }
-viewer.addEventListener('scroll', syncViewerJump, {passive: true});
 // ELSOL 2026-12-15 RESPONSIVE VIEWER: mark the page while the viewer is open (style.html stops the page scrolling, so
 // no page scrollbar shows beside the artwork; :has() does the same in newer browsers) and refit the artwork whenever
 // the window's size changes, so every work is fitted to the screen it is shown on.
@@ -14448,14 +14900,9 @@ window.addEventListener('resize', () => {
   const w = window.innerWidth, hgt = window.innerHeight;
   const barOnly = w === viewerResizeBase.w && Math.abs(hgt - viewerResizeBase.h) < 140;
   viewerResizeBase = {w, h: hgt};
-  if (viewer.open && !barOnly) syncViewerJump();
+  if (viewer.open && !barOnly) fitViewerBox();
   else if (viewer.open) { const viewport = viewer.querySelector('.image-viewport'); if (viewport) fitViewerArtwork(viewport); }
 });
-function jumpViewer(jump) {
-  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  if (jump.dataset.viewerJump === 'up') viewer.scrollTo?.({top: 0, behavior: reduce ? 'auto' : 'smooth'});
-  else byId('viewer-title')?.scrollIntoView?.({block: 'start', behavior: reduce ? 'auto' : 'smooth'});
-}
 document.addEventListener('input', event => {
   if (event.target.id === 'collection-query') {
     collectionView.query = event.target.value;
@@ -14506,13 +14953,14 @@ function announceSearchCount(field, delay) {
 function searchStatus(count, total, collections) {
   const status = byId('query-count');
   if (!status) return;
-  const filtered = Boolean(query.trim()) || kind !== 'all' || (active === 'collection' && (collectionScope !== 'all' || workSort !== 'default')) || countryScope !== 'all';
+  const filtered = Boolean(query.trim()) || kind !== 'all' || (active === 'collection' && (collectionScope !== 'all' || workSort !== 'default')) || countryScope !== 'all' || facetCount() > 0;
   const loadedOnly = total === null && /^[\u3131-\u314e\s]+$/.test(query.trim());
   status.textContent = total === null
-    ? (query.trim() ? t('검색 결과 ' + count + '점', count + (count === 1 ? ' result' : ' results')) +
+    ? (query.trim() || facetCount() ? t('검색 결과 ' + count + (feedType === 'works' ? '점' : '건'), count + (count === 1 ? ' result' : ' results')) +
       (loadedOnly ? t(' · 초성은 이 화면에 불러온 공개 작품 안에서 찾습니다', ' · Initials search the public works already loaded here') : '') : '')
     : filtered ? t('검색 결과 ' + count + '점 · 전체 ' + total + '점', count + ' of ' + total + ' works')
       : t('전체 ' + total + '점', total + (total === 1 ? ' work' : ' works'));
+  refreshFacets();
   const reset = main.querySelector('[data-search-action="reset"]');
   if (reset) reset.hidden = !filtered;
   const box = byId('collection-matches');
@@ -14565,12 +15013,19 @@ function searchClick(event) {
     runSearch(true);
     field.focus({preventScroll: true});
   }
+  if (action === 'filter') {
+    filterOpen = !filterOpen;
+    const box = byId('cs-filters');
+    if (box) box.hidden = !filterOpen;
+    control.setAttribute('aria-expanded', String(filterOpen));
+  }
   if (action === 'reset') {
     query = '';
     kind = 'all';
     collectionScope = 'all';
     workSort = 'default';
     countryScope = 'all';
+    clearFacets();
     runSearchSoon.cancel?.();
     render(false);
     if (active === 'cosmos') void loadFeed();
@@ -14774,6 +15229,13 @@ document.addEventListener('change', event => {
   const control = event.target;
   if (control.id === 'admin-jump' && isAdminRole()) { adminView = {tab: control.value, uid: ''}; adminSearch = ''; render(true); return; }
   if (control.id === 'kind') { kind = control.value; updateResults(); announceSearchCount(byId('query'), 250); }
+  if (control.id === 'pdf-bio') { pdfWithBio = control.checked; return; }
+  if (control.dataset?.facet && Object.hasOwn(facet, control.dataset.facet)) {
+    facet[control.dataset.facet] = control.value;
+    updateResults();
+    if (active === 'cosmos' && feedCursor && facetCount() && feedState !== 'loading') void loadFeed(true, true);
+    announceSearchCount(byId('query'), 250);
+  }
   if (control.id === 'country-scope') {
     countryScope = control.value;
     if (active === 'cosmos') void loadFeed(); else updateResults();
@@ -15109,7 +15571,7 @@ if (connectedAuth.capabilities.session) {
     login: ['로그인', 'Log In'], create: ['내 컬렉션 만들기', 'Create My Collection'], explore: ['컬렉션 경험하기', 'Explore Collections'],
     one: ['예술의 가능성은 무한하다', 'The possibilities of art are limitless'],
     privacy: ['개인정보처리방침', 'Privacy Policy'], terms: ['이용약관', 'Terms of Service'], support: ['고객 지원', 'Support'], notice: ['정책 개정 안내', 'Policy notice'],
-    home: ['← 처음으로', '← Home'], language: ['언어', 'Language'], info: ['안내', 'Information']
+    home: ['처음 화면으로 돌아가기', 'Back to the first screen'], language: ['언어', 'Language'], info: ['안내', 'Information']
   };
   const one = key => t(...TEXT[key]);
   const both = key => mode === 'KREN'
@@ -15136,9 +15598,9 @@ if (connectedAuth.capabilities.session) {
       '<div class="eg-tools"><div class="eg-aa"></div><div class="eg-langs" role="group" aria-label="' + h(one('language')) + '">' +
       [['KR', 'KR'], ['EN', 'EN'], ['KREN', 'KREN']].map(([key, text]) => '<button type="button" data-lang="' + key + '" aria-pressed="' + (mode === key) + '">' + text + '</button>').join('') +
       '</div></div><p class="eg-one">' + both('one') + '</p><nav class="eg-links" aria-label="' + h(one('info')) + '">' +
-      link('privacy', 'privacy') + link('terms', 'terms') + link('support', 'support') + link('notice', 'notice') + '</nav></div>';
+      link('privacy', 'privacy') + link('terms', 'terms') + link('support', 'support') + link('notice', 'notice') + '<button type="button" class="contrast-toggle" data-aa-contrast aria-pressed="' + Boolean(window.collectorAa?.contrast) + '">' + h(t('고대비 화면', 'High contrast')) + '</button></nav></div>';
     if (aa) gate.querySelector('.eg-aa').append(aa);
-    if (homeButton) homeButton.textContent = one('home');
+    if (homeButton) { homeButton.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'; homeButton.setAttribute('aria-label', one('home')); }
     if (focused) gate.querySelector('[data-lang="' + focused + '"], [data-entry-action="' + focused + '"]')?.focus({preventScroll: true});
   }
   function lock(on) {                                 // nothing behind the first screen can be reached or read out

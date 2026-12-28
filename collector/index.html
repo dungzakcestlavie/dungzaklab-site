@@ -6,7 +6,7 @@
 <script>/* ELSOL 2026-12-25: the domain sends /collector/<name>/ to ?c=<name> (personal addresses). The policy pages have such addresses too; go on to the document. */
 (function(){try{var c=/^\?c=(privacy|terms|support|subscription|delete-account|accessibility|notice)(?:&|$)/.exec(location.search);
 if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/index.html');}catch(e){}})();</script>
-<meta name="theme-color" content="#F3EDDE">
+<meta name="theme-color" content="#F5F3ED">
 <meta name="robots" content="index,follow">
 <script>/* ELSOL 2026-12-14 SEO policy: only the public Collector introduction (/collector/ with no query) is indexable.
    Collector pages (?c=, ?p=, shared work links) and every member screen stay noindex until an explicit search-consent feature exists. */
@@ -69,7 +69,7 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
     --bio-scale: 1;
     --image-scale: 1;
     /* ELSOL 2026-12-27 gallery colour tokens (first screen; one source for web, iOS and Android) */
-    --gallery-slate: #30475A; --gallery-paper: #FFFCF5; --gallery-plum: #75505F; --gallery-white: #FFF9EE; --gallery-gold: #B89A56;
+    --gallery-slate: #254B60; --gallery-paper: #FCFBF8; --gallery-plum: #75505F; --gallery-white: #FFF9EE; --gallery-gold: #C9AD76;
     color-scheme: light;
     font-size: calc(100% * var(--ui-scale));
     scroll-behavior: auto;
@@ -1651,9 +1651,9 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
     main .panel:has(.feed-grid) { padding-inline: 10px; } }
   @media (max-width: 767.98px) { html:is([data-text-scale="200"], [data-text-scale="300"], [data-text-scale="400"]) main .feed-grid { grid-template-columns: minmax(0, 1fr); } }
   @media (min-width: 768px) { html:is([data-text-scale="200"], [data-text-scale="300"]) main .feed-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    html[data-text-scale="400"] main .feed-grid { grid-template-columns: minmax(0, 1fr); } }
+    html:is([data-text-scale="300"], [data-text-scale="400"]) main .feed-grid { grid-template-columns: minmax(0, 1fr); } }
   @media (min-width: 1100px) { html[data-text-scale="200"] main .feed-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    html[data-text-scale="400"] main .feed-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    html:is([data-text-scale="300"], [data-text-scale="400"]) main .feed-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .sr-only { position: absolute !important; inline-size: 1px; block-size: 1px; margin: -1px; padding: 0; overflow: hidden;
     clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
   main h2[data-sr-focus]:focus { outline: none; }
@@ -1738,14 +1738,14 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
   }
   /* Aa 400%: the field wraps instead of overflowing — magnifier + text on the first row, × and the search button
      on the second; the magnifier and × keep a fixed 28/48px so the typed text keeps the room. */
-  :root[data-text-scale="400"] main .archive-search:not(#elsol-specificity) {
+  :root:is([data-text-scale="300"], [data-text-scale="400"]) main .archive-search:not(#elsol-specificity) {
     flex-wrap: wrap; row-gap: .35rem; padding: min(.4rem, 8px) min(.5rem, 10px); }
-  :root[data-text-scale="400"] main .archive-search__icon { inline-size: 28px; block-size: 28px; }
-  :root[data-text-scale="400"] main .archive-search .archive-search__input:not(#elsol-specificity) {
+  :root:is([data-text-scale="300"], [data-text-scale="400"]) main .archive-search__icon { inline-size: 28px; block-size: 28px; }
+  :root:is([data-text-scale="300"], [data-text-scale="400"]) main .archive-search .archive-search__input:not(#elsol-specificity) {
     flex: 1 1 calc(100% - 40px); }
-  :root[data-text-scale="400"] main .archive-search .archive-search__clear:not(#elsol-specificity) {
+  :root:is([data-text-scale="300"], [data-text-scale="400"]) main .archive-search .archive-search__clear:not(#elsol-specificity) {
     inline-size: 48px; block-size: 48px; min-width: 48px; min-height: 48px; font-size: 32px; }
-  :root[data-text-scale="400"] main .archive-search .archive-search__submit:not(#elsol-specificity) {
+  :root:is([data-text-scale="300"], [data-text-scale="400"]) main .archive-search .archive-search__submit:not(#elsol-specificity) {
     flex: 1 1 auto; min-width: 0; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
   :root[data-contrast="true"] main .archive-search:not(#elsol-specificity) { background: #000; border: 2px solid #fff; }
   :root[data-contrast="true"] main .archive-search:not(#elsol-specificity):focus-within { border-color: #FFD75E; box-shadow: 0 0 0 3px #FFD75E; }
@@ -2010,7 +2010,7 @@ if(c&&location.pathname==='/collector/')location.replace('/collector/'+c[1]+'/in
   main small { overflow-wrap: anywhere; min-inline-size: 0; }
   /* 300–400%: the space inside a button stays as it is at 100%, so the words keep the width of the screen */
   html:root:is([data-text-scale="300"], [data-text-scale="400"]) :is(main, #nav, .md, .cq-sheet) :is(button, .button, summary, select):not(#elsol-specificity):not(#elsol-form) { padding-inline: 12px; }
-  html:root[data-text-scale="400"] main select:not(#elsol-specificity):not(#elsol-form) { padding-inline: 6px; }
+  html:root:is([data-text-scale="300"], [data-text-scale="400"]) main select:not(#elsol-specificity):not(#elsol-form) { padding-inline: 6px; }
 </style>
 
 <style>
@@ -2725,24 +2725,24 @@ main .long-list > .art-card { content-visibility: auto; contain-intrinsic-size: 
 <style>
 /* ELSOL 2026-12-28 · COLLECTOR DESIGN SYSTEM (대표 지시: 첫 로그인 화면 = Golden Design Baseline).
    Loaded last. One ground, one button, one tab, one line; every colour comes from the tokens below.
-     ivory #F3EDDE ground · deep blue #30475A main button and selected state · antique gold #B89A56 brand line
-     · muted burgundy #75505F "컬렉션 경험하기" · text #243444 (10.7:1) / #4B5966 (6.1:1) / gold text #72541A (5.9:1).
+     ivory #F5F3ED ground · deep blue #254B60 main button and selected state · gold #C9AD76 brand line
+     · muted burgundy #75505F "컬렉션 경험하기" · text #20252B (10.7:1) / #4B5966 (6.1:1) / gold text #72541A (5.9:1).
    Only tokens change in high contrast (black, white, #FFDC70). Text in rem follows Aa 100–400%; frames stay in px. */
 :root:not([data-contrast="true"]) {
-  --page: #F3EDDE; --surface: #FBF8F0; --surface-raised: #F8F3E6; --ink: #243444; --muted: #4B5966; --accent: #30475A;
-  --antique-gold: #72541A; --active-gold: #30475A; --active-ink: #FFF9EE; --line: #DDD3BA; --control-line: #A08A5A; --focus: #72541A;
-  --field-label: #243444; --field-ink: #243444; --support-ink: #4B5966; --field-surface: #FFFDF8; --field-border: #8F7A4C;
-  --artwork-cta-fill: #30475A; --artwork-cta-ink: #FFF9EE; --navy: #30475A; --navy-hover: #263A4B; --gold-bright: #FFF9EE; --gold-line: #30475A;
-  --cf-ivory: #F3EDDE; --cf-navy: #30475A; --cf-gold: #30475A; --cf-gold-bright: #FFF9EE; --cf-gold-ink: #30475A; --cf-line: #A08A5A;
-  --cf-box: #FFFDF8; --cf-hint-ink: #4B5966; --cc-emerald: #30475A; --cc-emerald-ink: #30475A;
+  --page: #F5F3ED; --surface: #FCFBF8; --surface-raised: #F9F7F2; --ink: #20252B; --muted: #4B5966; --accent: #254B60;
+  --antique-gold: #72541A; --active-gold: #254B60; --active-ink: #FFF9EE; --line: #DEDACF; --control-line: #94804F; --focus: #72541A;
+  --field-label: #20252B; --field-ink: #20252B; --support-ink: #4B5966; --field-surface: #FFFDF8; --field-border: #8F7A4C;
+  --artwork-cta-fill: #254B60; --artwork-cta-ink: #FFF9EE; --navy: #254B60; --navy-hover: #1B3A4C; --gold-bright: #FFF9EE; --gold-line: #254B60;
+  --cf-ivory: #F5F3ED; --cf-navy: #254B60; --cf-gold: #254B60; --cf-gold-bright: #FFF9EE; --cf-gold-ink: #254B60; --cf-line: #94804F;
+  --cf-box: #FFFDF8; --cf-hint-ink: #4B5966; --cc-emerald: #254B60; --cc-emerald-ink: #254B60;
 }
 :root { --radius: 14px; --button: max(48px, 2.75rem); }
 
 /* ---- buttons ---- */
 html:root:not([data-contrast="true"]) :is(button, .button):hover { border-color: var(--accent); }
-html:root :is(#main, #account, .page-foot) :is(button, .button):not(.art-open, .collection-open, .archive-search__submit, .archive-search__clear, .cc-back) { border-radius: var(--radius); box-shadow: none; }
-html:root:not([data-contrast="true"]) :is(button, .button):is(.primary, .active, [aria-current="page"], [aria-pressed="true"]):not(#elsol-specificity) { background: #30475A; border-color: #30475A; color: #FFF9EE; }
-html:root:not([data-contrast="true"]) :is(button, .button):is(.primary, .active, [aria-current="page"], [aria-pressed="true"]):not(#elsol-specificity):hover { background: #263A4B; }
+html:root :is(#main, #account) :is(button, .button):not(.art-open, .collection-open, .archive-search__submit, .archive-search__clear, .cc-back) { border-radius: var(--radius); box-shadow: none; }
+html:root:not([data-contrast="true"]) :is(button, .button):is(.primary, .active, [aria-current="page"], [aria-pressed="true"]):not(#elsol-specificity) { background: #254B60; border-color: #254B60; color: #FFF9EE; }
+html:root:not([data-contrast="true"]) :is(button, .button):is(.primary, .active, [aria-current="page"], [aria-pressed="true"]):not(#elsol-specificity):hover { background: #1B3A4C; }
 .hero, .panel, .art-card, dialog { border-radius: var(--radius); }
 .notice { border-inline-start: 2px solid var(--control-line); border-radius: 0; background: transparent; color: var(--muted); padding: 2px 0 2px 12px; }
 h1, h2, h3 { font-family: inherit; }
@@ -2755,50 +2755,50 @@ main h2[data-sr-focus]:focus-visible { outline: none; }
 html:root .masthead:not(#elsol-specificity) { padding: max(8px, env(safe-area-inset-top)) 0 8px; border-bottom: 1px solid var(--line); }
 html:root .masthead > .shell:not(#elsol-specificity) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 html:root .masthead .edition-title:not(#elsol-specificity) { flex: 1 1 auto; min-inline-size: 0; padding: 0; text-align: start; }
-html:root .masthead .edition-title h1:not(#elsol-specificity) { font-family: "Collector Bodoni", "Bodoni Moda", Georgia, serif; font-size: min(1.1875rem, 9vw); font-weight: 700; line-height: 1.2; letter-spacing: .06em; color: #72541A; }
+html:root .masthead .edition-title h1:not(#elsol-specificity) { font-family: "Collector Bodoni", "Bodoni Moda", Georgia, serif; font-size: min(1.3125rem, 9vw); font-weight: 700; line-height: 1.2; letter-spacing: .06em; color: #72541A; }
 html:root .masthead #collector-home-reset { min-height: 44px; text-align: start; }
 html:root:not([data-contrast="true"]) .masthead #collector-home-reset { color: #72541A; }
 html:root .masthead #account { flex: 0 1 auto; min-inline-size: 0; }
 html:root .masthead #account:empty { display: none; }
 html:root .masthead #account .actions { margin: 0; justify-content: flex-end; }
-html:root .masthead #account .actions > button:not(#elsol-specificity) { min-height: 44px; padding: 6px 16px; border: 1px solid #30475A; border-radius: var(--radius); font-size: 1rem; font-weight: 700; letter-spacing: 0; }
-html:root:not([data-contrast="true"]) .masthead #account .actions > button:not(#elsol-specificity) { background: #30475A; color: #FFF9EE; }
+html:root .masthead #account .actions > button:not(#elsol-specificity) { min-height: 44px; padding: 6px 16px; border: 1px solid #254B60; border-radius: var(--radius); font-size: 1rem; font-weight: 700; letter-spacing: 0; }
+html:root:not([data-contrast="true"]) .masthead #account .actions > button:not(#elsol-specificity) { background: #254B60; color: #FFF9EE; }
 html:root .header-controls:not(#elsol-specificity) { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
 html:root .masthead .languages { display: flex; flex-wrap: wrap; gap: 2px; justify-content: flex-start; }
-html:root .languages > button:not(#elsol-specificity) { min-height: 44px; min-width: 44px; padding: 4px 12px; border: 0; border-radius: var(--radius); background: transparent; color: var(--muted); font-size: .9375rem; font-weight: 600; }
+html:root .languages > button:not(#elsol-specificity) { min-height: 44px; min-width: 44px; padding: 4px 12px; border: 0; border-radius: var(--radius); background: transparent; color: var(--muted); font-size: 1rem; font-weight: 600; }
 html:root .languages > button[aria-pressed="true"]:not(#elsol-specificity) { font-weight: 700; text-decoration: none; }
-html:root:not([data-contrast="true"]) .languages > button:not([aria-pressed="true"]):not(#elsol-specificity):hover { background: #FBF8F0; }
+html:root:not([data-contrast="true"]) .languages > button:not([aria-pressed="true"]):not(#elsol-specificity):hover { background: #FCFBF8; }
 html:root .aa-settings > summary:not(#elsol-specificity):not(#elsol-b) { display: inline-flex; inline-size: auto; min-height: 44px; min-inline-size: 48px; padding: 4px 14px; gap: 6px; border: 1px solid var(--control-line); border-radius: var(--radius); background: transparent; color: var(--accent); font-size: 1rem; font-weight: 700; justify-content: center; }
 html:root .header-controls .aa-settings > summary .aa-mark { font-size: inherit; }
 html:root .entry-home:not(#elsol-specificity) { flex: none; inline-size: 44px; min-inline-size: 44px; min-height: 44px; padding: 0; margin-inline-start: -10px; border: 0; background: transparent; color: var(--accent); display: inline-flex; align-items: center; justify-content: center; }
 html:root .entry-home[hidden]:not(#elsol-specificity) { display: none; }
 @media (min-width: 720px) {
-  html:not([data-text-scale="200"], [data-text-scale="400"]) .header-controls:not(#elsol-specificity) { flex: 0 1 auto; order: 1; }
-  html:not([data-text-scale="200"], [data-text-scale="400"]) .masthead #account { order: 2; }
-  html:root .masthead .edition-title h1:not(#elsol-specificity) { font-size: min(1.375rem, 6vw); }
+  html:not([data-text-scale="200"], [data-text-scale="300"], [data-text-scale="400"]) .header-controls:not(#elsol-specificity) { flex: 0 1 auto; order: 1; }
+  html:not([data-text-scale="200"], [data-text-scale="300"], [data-text-scale="400"]) .masthead #account { order: 2; }
+  html:root .masthead .edition-title h1:not(#elsol-specificity) { font-size: min(1.5125rem, 6.6vw); }
 }
 /* signed in: own name (opens the menu) and My Collection */
 html:root .collector-name:not(#elsol-specificity) { flex: 0 1 auto; min-inline-size: 0; margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; text-align: end; }
 html:root .collector-name[hidden]:not(#elsol-specificity) { display: none; }
 html:root .collector-name .collector-name-text:not(#elsol-specificity):not(#elsol-name) { font-family: inherit; font-size: 1rem; font-weight: 700; letter-spacing: 0; padding: 6px 8px; -webkit-text-stroke: 0; }
-html:root:not([data-contrast="true"]) .collector-name .collector-name-text:not(#elsol-specificity):not(#elsol-name) { color: #30475A !important; }
+html:root:not([data-contrast="true"]) .collector-name .collector-name-text:not(#elsol-specificity):not(#elsol-name) { color: #254B60 !important; }
 html:root .collector-name .collector-name-text:not(#elsol-specificity):not(#elsol-name)::after { content: none; }
 html:root .collector-name .my-archive:not(#elsol-specificity), html:root .manage-page .manage-my-archive:not(#elsol-specificity) { min-height: 44px; padding: 6px 16px; border-radius: var(--radius); font-size: 1rem; font-weight: 700; letter-spacing: 0; }
-html:root:not([data-contrast="true"]) :is(.collector-name .my-archive, .manage-page .manage-my-archive):not(#elsol-specificity) { background: #30475A; border-color: #30475A; color: #FFF9EE; }
+html:root:not([data-contrast="true"]) :is(.collector-name .my-archive, .manage-page .manage-my-archive):not(#elsol-specificity) { background: #254B60; border-color: #254B60; color: #FFF9EE; }
 .preparation { padding-block: 8px; }
 
 /* ---- main menu: three equal tabs, only the selected one is filled ---- */
 html:root nav:not(#elsol-specificity) { margin-block: 10px 4px; padding: 0; }
 html:root #nav:not(#elsol-specificity) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding-block: 0; align-items: stretch; }
 html:root #nav > button:not(#elsol-specificity) { min-inline-size: 0; min-height: var(--button); padding: 6px 4px; border: 1px solid var(--line); border-radius: var(--radius); font-family: inherit; font-size: 1.0625rem; font-weight: 650; letter-spacing: 0; line-height: 1.25; }
-html:root:not([data-contrast="true"]) #nav > button:not(#elsol-specificity) { background: transparent; color: #30475A; border-color: #CFC2A0; }
-html:root:not([data-contrast="true"]) #nav > button:not(#elsol-specificity):hover { background: #FBF8F0; }
-html:root:not([data-contrast="true"]) #nav > button[aria-current="page"]:not(#elsol-specificity) { background: #30475A; border-color: #30475A; color: #FFF9EE; font-weight: 700; }
+html:root:not([data-contrast="true"]) #nav > button:not(#elsol-specificity) { background: transparent; color: #254B60; border-color: #CFC8B6; }
+html:root:not([data-contrast="true"]) #nav > button:not(#elsol-specificity):hover { background: #FCFBF8; }
+html:root:not([data-contrast="true"]) #nav > button[aria-current="page"]:not(#elsol-specificity) { background: #254B60; border-color: #254B60; color: #FFF9EE; font-weight: 700; }
 html:root #nav > .nav-break { display: none; }
 html:root #nav > a.collector-link:not(#elsol-specificity) { grid-column: 1 / -1; justify-self: start; min-height: 44px; min-inline-size: 0; padding: 4px 2px; border: 0; border-radius: 0; background: transparent; font-family: inherit; font-size: 1rem; font-weight: 600; letter-spacing: 0; text-decoration: underline; text-underline-offset: 4px; }
-html:root:not([data-contrast="true"]) #nav > a.collector-link:not(#elsol-specificity) { background: transparent; color: #30475A; }
-html:is([data-text-scale="200"], [data-text-scale="400"]):root #nav:not(#elsol-specificity) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr)); }
-html[data-mode="KREN"]:root #nav > button:not(#elsol-specificity) { font-size: .875rem; padding-inline: 2px; }
+html:root:not([data-contrast="true"]) #nav > a.collector-link:not(#elsol-specificity) { background: transparent; color: #254B60; }
+html:is([data-text-scale="200"], [data-text-scale="300"], [data-text-scale="400"]):root #nav:not(#elsol-specificity) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr)); }
+html[data-mode="KREN"]:root #nav > button:not(#elsol-specificity) { font-size: .9375rem; padding-inline: 2px; }
 html:root main:not(#elsol-specificity) { padding-block: 8px 16px; }
 
 /* ---- COSMOS and lists: tabs · one search · filter ---- */
@@ -2808,9 +2808,9 @@ html main .cosmos-toolbar:not(#elsol-specificity) { display: grid; gap: 6px; pad
 html:root main .cosmos-tabs:not(#elsol-specificity) { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 0; }
 html:root main .cosmos-tabs > button:not(#elsol-specificity) { min-height: 44px; min-inline-size: 0; padding: 4px 0; border: 0; border-radius: 0; background: transparent; font-size: 1rem; font-weight: 600; }
 html:root:not([data-contrast="true"]) main .cosmos-tabs > button:not(#elsol-specificity) { color: #4B5966; background: transparent; }
-html:root main .cosmos-tabs > button[aria-pressed="true"]:not(#elsol-specificity) { font-weight: 800; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 7px; text-decoration-color: #B89A56; }
-html:root:not([data-contrast="true"]) main .cosmos-tabs > button[aria-pressed="true"]:not(#elsol-specificity):not(#elsol-b) { color: #30475A; background: transparent; }
-html:root main a.cosmos-site-link:not(#elsol-specificity) { display: inline-block; min-height: 0; padding: 10px 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--muted); font-size: .9375rem; font-weight: 500; text-align: start; text-decoration: underline; text-underline-offset: 4px; }
+html:root main .cosmos-tabs > button[aria-pressed="true"]:not(#elsol-specificity) { font-weight: 800; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 7px; text-decoration-color: #C9AD76; }
+html:root:not([data-contrast="true"]) main .cosmos-tabs > button[aria-pressed="true"]:not(#elsol-specificity):not(#elsol-b) { color: #254B60; background: transparent; }
+html:root main a.cosmos-site-link:not(#elsol-specificity) { display: inline-block; min-height: 0; padding: 10px 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--muted); font-size: 1rem; font-weight: 500; text-align: start; text-decoration: underline; text-underline-offset: 4px; }
 html:root[data-contrast="true"] main a.cosmos-site-link:not(#elsol-specificity) { color: #FFDC70; background: #000; }
 html main .collector-search.form-grid:not(#elsol-specificity) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px; margin: 0; }
 html main .collector-search.form-grid:not(#elsol-specificity):not(:has(.cs-filter)) { grid-template-columns: minmax(0, 1fr); }
@@ -2823,18 +2823,18 @@ html:root main .archive-search :is(.archive-search__submit, .archive-search__cle
 html:root main .archive-search__input:placeholder-shown ~ .archive-search__clear:not(#elsol-specificity) { display: none; }
 html:root main .archive-search__icon:not(#elsol-specificity) { inline-size: 22px; block-size: 22px; color: inherit; }
 html:root main .cs-filter:not(#elsol-specificity) { min-height: var(--button); padding: 4px 14px; gap: 6px; border: 1px solid var(--field-border); background: transparent; color: var(--accent); font-size: 1rem; font-weight: 650; flex-wrap: wrap; }
-html:root:not([data-contrast="true"]) main .cs-filter[aria-expanded="true"]:not(#elsol-specificity) { background: #FBF8F0; border-color: #30475A; }
+html:root:not([data-contrast="true"]) main .cs-filter[aria-expanded="true"]:not(#elsol-specificity) { background: #FCFBF8; border-color: #254B60; }
 .cs-filter > svg { flex: none; }
 .cs-filter-count { min-inline-size: 1.5em; padding: 0 .4em; border-radius: 999px; background: var(--accent); color: var(--surface); font-size: .875rem; line-height: 1.6; text-align: center; }
 html:root main .cs-selects:not(#elsol-specificity) { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
 html:root main .cs-selects[hidden]:not(#elsol-specificity) { display: none; }
-html:root main .cs-selects > label:not(#elsol-specificity) { gap: 4px; font-size: .9375rem; }
+html:root main .cs-selects > label:not(#elsol-specificity) { gap: 4px; font-size: 1rem; }
 html:root main .cs-selects select:not(#elsol-specificity) { min-height: 48px; padding: 6px 10px; border-radius: 12px; font-size: 1rem; }
-html:is([data-text-scale="200"], [data-text-scale="400"]) main .collector-search.form-grid:not(#elsol-specificity) { grid-template-columns: minmax(0, 1fr); }
-html:is([data-text-scale="200"], [data-text-scale="400"]):root main .cs-filter:not(#elsol-specificity) { justify-self: start; }
+html:is([data-text-scale="200"], [data-text-scale="300"], [data-text-scale="400"]) main .collector-search.form-grid:not(#elsol-specificity) { grid-template-columns: minmax(0, 1fr); }
+html:is([data-text-scale="200"], [data-text-scale="300"], [data-text-scale="400"]):root main .cs-filter:not(#elsol-specificity) { justify-self: start; }
 html:root main .cs-status:not(#elsol-specificity) { margin: 6px 0 0; min-height: 0; gap: 4px 14px; }
-main .cs-count, html:root:not([data-contrast="true"]) main .cs-count { color: var(--muted); font-size: .9375rem; font-weight: 500; }
-html:root main :is(.cs-status .cs-reset, .cs-matches .cs-chip):not(#elsol-specificity) { min-height: 44px; padding: 4px 12px; border: 1px solid var(--control-line); border-radius: var(--radius); background: transparent; color: var(--accent); font-size: .9375rem; }
+main .cs-count, html:root:not([data-contrast="true"]) main .cs-count { color: var(--muted); font-size: 1rem; font-weight: 500; }
+html:root main :is(.cs-status .cs-reset, .cs-matches .cs-chip):not(#elsol-specificity) { min-height: 48px; padding: 4px 12px; border: 1px solid var(--control-line); border-radius: var(--radius); background: transparent; color: var(--accent); font-size: 1rem; }
 main .cs-matches { margin-block-end: 0; }
 .cosmos-scope { font-size: 1.25rem; }
 html main #results { margin-block-start: 10px; }
@@ -2843,7 +2843,7 @@ html main #results { margin-block-start: 10px; }
 html main .feed-grid { gap: 20px 14px; }
 html main .feed-grid > .art-card:not(#elsol-specificity) { border: 0; border-radius: 0; background: transparent; overflow: visible; }
 html:root[data-contrast="true"] main .feed-grid > .art-card:not(#elsol-specificity) { border: 1px solid #fff; }
-html main .feed-grid > .art-card > :is(.art-open, .card-picture):not(#elsol-specificity) { position: relative; display: block; inline-size: 100%; block-size: auto; aspect-ratio: 1 / 1; padding: 0; border: 0; border-radius: 4px; background: #EBE3CF; overflow: hidden; }
+html main .feed-grid > .art-card > :is(.art-open, .card-picture):not(#elsol-specificity) { position: relative; display: block; inline-size: 100%; block-size: auto; aspect-ratio: 1 / 1; padding: 0; border: 0; border-radius: 4px; background: #EBE8DF; overflow: hidden; }
 html[data-contrast="true"] main .feed-grid > .art-card > :is(.art-open, .card-picture):not(#elsol-specificity):not(#elsol-b) { background: #000; }
 /* the whole picture in its own proportions (Zero-Crop) */
 html main .feed-grid > .art-card > :is(.art-open, .card-picture):not(#elsol-specificity) > img { position: absolute; inset: 0; display: block; inline-size: 100%; block-size: 100%; max-height: none; aspect-ratio: auto; object-fit: contain; background: transparent; border-radius: 0; }
@@ -2851,10 +2851,10 @@ html main .feed-grid > .art-card > :is(.art-open, .card-picture):not(#elsol-spec
 html[data-contrast="true"] .no-picture { color: #FFDC70; }
 html main .feed-grid > .art-card > :is(h3, p, .actions):not(#elsol-specificity) { padding-inline: 0; }
 html main .feed-grid > .art-card > h3:not(#elsol-specificity) { padding-block-start: 8px; color: var(--ink); font-size: 1.0625rem; font-weight: 700; line-height: 1.35; }
-html main .feed-grid > .art-card > p:not(#elsol-specificity) { padding-block-start: 2px; color: var(--muted); font-size: .9375rem; }
+html main .feed-grid > .art-card > p:not(#elsol-specificity) { padding-block-start: 2px; color: var(--muted); font-size: 1rem; }
 html main .feed-grid > .art-card > .actions:not(#elsol-specificity) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding-block: 10px 0; margin-top: auto; }
-html main .feed-grid > .art-card > .actions > :is(button, .button):not(#elsol-specificity) { inline-size: 100%; min-height: 44px; padding: 6px 8px; border: 1px solid var(--control-line); font-size: .9375rem; font-weight: 600; background: transparent; color: var(--accent); }
-html:root:not([data-contrast="true"]) main .feed-grid > .directory-card > .actions > [data-action="directory-works"]:not(#elsol-specificity) { background: #30475A; border-color: #30475A; color: #FFF9EE; }
+html main .feed-grid > .art-card > .actions > :is(button, .button):not(#elsol-specificity) { inline-size: 100%; min-height: 48px; padding: 6px 8px; border: 1px solid var(--control-line); font-size: 1rem; font-weight: 600; background: transparent; color: var(--accent); }
+html:root:not([data-contrast="true"]) main .feed-grid > .directory-card > .actions > [data-action="directory-works"]:not(#elsol-specificity) { background: #254B60; border-color: #254B60; color: #FFF9EE; }
 @media (min-width: 1100px) { html main .feed-grid > .directory-card > .actions:not(#elsol-specificity) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); } }
 #feed-controls { justify-content: center; margin-block-start: 20px; }
 /* larger text: three columns become two and one, by the room a name needs */
@@ -2863,56 +2863,53 @@ html:root:not([data-contrast="true"]) main .feed-grid > .directory-card > .actio
 /* ---- panels, forms and other pages ---- */
 html main .panel:not(.cosmos-panel):not(#elsol-specificity) { padding: 0; border: 0; border-radius: 0; background: transparent; }
 main .panel > h2, #main > .panel > h2, main .hero h2, .artwork-registration > h2 { font-size: 1.5rem !important; font-weight: 700; color: var(--accent); }
-html:root:not([data-contrast="true"]) :is(#home-collection, #home-cosmos) > .actions > button:not(#elsol-specificity) { min-height: 48px; padding: 6px 18px; border-radius: var(--radius); background: transparent; border: 1px solid #A08A5A; color: #30475A; font-family: inherit; font-size: 1.0625rem; font-weight: 650; letter-spacing: 0; }
-html:root:not([data-contrast="true"]) #home-cosmos > .actions > button[data-id="cosmos"]:not(#elsol-specificity), html:root:not([data-contrast="true"]) #home-collection > .actions > button[data-id="collection"]:not(#elsol-specificity) { background: #30475A; border-color: #30475A; color: #FFF9EE; }
+html:root:not([data-contrast="true"]) :is(#home-collection, #home-cosmos) > .actions > button:not(#elsol-specificity) { min-height: 48px; padding: 6px 18px; border-radius: var(--radius); background: transparent; border: 1px solid #94804F; color: #254B60; font-family: inherit; font-size: 1.0625rem; font-weight: 650; letter-spacing: 0; }
+html:root:not([data-contrast="true"]) #home-cosmos > .actions > button[data-id="cosmos"]:not(#elsol-specificity), html:root:not([data-contrast="true"]) #home-collection > .actions > button[data-id="collection"]:not(#elsol-specificity) { background: #254B60; border-color: #254B60; color: #FFF9EE; }
 :root:not([data-contrast="true"]) .cosmos-tagline { color: #72541A; font-weight: 500; }
 html:root :is(input:not([type="checkbox"], [type="radio"], [type="range"], .archive-search__input), select, textarea) { border-radius: 12px; }
-html:root:not([data-contrast="true"]) .collections-page .cc-toolbar > button:not(#elsol-specificity) { background: transparent; border: 1px solid #A08A5A; box-shadow: none; }
-html:root:not([data-contrast="true"]) .collections-page .cc-toolbar > .cc-primary:not(#elsol-specificity), html:root:not([data-contrast="true"]) .collections-page .cc-toolbar > .cc-primary:not(#elsol-specificity):hover { background: #30475A; border-color: #30475A; color: #FFF9EE; box-shadow: none; }
+html:root:not([data-contrast="true"]) .collections-page .cc-toolbar > button:not(#elsol-specificity) { background: transparent; border: 1px solid #94804F; box-shadow: none; }
+html:root:not([data-contrast="true"]) .collections-page .cc-toolbar > .cc-primary:not(#elsol-specificity), html:root:not([data-contrast="true"]) .collections-page .cc-toolbar > .cc-primary:not(#elsol-specificity):hover { background: #254B60; border-color: #254B60; color: #FFF9EE; box-shadow: none; }
 html .collections-page .cc-toolbar > button:not(#elsol-specificity), html .collections-page .cc-toolbar > .cc-primary:not(#elsol-specificity) { border-radius: var(--radius); font-size: 1rem; min-height: 48px; }
 html .collections-page .cc-tools > .cc-tool:not(#elsol-specificity) { border-radius: var(--radius); }
 .collection-open { border-color: var(--line); }
-.collection-cover { background: #EBE3CF; } .collection-cover-empty { color: #72541A; }
+.collection-cover { background: #EBE8DF; } .collection-cover-empty { color: #72541A; }
 html[data-contrast="true"] .collection-cover { background: #000; }
 main .pdf-pick { border-block-end: 1px solid var(--line); }
-.page-foot { display: flex; justify-content: flex-end; border-top: 0; padding-block: 4px max(12px, env(safe-area-inset-bottom)); }
-html:root .contrast-toggle:not(#elsol-specificity):not(#elsol-b) { display: inline-flex; inline-size: auto; min-height: 44px; padding: 4px 8px; border: 0; background: transparent; color: var(--muted); font-size: .9375rem; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
-html:root[data-contrast="true"] .contrast-toggle:not(#elsol-specificity):not(#elsol-b) { color: #FFDC70; background: #000; }
 
 /* ---- menu, account, QR and administration: the same paper and ink ---- */
-html:root:not([data-contrast="true"]) .md { --md-surface: #F8F6F1; --md-deep: #FFFFFF; --md-gold: #23384A; --md-ink: #23384A; --md-line: #DDD8CE; box-shadow: 0 8px 28px rgba(36, 52, 68, .18); }
+html:root:not([data-contrast="true"]) .md { --md-surface: #121518; --md-deep: #1C2025; --md-gold: #D8BE8A; --md-ink: #F5F3ED; --md-line: rgba(201, 173, 118, .34); box-shadow: 0 8px 28px rgba(36, 52, 68, .18); }
 .md, .cq-sheet { border-radius: 16px; }
-@media (min-width: 768px) { .md, .cq-sheet { border-radius: 16px 0 0 16px; width: min(30rem, 92vw) !important; min-width: 0; max-width: none; } html:is([data-text-scale="200"], [data-text-scale="400"]) :is(.md, .cq-sheet) { width: min(64rem, 92vw) !important; } }
-html:root:not([data-contrast="true"]) .md .md-item.md-my-archive:not(#elsol-specificity):not(#elsol-form), html:root:not([data-contrast="true"]) .md .md-item.md-my-archive:not(#elsol-specificity):not(#elsol-form):hover { background: #23384A; color: #FFFFFF; border-radius: var(--radius); }
-html:root:not([data-contrast="true"]) .md .md-item[aria-pressed="true"]:not(#elsol-specificity):not(#elsol-form) { background: #23384A; color: #FFFFFF; }
+@media (min-width: 768px) { .md, .cq-sheet { border-radius: 16px 0 0 16px; width: min(30rem, 92vw) !important; min-width: 0; max-width: none; } html:is([data-text-scale="200"], [data-text-scale="300"], [data-text-scale="400"]) :is(.md, .cq-sheet) { width: min(64rem, 92vw) !important; } }
+html:root:not([data-contrast="true"]) .md .md-item.md-my-archive:not(#elsol-specificity):not(#elsol-form), html:root:not([data-contrast="true"]) .md .md-item.md-my-archive:not(#elsol-specificity):not(#elsol-form):hover { background: #C9AD76; color: #14171A; border-radius: var(--radius); }
+html:root:not([data-contrast="true"]) .md .md-item[aria-pressed="true"]:not(#elsol-specificity):not(#elsol-form) { background: #C9AD76; color: #14171A; }
 html:root .md .md-close:not(#elsol-specificity), html:root #collector-my-qr.cq-sheet .cq-close { border: 0; background: transparent; }
-html:root:not([data-contrast="true"]) #manage-drawer-answer { background: #FFFFFF; color: #23384A; border: 1px solid #23384A; }
-html:root:not([data-contrast="true"]) .cq-sheet { --cq-surface: #F8F6F1; --cq-raised: transparent; --cq-gold: #23384A; --cq-gold-soft: #4B5966; --cq-ink: #23384A; --cq-line: #DDD8CE; box-shadow: 0 8px 28px rgba(36, 52, 68, .18); }
+html:root:not([data-contrast="true"]) #manage-drawer-answer { background: #1C2025; color: #F5F3ED; border: 1px solid #C9AD76; }
+html:root:not([data-contrast="true"]) .cq-sheet { --cq-surface: #121518; --cq-raised: transparent; --cq-gold: #D8BE8A; --cq-gold-soft: #CFCBC0; --cq-ink: #F5F3ED; --cq-line: rgba(201, 173, 118, .34); box-shadow: 0 8px 28px rgba(36, 52, 68, .18); }
 html:root #collector-my-qr.cq-sheet :is(.cq-btn, .cq-back) { border-radius: var(--radius); border-width: 1px; min-height: 48px; font-size: 1.0625rem; }
-html:root:not([data-contrast="true"]) #collector-my-qr.cq-sheet :is(.cq-btn:not(.cq-btn-main), .cq-back):hover:not(:disabled) { background: #FFFFFF; }
-html:root:not([data-contrast="true"]) #collector-my-qr.cq-sheet .cq-btn-main, html:root:not([data-contrast="true"]) #collector-my-qr.cq-sheet .cq-btn-main:hover:not(:disabled) { background: #23384A; color: #FFFFFF; border-color: #23384A; }
-html:root:not([data-contrast="true"]) .cq-msg-error { color: #8F1D12; } html:root:not([data-contrast="true"]) .cq-sheet :focus-visible { outline-color: #72541A; }
-html:root:not([data-contrast="true"]) :is(.manage-page, .admin-page):not(#elsol-specificity) { background: #F8F6F1; color: #23384A; border: 1px solid #DDD8CE; border-radius: 16px; }
-html:root:not([data-contrast="true"]) :is(.manage-page, .admin-page) :is(h2, h3, h4, th, strong, .admin-stat-value, .manage-tile-title, .admin-gold, .md-name, .md-group):not(#elsol-specificity) { color: #23384A !important; }
-html:root:not([data-contrast="true"]) :is(.manage-page, .admin-page) :is(p, dd, dt, td, li, label, span, .notice, .form-hint, small):not(#elsol-specificity):not(button *) { color: #23384A !important; }
-html:root:not([data-contrast="true"]) :is(.manage-page, .admin-page) a:not(#elsol-specificity) { color: #23384A; }
-html:root:not([data-contrast="true"]) :is(.manage-page, .admin-page) button:not(.art-open):not(#elsol-specificity):not(#elsol-form) { background: transparent; color: #23384A; border: 1px solid #8C7B55; border-radius: var(--radius); }
-html:root:not([data-contrast="true"]) :is(.manage-page, .admin-page) button:is(.primary, [aria-selected="true"], [aria-pressed="true"], [type="submit"]):not(#elsol-specificity):not(#elsol-form) { background: #23384A; color: #FFFFFF; border-color: #23384A; }
-html:root:not([data-contrast="true"]) :is(.manage-page, .admin-page) :is(.admin-stat, .admin-access, .admin-table tr, .manage-tile, .pub-works) { background: transparent; border-color: #DDD8CE; }
-html:root:not([data-contrast="true"]) .admin-table td::before { color: #4B5966; } html:root:not([data-contrast="true"]) .admin-error { background: transparent; color: #8F1D12 !important; border-color: #8F1D12; }
-html:root:not([data-contrast="true"]) .pub-card { background: transparent; border: 0; } html:root:not([data-contrast="true"]) .pub-card h3 { color: #23384A; }
+html:root:not([data-contrast="true"]) #collector-my-qr.cq-sheet :is(.cq-btn:not(.cq-btn-main), .cq-back):hover:not(:disabled) { background: #1C2025; }
+html:root:not([data-contrast="true"]) #collector-my-qr.cq-sheet .cq-btn-main, html:root:not([data-contrast="true"]) #collector-my-qr.cq-sheet .cq-btn-main:hover:not(:disabled) { background: #C9AD76; color: #14171A; border-color: #C9AD76; }
+html:root:not([data-contrast="true"]) .cq-msg-error { color: #FFB4A6; } html:root:not([data-contrast="true"]) .cq-sheet :focus-visible { outline-color: #D8BE8A; }
+html:root:not([data-contrast="true"]) :is(.manage-page, .admin-page):not(#elsol-specificity) { background: #121518; color: #F5F3ED; border: 1px solid rgba(201, 173, 118, .34); border-radius: 16px; }
+html:root:not([data-contrast="true"]) :is(.manage-page, .admin-page) :is(h2, h3, h4, th, strong, .admin-stat-value, .manage-tile-title, .admin-gold, .md-name, .md-group):not(#elsol-specificity) { color: #D8BE8A !important; }
+html:root:not([data-contrast="true"]) :is(.manage-page, .admin-page) :is(p, dd, dt, td, li, label, span, .notice, .form-hint, small):not(#elsol-specificity):not(button *) { color: #F5F3ED !important; }
+html:root:not([data-contrast="true"]) :is(.manage-page, .admin-page) a:not(#elsol-specificity) { color: #F5F3ED; }
+html:root:not([data-contrast="true"]) :is(.manage-page, .admin-page) button:not(.art-open):not(#elsol-specificity):not(#elsol-form) { background: transparent; color: #F5F3ED; border: 1px solid #A48D5D; border-radius: var(--radius); }
+html:root:not([data-contrast="true"]) :is(.manage-page, .admin-page) button:is(.primary, [aria-selected="true"], [aria-pressed="true"], [type="submit"]):not(#elsol-specificity):not(#elsol-form) { background: #C9AD76; color: #14171A; border-color: #C9AD76; }
+html:root:not([data-contrast="true"]) :is(.manage-page, .admin-page) :is(.admin-stat, .admin-access, .admin-table tr, .manage-tile, .pub-works) { background: transparent; border-color: rgba(201, 173, 118, .34); }
+html:root:not([data-contrast="true"]) .admin-table td::before { color: #CFCBC0; } html:root:not([data-contrast="true"]) .admin-error { background: transparent; color: #FFB4A6 !important; border-color: #FFB4A6; }
+html:root:not([data-contrast="true"]) .pub-card { background: transparent; border: 0; } html:root:not([data-contrast="true"]) .pub-card h3 { color: #F5F3ED; }
 /* 관리 메뉴 (작가 지시 2026-12-28): 웜 아이보리 바탕, 흰 묶음, 구분선 하나, 현재 화면은 샴페인 골드 선 */
 html:root .md .md-list:not(#elsol-specificity) { margin: 0 0 14px; padding: 0; border: 0; border-radius: var(--radius); overflow: hidden; list-style: none; }
-html:root:not([data-contrast="true"]) .md .md-list:not(#elsol-specificity) { background: #FFFFFF; }
+html:root:not([data-contrast="true"]) .md .md-list:not(#elsol-specificity) { background: #1C2025; }
 html:root .md .md-row:not(#elsol-specificity) { margin: 0; padding: 0; }
 html:root .md .md-row + .md-row:not(#elsol-specificity) { border-top: 1px solid var(--md-line); }
 html:root .md :is(button, a).md-item:not(#elsol-specificity):not(#elsol-form) { box-sizing: border-box; inline-size: 100%; min-height: 52px; margin: 0; padding: 12px 16px; border: 0; border-radius: 0; font-size: 1.0625rem; font-weight: 500; line-height: 1.4; text-align: start; text-decoration: none; overflow-wrap: anywhere; }
-html:root:not([data-contrast="true"]) .md :is(button, a).md-item:not(#elsol-specificity):not(#elsol-form) { background: transparent; color: #23384A; }
-html:root:not([data-contrast="true"]) .md :is(button, a).md-item:not(#elsol-specificity):not(#elsol-form):hover { background: #F8F6F1; color: #23384A; }
-html:root .md .md-item[aria-current="page"]:not(#elsol-specificity):not(#elsol-form) { font-weight: 700; box-shadow: inset 4px 0 0 #C5B28D; }
+html:root:not([data-contrast="true"]) .md :is(button, a).md-item:not(#elsol-specificity):not(#elsol-form) { background: transparent; color: #F5F3ED; }
+html:root:not([data-contrast="true"]) .md :is(button, a).md-item:not(#elsol-specificity):not(#elsol-form):hover { background: #121518; color: #F5F3ED; }
+html:root .md .md-item[aria-current="page"]:not(#elsol-specificity):not(#elsol-form) { font-weight: 700; box-shadow: inset 4px 0 0 #C9AD76; }
 html:root .md .md-item.md-my-archive:not(#elsol-specificity):not(#elsol-form) { justify-content: center; text-align: center; font-weight: 700; }
-html:root:not([data-contrast="true"]) .md .md-item.md-my-archive:not(#elsol-specificity):not(#elsol-form):is(*, :hover) { background: #23384A; color: #FFFFFF; }
-html:root:not([data-contrast="true"]) .md .md-item[aria-pressed="true"]:not(#elsol-specificity):not(#elsol-form):is(*, :hover) { background: #23384A; color: #FFFFFF; }
+html:root:not([data-contrast="true"]) .md .md-item.md-my-archive:not(#elsol-specificity):not(#elsol-form):is(*, :hover) { background: #C9AD76; color: #14171A; }
+html:root:not([data-contrast="true"]) .md .md-item[aria-pressed="true"]:not(#elsol-specificity):not(#elsol-form):is(*, :hover) { background: #C9AD76; color: #14171A; }
 html:root .md .md-foot:not(#elsol-specificity), html:root .md .md-admin:not(#elsol-specificity) { border-top: 0; padding-top: 0; }
 html:root .md .md-group:not(#elsol-specificity) { min-height: 48px; display: flex; align-items: center; margin: 0; padding: 8px 16px; letter-spacing: 0; cursor: pointer; }
 html:root .md .md-account:not(#elsol-specificity) { padding-inline: 16px; }
@@ -2920,24 +2917,24 @@ html:root .md #manage-drawer-panel { overflow-y: auto; overscroll-behavior: cont
 .md-inline .md-item { color: inherit; }
 
 /* ---- dialog cards (add to my collection, artist details) ---- */
-html:root:not([data-contrast="true"]) dialog#viewer[data-mode="form"] { background: #F3EDDE; }
-html:root:not([data-contrast="true"]) .cform { --cf-card: #FBF8F0; --cf-ivory: #243444; --cf-dim: #4B5966; --cf-gold: #30475A; border-color: #DDD3BA; border-radius: 16px; }
-html:root:not([data-contrast="true"]) .cform .cf-artwork { background: transparent; border-color: #DDD3BA; } html:root:not([data-contrast="true"]) .cform .cf-thumb-wrap { background: #EBE3CF; }
-html:root:not([data-contrast="true"]) .cform :is(.cf-link, .cf-status) { color: #30475A; } html:root:not([data-contrast="true"]) .cform .cf-footer { border-color: #DDD3BA; }
-html:root:not([data-contrast="true"]) .cform :is(.cf-save, .cf-footer button):not(#elsol-specificity):not(#elsol-form) { background: #30475A; color: #FFF9EE; border-color: #30475A; border-radius: var(--radius); }
-html:root:not([data-contrast="true"]) .cform .cf-close:not(#elsol-specificity):not(#elsol-form) { border: 0; color: #30475A; }
-html:root:not([data-contrast="true"]) dialog#viewer .cform .collector-safety label { color: #243444; }
+html:root:not([data-contrast="true"]) dialog#viewer[data-mode="form"] { background: #F5F3ED; }
+html:root:not([data-contrast="true"]) .cform { --cf-card: #FCFBF8; --cf-ivory: #20252B; --cf-dim: #4B5966; --cf-gold: #254B60; border-color: #DEDACF; border-radius: 16px; }
+html:root:not([data-contrast="true"]) .cform .cf-artwork { background: transparent; border-color: #DEDACF; } html:root:not([data-contrast="true"]) .cform .cf-thumb-wrap { background: #EBE8DF; }
+html:root:not([data-contrast="true"]) .cform :is(.cf-link, .cf-status) { color: #254B60; } html:root:not([data-contrast="true"]) .cform .cf-footer { border-color: #DEDACF; }
+html:root:not([data-contrast="true"]) .cform :is(.cf-save, .cf-footer button):not(#elsol-specificity):not(#elsol-form) { background: #254B60; color: #FFF9EE; border-color: #254B60; border-radius: var(--radius); }
+html:root:not([data-contrast="true"]) .cform .cf-close:not(#elsol-specificity):not(#elsol-form) { border: 0; color: #254B60; }
+html:root:not([data-contrast="true"]) dialog#viewer .cform .collector-safety label { color: #20252B; }
 
 .cform #viewer-title:not(#elsol-specificity):not(#elsol-form), .cform .cf-head h2:not(#elsol-specificity):not(#elsol-form) { font-size: 1.375rem; }
 @media (max-width: 359.98px) { html:root main .cs-filter:not(#elsol-specificity) { padding-inline: 8px; } html:root main .archive-search:not(#elsol-specificity) { padding-inline-start: 10px; } html[data-mode="KREN"] main .cs-filter > svg { display: none; } }
 
 /* ---- More · accessibility menus ---- */
 .more-menu { min-inline-size: 0; max-inline-size: 100%; }
-.more-menu > summary { display: inline-flex; align-items: center; gap: .4em; min-height: 44px; padding: 4px 2px; cursor: pointer; list-style: none; color: inherit; font-size: 1rem; font-weight: 600; text-decoration: underline; text-underline-offset: 5px; text-decoration-color: #B89A56; overflow-wrap: anywhere; }
+.more-menu > summary { display: inline-flex; align-items: center; gap: .4em; min-height: 44px; padding: 4px 2px; cursor: pointer; list-style: none; color: inherit; font-size: 1rem; font-weight: 600; text-decoration: underline; text-underline-offset: 5px; text-decoration-color: #C9AD76; overflow-wrap: anywhere; }
 .more-menu > summary::-webkit-details-marker { display: none; }
 .more-body { display: grid; justify-items: start; gap: 10px; padding-block: 6px 10px; min-inline-size: 0; }
 .more-body > * { max-inline-size: 100%; margin: 0; }
-.more-label, .more-answer { font-size: .9375rem; } .more-answer:empty { display: none; }
+.more-label, .more-answer { font-size: 1rem; } .more-answer:empty { display: none; }
 html:root .more-body button:not(#elsol-specificity):not(#elsol-form) { min-height: 48px; min-inline-size: 48px; padding: 6px 14px; border-radius: var(--radius); font-size: 1rem; }
 .collector-safety { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; } .collector-safety label { display: grid; gap: 4px; min-inline-size: 0; max-inline-size: 100%; }
 
@@ -2949,7 +2946,7 @@ html #viewer .viewer-close:not(#elsol-specificity)::before { background: rgba(11
 html #viewer .fsv-tools:not(#elsol-specificity) { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
 html #viewer .fsv-side:not(#elsol-specificity) { background: var(--fsv-navy); }
 html #viewer #viewer-title:not(#elsol-specificity) { font-family: inherit; font-size: 1.375rem; font-weight: 700; line-height: 1.35; margin-block: 2px 10px; }
-html #viewer .fsv-id:not(#elsol-specificity) { margin: 0; font-size: .9375rem; letter-spacing: .03em; }
+html #viewer .fsv-id:not(#elsol-specificity) { margin: 0; font-size: 1rem; letter-spacing: .03em; }
 html #viewer :is(.viewer-menus, .viewer-secondary):not(#elsol-specificity) { margin-block-start: 14px; padding-block-start: 0; border: 0; }
 html #viewer .viewer-menus { display: grid; justify-items: start; gap: 2px; color: var(--fsv-dim); border-top: 1px solid rgba(246, 240, 226, .16); padding-block-start: 8px !important; }
 html #viewer:not([data-mode="form"]) .more-body button:not(#elsol-specificity):not(#elsol-form) { background: transparent; border: 1px solid rgba(246, 240, 226, .5); color: #F6F0E2; }
@@ -2970,8 +2967,8 @@ main .pdf-pick > label { display: block; padding-block: 8px; font-size: 1rem; fo
 html #viewer .fsv-side:not(#elsol-specificity) { position: relative; }   /* spoken-only text stays inside the caption column */
 @media (min-width: 1101px) {
   dialog#viewer:not([data-mode="form"]) { overflow: clip; }
-  html:is([data-text-scale="200"], [data-text-scale="400"]) #viewer .fsv { grid-template-columns: minmax(0, 1fr) 42vw; }
-  html:is([data-text-scale="200"], [data-text-scale="400"]) #viewer .fsv::after { inline-size: 42vw !important; }
+  html:is([data-text-scale="200"], [data-text-scale="300"], [data-text-scale="400"]) #viewer .fsv { grid-template-columns: minmax(0, 1fr) 42vw; }
+  html:is([data-text-scale="200"], [data-text-scale="300"], [data-text-scale="400"]) #viewer .fsv::after { inline-size: 42vw !important; }
 }
 html #viewer .fsv-nav:not(#elsol-specificity) { z-index: 7; }   /* previous and next stay above the band that holds × */
 
@@ -2987,12 +2984,12 @@ html:root[data-contrast="true"] main .feed-grid > .art-card > :not(.art-open, .c
 html:root[data-contrast="true"] main :is(.cpick-none, .cc-count, h2 span, h2 small):not(#elsol-specificity):not(#elsol-b) { color: #fff; }
 html:root[data-contrast="true"] main .panel > h2:not(#elsol-specificity):not(#elsol-b) { color: #FFDC70; }
 html:root[data-contrast="true"] #art-form .artwork-save-row > button:not(.artwork-submit):not(#elsol-specificity):not(#elsol-form) { color: #FFDC70; background: #000; border-color: #FFDC70; }
-html:root:not([data-contrast="true"]) #art-form .artwork-save-row > .artwork-submit:not(#elsol-specificity):not(#elsol-form) { color: #FFF9EE; background: #30475A; border-color: #30475A; box-shadow: none; }
-html:root:not([data-contrast="true"]) #art-form .artwork-save-row > .artwork-submit:not(#elsol-specificity):not(#elsol-form):hover { background: #263A4B; }
-html:root:not([data-contrast="true"]) #art-form .artwork-save-row > button:not(.artwork-submit):not(#elsol-specificity):not(#elsol-form) { color: #30475A; background: transparent; border: 1px solid #A08A5A; }
+html:root:not([data-contrast="true"]) #art-form .artwork-save-row > .artwork-submit:not(#elsol-specificity):not(#elsol-form) { color: #FFF9EE; background: #254B60; border-color: #254B60; box-shadow: none; }
+html:root:not([data-contrast="true"]) #art-form .artwork-save-row > .artwork-submit:not(#elsol-specificity):not(#elsol-form):hover { background: #1B3A4C; }
+html:root:not([data-contrast="true"]) #art-form .artwork-save-row > button:not(.artwork-submit):not(#elsol-specificity):not(#elsol-form) { color: #254B60; background: transparent; border: 1px solid #94804F; }
 /* 100%에서는 칸 안의 안내문이, 더 큰 글자에서는 칸 위의 이름표가 검색 대상을 알려 준다(안내문은 줄바꿈이 되지 않는다). */
 html[data-text-scale="100"] main .cs-label { position: absolute; inline-size: 1px; block-size: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; opacity: 0; }
-html:not([data-text-scale="100"]) main .collector-search .cs-label:not(#elsol-specificity) { display: block; margin: 0 0 6px; color: var(--muted); font-size: .9375rem; font-weight: 600; overflow-wrap: anywhere; }
+html:not([data-text-scale="100"]) main .collector-search .cs-label:not(#elsol-specificity) { display: block; margin: 0 0 6px; color: var(--muted); font-size: 1rem; font-weight: 600; overflow-wrap: anywhere; }
 html:not([data-text-scale="100"]) main .collector-search:not(#elsol-specificity) { align-items: end; }
 /* 큰 탭 세 개: 자리가 되면 같은 너비, 낱말이 들어가지 않으면 그 탭만 넓어지고, 그래도 모자라면 다음 줄로 간다. 낱말은 끊지 않는다. */
 html:root #nav:not(#elsol-specificity):not(#elsol-b) { display: flex; flex-wrap: wrap; }
@@ -3000,11 +2997,14 @@ html:root #nav > button:not(#elsol-specificity):not(#elsol-b) { flex: 1 1 0; inl
 html:root #nav > a.collector-link:not(#elsol-specificity):not(#elsol-b) { flex: 1 0 100%; }
 html:root :is(#nav > button, .cosmos-tabs > button, .cs-filter, .directory-card .actions > *, .cs-label):not(#elsol-specificity):not(#elsol-b), html:root #nav > button :is(span, small):not(#elsol-specificity):not(#elsol-b) { word-break: keep-all; overflow-wrap: break-word; hyphens: none; letter-spacing: 0; }
 html:root main .cosmos-tabs > button:not(#elsol-specificity) { text-align: start; justify-content: flex-start; }
-@media (max-width: 599.98px) { html[data-text-scale="400"]:root #nav > button:not(#elsol-specificity):not(#elsol-b) { flex-basis: 100%; padding-inline: 2px; }
-  html[data-text-scale="400"]:root :is(#nav > button, #nav > button :is(span, small), .cosmos-tabs > button, .cs-filter, .cs-label, .directory-card .actions > *):not(#elsol-specificity):not(#elsol-b) { overflow-wrap: anywhere; } }
-html:root:not([data-contrast="true"]) .admin-page :is(.admin-table a, .admin-jump, .admin-jump *, .admin-save-row p, .admin-history span):not(#elsol-specificity):not(button) { color: #23384A !important; }
+@media (max-width: 599.98px) { html:is([data-text-scale="300"], [data-text-scale="400"]):root #nav > button:not(#elsol-specificity):not(#elsol-b) { flex-basis: 100%; padding-inline: 2px; }
+  html:is([data-text-scale="300"], [data-text-scale="400"]):root :is(#nav > button, #nav > button :is(span, small), .cosmos-tabs > button, .cs-filter, .cs-label, .directory-card .actions > *):not(#elsol-specificity):not(#elsol-b) { overflow-wrap: anywhere; } }
+html:root:not([data-contrast="true"]) .admin-page :is(.admin-table a, .admin-jump, .admin-jump *, .admin-save-row p, .admin-history span):not(#elsol-specificity):not(button) { color: #F5F3ED !important; }
 /* Aa+ : 붙여 쓴 한 낱말 */
 .aa-settings > summary::after { content: none !important; }
+/* 관리 메뉴(검정·골드) 안의 Aa+ 와 초점선 */
+html:root:not([data-contrast="true"]) :is(.md, .cq-sheet, .manage-page, .admin-page) { --focus: #D8BE8A; }
+html:root:not([data-contrast="true"]) .md .aa-settings > summary:not(#elsol-specificity):not(#elsol-b) { color: #D8BE8A; border-color: #A48D5D; }
 /* ---- Collector Bio ---- */
 .bio-page { max-inline-size: 46rem; margin-inline: auto; }
 .bio-head { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 22px; margin: 8px 0 22px; }
@@ -3017,6 +3017,23 @@ html:root:not([data-contrast="true"]) .admin-page :is(.admin-table a, .admin-jum
 html:root #viewer .fsv-tools .aa-settings:not(#elsol-specificity) { margin: 0; flex: none; }
 html:root #viewer .fsv-tools .aa-settings > summary:not(#elsol-specificity):not(#elsol-b) { border: 1px solid var(--fsv-gold); background: transparent; color: var(--fsv-gold-bright); }
 .bio-page .reader-bio, .bio-page h3 { word-break: keep-all; }
+/* 빈 컬렉션: 안내 한 마디만 화면 가운데에 */
+main .cs-empty.first-work { justify-items: center; text-align: center; padding-block: clamp(32px, 12vh, 120px); color: var(--ink); font-size: 1.125rem; line-height: 1.7; }
+main .cs-empty.first-work p { margin: 0; word-break: keep-all; }
+html[data-mode="KREN"] main .cs-filter > span:first-of-type { white-space: pre-line; line-height: 1.2; font-size: .9375rem; }
+/* 첫 화면: Aa+ 와 언어 단추의 높이를 같게 */
+html:root #entry-gate .eg-aa .aa-settings > summary:not(#elsol-specificity):not(#elsol-b) { min-height: 3rem; min-inline-size: 3rem; padding: min(.4rem, 8px) min(.9rem, 18px); border-width: 1.5px; border-color: var(--eg-line); }
+/* 관리 화면 안의 입력 묶음도 같은 검정·골드. 방문자가 보는 공개 페이지(.pub-view)는 컬렉션과 같은 아이보리 */
+html:root:not([data-contrast="true"]) :is(.manage-page, .admin-page) .cform:not(#elsol-specificity) { --cf-card: #1C2025; --cf-ivory: #F5F3ED; --cf-dim: #CFCBC0; --cf-gold: #D8BE8A; background: #1C2025; color: #F5F3ED; border-color: rgba(201, 173, 118, .34); }
+html:root:not([data-contrast="true"]) .cq-sheet .aa-settings > summary:not(#elsol-specificity):not(#elsol-b) { color: #D8BE8A; border-color: #A48D5D; }
+html:root:not([data-contrast="true"]) .pub-view .pubqr-url a:not(#elsol-specificity) { color: var(--accent); }
+html:root[data-contrast="true"] #art-form .work-code-line:not(#elsol-specificity), html:root[data-contrast="true"] #art-form .work-code-line strong:not(#elsol-specificity) { color: #fff; }
+/* 관리 화면의 여백: 단추 줄, 안내, 입력 묶음이 서로 붙지 않게. 공개 페이지 설정은 한 줄에 한 항목 */
+:is(.manage-page, .admin-page) > :is(.actions, .notice, form, dl):not(#elsol-specificity) { margin-block: 14px; }
+html:root #mypage-form.form-grid:not(#elsol-specificity) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+#mypage-form > :is(h3, .notice) { margin: 0; }
+html:root .collector-name .collector-name-text:not(#elsol-specificity):not(#elsol-name) [lang="en"]:not(#elsol-b) { letter-spacing: 0; }
+html:root .collector-name .collector-name-text:not(#elsol-specificity):not(#elsol-name) [lang] + [lang="en"]:not(#elsol-b)::before { content: " · "; }
 
 </style>
 <meta name="collector-pwa" content="https://dungzaklab.art/collector/">
@@ -3056,8 +3073,8 @@ setTimeout(function(){document.documentElement.classList.remove('entry-boot');},
   .aa-panel {
     position: fixed; z-index: 95; inset: auto 0 0; inline-size: 100%; max-inline-size: none; block-size: auto; max-block-size: min(88vh, 88dvh); margin: 0; padding: 0;
     box-sizing: border-box; overflow: hidden; text-align: start; font-size: 1rem; font-weight: 500; line-height: 1.35; letter-spacing: normal;
-    border: 1px solid var(--gallery-gold, #B89A56); border-block-end: 0; border-radius: 16px 16px 0 0; box-shadow: 0 -6px 24px rgba(20, 33, 61, .16);
-    background: var(--gallery-paper, #FFFCF5); color: var(--gallery-slate, #30475A);
+    border: 1px solid var(--gallery-gold, #C9AD76); border-block-end: 0; border-radius: 16px 16px 0 0; box-shadow: 0 -6px 24px rgba(20, 33, 61, .16);
+    background: var(--gallery-paper, #FCFBF8); color: var(--gallery-slate, #254B60);
   }
   .aa-settings[open] > .aa-panel { display: flex; flex-direction: column; }
   .aa-settings:not([open]) > .aa-panel { display: none; }
@@ -3069,35 +3086,43 @@ setTimeout(function(){document.documentElement.classList.remove('entry-boot');},
     padding: 6px max(18px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left)); }
   .aa-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(48px, 3.4rem), 1fr)); gap: 8px; min-inline-size: 0; }
   html:root #aa-panel .aa-steps > button:not(#elsol-specificity):not(#elsol-aa) { padding: 6px 4px; font-variant-numeric: tabular-nums; }
+  .aa-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr)); gap: 8px; min-inline-size: 0; }
+  .aa-end { margin-block-start: 4px; }
+  /* the chosen setting: filled and ticked, so it is not told by colour alone */
+  html:root #aa-panel button[aria-pressed]:not(#elsol-specificity):not(#elsol-aa) { position: relative; }
+  html:root #aa-panel button[aria-pressed="true"]:not(#elsol-specificity):not(#elsol-aa)::before { content: "✓"; content: "✓" / ""; margin-inline-end: .2em; font-weight: 800; }
+  html:root #aa-panel .aa-steps > button[aria-pressed="true"]:not(#elsol-specificity):not(#elsol-aa)::before { position: absolute; inset: 2px 7px auto auto; margin: 0; font-size: .7em; line-height: 1.2; }
+  html:not([data-text-scale="100"]) .aa-steps { grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.6rem), 1fr)); }
+  html:not([data-text-scale="100"]):root #aa-panel .aa-steps > button[aria-pressed="true"]:not(#elsol-specificity):not(#elsol-aa)::before { position: static; margin-inline-end: .2em; font-size: inherit; }
   .aa-select-text { display: block; margin-block-start: .25em; font-weight: 650; overflow-wrap: anywhere; }
   html:root #aa-panel button:not(#elsol-specificity):not(#elsol-aa) {
     box-sizing: border-box; display: inline-block; inline-size: auto; min-height: 48px; min-width: 48px; max-width: 100%; margin: 0; font: inherit; font-weight: 700; box-shadow: none;
-    padding: 6px 14px; border: 1px solid var(--gallery-gold, #B89A56); border-radius: 14px;
-    background: #fff; color: var(--gallery-slate, #30475A); white-space: normal; overflow-wrap: anywhere; cursor: pointer;
+    padding: 6px 14px; border: 1px solid var(--gallery-gold, #C9AD76); border-radius: 14px;
+    background: #fff; color: var(--gallery-slate, #254B60); white-space: normal; overflow-wrap: anywhere; cursor: pointer;
   }
   html:root #aa-panel .aa-close:not(#elsol-specificity):not(#elsol-aa) { flex: none; min-inline-size: 48px; inline-size: 48px; block-size: 48px; padding: 0; border: 0; border-radius: 50%;
     background: transparent; display: inline-flex; align-items: center; justify-content: center; }
   html:root #aa-panel button[aria-disabled="true"]:not(#elsol-specificity):not(#elsol-aa) { border-style: dashed; cursor: default; }
-  html:root #aa-panel button[aria-pressed="true"]:not(#elsol-specificity):not(#elsol-aa) { background: var(--gallery-slate, #30475A); color: var(--gallery-white, #FFF9EE); border-color: var(--gallery-slate, #30475A); }
+  html:root #aa-panel button[aria-pressed="true"]:not(#elsol-specificity):not(#elsol-aa) { background: var(--gallery-slate, #254B60); color: var(--gallery-white, #FFF9EE); border-color: var(--gallery-slate, #254B60); }
   #aa-status { overflow-wrap: anywhere; }
   #aa-status:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; }
   @media (min-width: 768px) {
     .aa-panel { inset: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) auto auto; inline-size: min(24rem, calc(100vw - 32px));
-      max-block-size: calc(100vh - 32px); max-block-size: calc(100dvh - 32px); border-block-end: 1px solid var(--gallery-gold, #B89A56); border-radius: 16px; box-shadow: 0 10px 30px rgba(20, 33, 61, .18); }
+      max-block-size: calc(100vh - 32px); max-block-size: calc(100dvh - 32px); border-block-end: 1px solid var(--gallery-gold, #C9AD76); border-radius: 16px; box-shadow: 0 10px 30px rgba(20, 33, 61, .18); }
   }
   /* beside the sign-in sheet there is room on the left: the settings do not cover its fields */
-  @media (min-width: 1180px) { html:not([data-text-scale="400"]) .ap-sheet-aa .aa-panel { inset: 16px auto auto 16px; inline-size: min(22rem, 33vw); } }
+  @media (min-width: 1180px) { html:not([data-text-scale="300"], [data-text-scale="400"]) .ap-sheet-aa .aa-panel { inset: 16px auto auto 16px; inline-size: min(22rem, 33vw); } }
   /* very short screens (phone on its side): the whole height is available */
   @media (max-height: 480px) { .aa-panel { max-block-size: 100vh; max-block-size: 100dvh; } 
     /* the title scrolls with the sizes so nothing is cut at 400%; × stays in the corner */
     .aa-settings[open] > .aa-panel { overflow: hidden auto; }
     .aa-head { display: contents; }
     .aa-heading { flex: none; order: 1; padding: 6px 64px 4px max(18px, env(safe-area-inset-left)); }
-    html:root #aa-panel .aa-close:not(#elsol-specificity):not(#elsol-aa) { order: 0; position: sticky; inset-block-start: 4px; align-self: flex-end; margin: 4px 8px -52px 0; background: var(--gallery-paper, #FFFCF5); z-index: 1; }
+    html:root #aa-panel .aa-close:not(#elsol-specificity):not(#elsol-aa) { order: 0; position: sticky; inset-block-start: 4px; align-self: flex-end; margin: 4px 8px -52px 0; background: var(--gallery-paper, #FCFBF8); z-index: 1; }
     html[data-contrast="true"]:root #aa-panel .aa-close:not(#elsol-specificity):not(#elsol-aa) { background: #000; }
     .aa-body { flex: none; order: 2; overflow: visible; } }
   .aa-settings :focus-visible { outline: 3px solid var(--focus, #70521E); outline-offset: 3px; }
-  .aa-panel :focus-visible { outline-color: var(--gallery-slate, #30475A); }
+  .aa-panel :focus-visible { outline-color: var(--gallery-slate, #254B60); }
   #aa-panel:not(#elsol-aa):focus { outline: none; }
   html[data-contrast="true"] .aa-settings :is(summary, .aa-panel) { background: #000; color: #fff; border-color: #fff; }
   html[data-contrast="true"]:root #aa-panel button:not(#elsol-specificity):not(#elsol-aa) { background: #000; color: #fff; border-color: #fff; }
@@ -3114,7 +3139,14 @@ setTimeout(function(){document.documentElement.classList.remove('entry-boot');},
     </div>
     <div class="aa-body">
       <div class="aa-steps" role="group" aria-labelledby="aa-heading">
-        <button type="button" data-aa-step="100" aria-pressed="true">100%</button><button type="button" data-aa-step="125" aria-pressed="false">125%</button><button type="button" data-aa-step="150" aria-pressed="false">150%</button><button type="button" data-aa-step="200" aria-pressed="false">200%</button><button type="button" data-aa-step="400" aria-pressed="false">400%</button>
+        <button type="button" data-aa-step="100" aria-pressed="true">100%</button><button type="button" data-aa-step="150" aria-pressed="false">150%</button><button type="button" data-aa-step="200" aria-pressed="false">200%</button><button type="button" data-aa-step="300" aria-pressed="false">300%</button><button type="button" data-aa-step="400" aria-pressed="false">400%</button>
+      </div>
+      <span class="aa-heading" id="aa-contrast-heading" data-aa-label="contrast">화면 대비</span>
+      <div class="aa-pair" role="group" aria-labelledby="aa-contrast-heading">
+        <button type="button" data-aa-contrast="false" data-aa-label="normal" aria-pressed="true">기본</button><button type="button" data-aa-contrast="true" data-aa-label="high" aria-pressed="false">고대비</button>
+      </div>
+      <div class="aa-pair aa-end">
+        <button type="button" id="aa-reset" data-aa-label="reset">설정 초기화</button><button type="button" id="aa-done" data-aa-label="done">닫기</button>
       </div>
       <span id="aa-status" role="status"></span>
     </div>
@@ -3135,13 +3167,18 @@ setTimeout(function(){document.documentElement.classList.remove('entry-boot');},
     open: ['글자 크기 조절', 'Adjust text size'],
     close: ['글자 크기 조절 닫기', 'Close text size'],
     text: ['글자 크기', 'Text size'],
+    contrast: ['화면 대비', 'Contrast'],
+    normal: ['기본', 'Standard'],
+    high: ['고대비', 'High contrast'],
+    reset: ['설정 초기화', 'Reset settings'],
+    done: ['닫기', 'Close'],
     storage: ['현재 화면에 적용했습니다. 이 기기에 저장할 수 없습니다.', 'Settings applied here. This device could not save them.']
   };
   const defaults = { text: 100, image: 100, contrast: false };
   const values = { ...defaults };
-  // ELSOL 2026-12-28 (대표 지시): the Aa button sets the text size only, in these five steps. The artwork is enlarged in the
-  // viewer (always from 100%, never saved); high contrast is the separate button at the foot of the page and in the menu.
-  const steps = Object.freeze([100, 125, 150, 200, 400]);
+  // ELSOL 2026-12-28 (대표 지시 11:45): Aa+ holds the text size (five steps), the contrast and the reset. The artwork is
+  // enlarged in the viewer (always from 100%, never saved) and keeps its own colours in high contrast.
+  const steps = Object.freeze([100, 150, 200, 300, 400]);
   // Artwork: buttons, wheel and keys move by 25%; a pinch may stop at any whole percent between 100 and 400.
   const imageSteps = Object.freeze(Array.from({length: 13}, (_, index) => 100 + index * 25));
   const panel = document.getElementById('aa-panel');
@@ -3180,6 +3217,9 @@ setTimeout(function(){document.documentElement.classList.remove('entry-boot');},
     else if (!statusKey) status.textContent = text;   // a storage warning already in the status stays readable
   }
 
+  const spoken = key => { const pair = labels[key]; return !pair ? key : language === 'EN' ? pair[1] : language === 'KREN' ? pair[0] + ' · ' + pair[1] : pair[0]; };
+  function say(...keys) { window.ArchiveProA11y?.announce(keys.map(spoken).join(' '), { key: 'aa-setting' }); }
+
   function apply() {
     root.dataset.textScale = String(values.text); // ELSOL 2026-12-13: read-only mirror for responsive grids
     for (const type of ['ui', 'card', 'caption', 'bio']) {
@@ -3188,7 +3228,7 @@ setTimeout(function(){document.documentElement.classList.remove('entry-boot');},
     root.style.setProperty('--image-scale', String(values.image / 100));
     for (const button of stepButtons) button.setAttribute('aria-pressed', String(Number(button.dataset.aaStep) === values.text));
     root.dataset.contrast = String(values.contrast);
-    for (const button of document.querySelectorAll('[data-aa-contrast]')) button.setAttribute('aria-pressed', String(values.contrast));
+    for (const button of document.querySelectorAll('[data-aa-contrast]')) button.setAttribute('aria-pressed', String((button.dataset.aaContrast === 'true') === values.contrast));
     queueSelectText();
   }
 
@@ -3252,8 +3292,13 @@ setTimeout(function(){document.documentElement.classList.remove('entry-boot');},
       if (settings.open && button.isConnected) button.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
     });
   });
-  document.addEventListener('click', event => {
-    if (event.target.closest?.('[data-aa-contrast]')) commit({ contrast: !values.contrast });
+  for (const button of settings.querySelectorAll('[data-aa-contrast]')) button.addEventListener('click', () => {
+    const contrast = button.dataset.aaContrast === 'true';
+    if (contrast !== values.contrast) { commit({ contrast }); say('contrast', contrast ? 'high' : 'normal'); }
+  });
+  document.getElementById('aa-reset').addEventListener('click', () => {
+    if (values.text !== defaults.text || values.contrast) commit({ text: defaults.text, contrast: defaults.contrast });
+    say('text', '100%', 'contrast', 'normal');
   });
 
   try {
@@ -3352,7 +3397,7 @@ setTimeout(function(){document.documentElement.classList.remove('entry-boot');},
       try { panel.hidePopover?.(); } catch { /* already closed */ }
     }
   });
-  document.getElementById('aa-close').addEventListener('click', () => closeSettings());
+  for (const id of ['aa-close', 'aa-done']) document.getElementById(id).addEventListener('click', () => closeSettings());
   document.addEventListener('click', event => {
     if (settings.open && event.target?.isConnected && !settings.contains(event.target)) closeSettings(false);
   }, true);
@@ -3379,7 +3424,6 @@ setTimeout(function(){document.documentElement.classList.remove('entry-boot');},
 </aside>
 <nav aria-label="Collector Edition"><div class="shell actions" id="nav"></div></nav>
 <main class="shell" id="main" tabindex="-1"></main>
-<div class="shell page-foot"><button type="button" class="contrast-toggle" data-aa-contrast aria-pressed="false">고대비 화면</button></div>
 <!-- ELSOL 2026-12-13 VoiceOver: one persistent polite live region (outside the re-rendered main) -->
 <div id="collector-sr-live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 <!-- ELSOL 2026-12-15 manage menu: Artist Edition right slide-in drawer (Collector colours) -->
@@ -10383,7 +10427,6 @@ function render(focus = false) {
   const skip = document.querySelector?.('a.skip');
   if (skip) skip.textContent = t('본문으로 이동', 'Skip to content');
   document.querySelector?.('.languages')?.setAttribute?.('aria-label', t('언어', 'Language'));
-  for (const control of document.querySelectorAll('.page-foot [data-aa-contrast]')) control.textContent = t('고대비 화면', 'High contrast');
   brandLabel();
   // ELSOL 2026-12-15 a11y: a re-render that is not a page change keeps the focused control (VoiceOver/TalkBack place).
   const keep = !focus && window.ArchiveProA11y ? window.ArchiveProA11y.keepFocus : (_, paint) => paint();
@@ -10834,7 +10877,6 @@ function manageMenuHtml() {
     ADMIN_TABS.map(([tab, kr, en]) => menuRow('data-action="admin-tab" data-id="' + tab + '"', t(kr, en), 'md-admin-item')).join('') + '</ul></details>' : '';
   const foot = '<ul class="md-list md-foot">' +
     menuRow('data-action="manage-view" data-id="account"', t('구독 및 계정 관리', 'Subscription and account')) +
-    menuRow('data-aa-contrast aria-pressed="' + Boolean(window.collectorAa?.contrast) + '"', t('고대비 화면', 'High contrast')) +
     '<li class="md-row"><a class="md-item" href="/collector/notice/" target="_blank" rel="noopener">' + t('정책 개정 안내', 'Policy notice') + '</a></li>' +
     '<li class="md-row"><a class="md-item" href="https://dungzaklab.art/">' + h(labHomeLabel()) + '</a></li>' +
     (connectedAuth.capabilities.signOut ? menuRow('data-action="sign-out"', t('로그아웃', 'Sign out'), 'md-signout') : '') + '</ul>';
@@ -11372,6 +11414,8 @@ async function saveMyPage(formEl) {
   } catch (error) {
     report(window.CollectorNative?.enabled && /permission|subscription|manage/i.test(String(error?.code || error?.message || ''))
       ? t('공개하려면 이용 중인 Collector 구독이 필요합니다. 주소와 QR은 그대로 보관됩니다.', 'Publishing needs an active Collector subscription. Your address and QR are kept.')
+      : /text-not-allowed/.test(String(error?.message || ''))
+      ? t('공개할 수 없는 표현이 있습니다. 문구를 고친 뒤 다시 공개해 주세요.', 'Some wording cannot be made public. Please edit it and publish again.')
       : t('저장하지 못했습니다. 잠시 후 다시 시도해 주세요.', 'Could not save. Please try again.'));
   }
 }
@@ -11436,7 +11480,7 @@ function publicPageScreen() {
     return artworkCard(w, 'view-public', index, imageMarkup(w.thumb, 'pub-thumb'),
       details ? '<p class="form-hint">' + details + '</p>' : '', links ? [links] : []);
   }).join('');
-  return '<section class="manage-page pub-view"><h2>' + (bilingual(p.name) || label('publicpage')) + '</h2>' +
+  return '<section class="panel pub-view"><h2>' + (bilingual(p.name) || label('publicpage')) + '</h2>' +
     (bilingual(p.bio) ? '<p class="reader-bio">' + bilingual(p.bio) + '</p>' : '') + philosophyBlock(p) +
     '<div class="pub-grid card-grid feed-grid">' + (works || empty()) + '</div>' + qrBlock(publicView.slug,code,group) + (window.CollectorNative?.enabled ? safetyPanel(publicView.slug,true) : '') + '</section>';
 }
@@ -11600,9 +11644,9 @@ async function adminAct(action, id) {
 // Moves keyboard and screen-reader focus to a section of the page that was just opened from the manage menu.
 function focusSection(id) {
   setTimeout(() => {
-    const node = byId(id);
+    const node = byId(id) || (id === 'collections-title' ? main.querySelector('.cc-toolbar [data-action="collection-new"]') : null);
     if (!node || !node.isConnected) return;
-    if (!node.hasAttribute?.('tabindex')) node.setAttribute('tabindex', '-1');
+    if (node.tagName !== 'BUTTON' && !node.hasAttribute?.('tabindex')) node.setAttribute('tabindex', '-1');
     try { node.scrollIntoView?.({block: 'start'}); node.focus({preventScroll: true}); } catch { node.focus?.(); }
   }, 0);
 }
@@ -11903,8 +11947,7 @@ function countrySelect() {
 }
 const inCountry = item => countryScope === 'all' || (countryScope === 'none' ? !countryOf(item) : countryOf(item) === countryScope);
 function searchPlaceholder() {
-  if (mode === 'KREN') return '검색 Search';
-  return active === 'cosmos' ? t('작품 · 작가', 'Works, artists') : t('작가 · 작품', 'Artist, title');
+  return mode === 'EN' ? 'Artist, title' : '작가명 · 작품명 검색';   // one line; the label above it carries both languages
 }
 function searchHint() {
   return active === 'cosmos'
@@ -11951,6 +11994,8 @@ function sortWorks(works) {
 // ELSOL 2026-12-28 · one search field and one Filter button (분류 · 국가 · 재료 · 연도 · 크기 · 정렬). Material, year and size
 // come from the listed works themselves; in COSMOS a chosen filter first reads the remaining public works.
 const facet = {material: '', year: '', size: ''};
+// ELSOL 2026-12-28 (대표 지시): the logo returns to a clean start: no search words, no filter, filters closed.
+function clearFilters() { query = ''; kind = 'all'; collectionScope = 'all'; countryScope = 'all'; filterOpen = false; for (const key of Object.keys(facet)) facet[key] = ''; }
 let filterOpen = false;
 const facetCount = () => Object.values(facet).filter(Boolean).length;
 const filterCount = () => facetCount() + (kind !== 'all') + (countryScope !== 'all') + (active === 'collection' && (collectionScope !== 'all') + (workSort !== 'default'));
@@ -11986,7 +12031,7 @@ function refreshFacets() {
   if (mark) { mark.textContent = count ? String(count) : ''; mark.hidden = !count; }
 }
 function filters(searchOnly = false) {
-  const box = '<div class="cs-field"><label for="query" id="query-label" class="cs-label">' + t('검색', 'Search') + (mode === 'KREN' ? '' : '<span class="cs-label-more" aria-hidden="true"> · ' + h(searchPlaceholder()) + '</span>') + '</label>' +
+  const box = '<div class="cs-field"><label for="query" id="query-label" class="cs-label">' + t('작가명 · 작품명 검색', 'Search artist, title') + '</label>' +
     '<form id="collector-search-form" class="archive-search" role="search" action="#">' +
     '<input type="search" id="query" class="archive-search__input" value="' + h(query) + '" placeholder="' +
     h(searchPlaceholder()) + '" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" ' +
@@ -12006,7 +12051,7 @@ function filters(searchOnly = false) {
   const works = !searchOnly && (active === 'cosmos' ? feedType === 'works' : localMode);
   return '<div class="form-grid collector-search">' + box +
     (searchOnly ? '' : '<button type="button" class="cs-filter" data-search-action="filter" aria-expanded="' + filterOpen + '" aria-controls="cs-filters"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M4 7h16M7 12h10M10 17h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>' +
-      t('필터', 'Filter') + '</span><span class="cs-filter-count"' + (filterCount() ? '' : ' hidden') + '>' + (filterCount() || '') + '</span></button>' +
+      titleT('필터', 'Filter') + '</span><span class="cs-filter-count"' + (filterCount() ? '' : ' hidden') + '>' + (filterCount() || '') + '</span></button>' +
       '<div class="cs-selects" id="cs-filters"' + (filterOpen ? '' : ' hidden') + '>' + (active === 'collection' && localMode && !collectionView.id ? collectionScopeSelect() : '') +
       kindSelect + (works ? facetSelect('material', '재료', 'Material') + facetSelect('year', '연도', 'Year') + facetSelect('size', '크기', 'Size') : '') + ((active === 'cosmos' && !feedScope && feature('cosmos-publish')) || (active === 'collection' && localMode) ? countrySelect() : '') + (active === 'collection' && localMode ? '<label>' + t('정렬', 'Sort') + '<select id="work-sort">' + workSorts().map(([value, text]) =>
         '<option value="' + value + '"' + (workSort === value ? ' selected' : '') + '>' + h(text) + '</option>').join('') + '</select></label>' : '') + '</div>') + '</div>' +
@@ -12545,11 +12590,12 @@ function collection() {
   const live = state.works.some(item => !item.trashedAt);
   return accessGuide() + migrationNotice() + '<section class="panel collections-page">' + heading('collection') +
     collectionToolbar(button('collection-new', '<span aria-hidden="true">＋</span> ' + t('새 컬렉션', 'New collection'))) +
-    filters() +
+    // ELSOL 2026-12-28 (대표 지시): nothing to search and no collection yet → no empty search box, count or heading.
+    (live || list.length ? filters() : '') + (!list.length ? '' :
     '<section class="collections-overview" aria-labelledby="collections-title">' +
     worksHead('collections-title', t('내 컬렉션', 'My collections') + ' <span class="collection-total">' + list.length + '</span>',
       list.length > 1 ? toggleButton('collection-reorder', collectionView.reorder, t('순서 바꾸기', 'Reorder')) : '') +
-    '<div id="collection-overview-body" data-query="' + h(query.trim()) + '">' + collectionGridBody() + '</div></section>' +
+    '<div id="collection-overview-body" data-query="' + h(query.trim()) + '">' + collectionGridBody() + '</div></section>') +
     (legacy.length ? '<section class="collections-legacy" aria-labelledby="legacy-title"><h3 id="legacy-title">' +
       t('이전 방식의 컬렉션 이름', 'Collection names saved the earlier way') + '</h3><p>' +
       t('고유 ID 컬렉션으로 바꾸면 이름이나 순서를 바꿔도 연결이 유지됩니다. 바꾸기 전에 백업 파일을 먼저 받습니다.',
@@ -12558,7 +12604,7 @@ function collection() {
         ' · ' + group.works.length, String(index)) + '</li>').join('') + '</ul>' +
       actions(button('collection-migrate', t('고유 ID 컬렉션으로 바꾸기', 'Convert to collections with IDs'))) + '</section>' : '') +
     '<section class="cc-works" aria-labelledby="all-works-title">' +
-    worksHead('all-works-title', t('작품 목록', 'Works'), live ? selectToggle : '') + selectionBar() +
+    (live ? worksHead('all-works-title', t('작품 목록', 'Works'), selectToggle) : '<h3 id="all-works-title" class="sr-only">' + t('작품 목록', 'Works') + '</h3>') + selectionBar() +
     '<div id="results" class="card-grid feed-grid"></div></section>' + trash + '</section>';
 }
 // Works shown in the Collection page grid (all works, one collection or one legacy name).
@@ -14318,11 +14364,16 @@ document.addEventListener('click', async event => {
       adminView = {tab: 'dashboard', uid: ''}; adminSearch = '';
       editId = null; uploadFields.clear(); pdfSelection.clear();
       feedType = 'works'; feedScope = null; resetFeed();
-      query = ''; kind = 'all'; collectionScope = 'all';
+      clearFilters();
       collectionView = {id: '', query: '', page: 1, select: false, reorder: false, picked: new Set()};
       await enterLocal('home');
       window.scrollTo?.({top: 0, left: 0, behavior: 'instant'});
       return;
+    }
+    // A visitor without an account on somebody's public page goes to the first screen of the edition.
+    if (action === 'my-archive' && !identityReady() && !localMode && requestedCollectorSlug) {
+      try { sessionStorage.removeItem('collector.entry-explore.v1'); } catch {}
+      location.assign(publicAddress('')); return;
     }
     if (action === 'home-reset' || action === 'my-archive') {
       if (!confirmDiscard(main) || (viewer.open && !confirmDiscard(viewer))) return; // unsaved input → ask first; nothing resets if cancelled
@@ -14333,6 +14384,7 @@ document.addEventListener('click', async event => {
       pdfSelection.clear();
       feedType = 'works';
       feedScope = null;
+      clearFilters();
       const fromName = Boolean(target.closest('#collector-name'));
       collectionView = {id: '', query: '', page: 1, select: false, reorder: false, picked: new Set()};
       navigate('home', false);
@@ -15598,7 +15650,7 @@ if (connectedAuth.capabilities.session) {
       '<div class="eg-tools"><div class="eg-aa"></div><div class="eg-langs" role="group" aria-label="' + h(one('language')) + '">' +
       [['KR', 'KR'], ['EN', 'EN'], ['KREN', 'KREN']].map(([key, text]) => '<button type="button" data-lang="' + key + '" aria-pressed="' + (mode === key) + '">' + text + '</button>').join('') +
       '</div></div><p class="eg-one">' + both('one') + '</p><nav class="eg-links" aria-label="' + h(one('info')) + '">' +
-      link('privacy', 'privacy') + link('terms', 'terms') + link('support', 'support') + link('notice', 'notice') + '<button type="button" class="contrast-toggle" data-aa-contrast aria-pressed="' + Boolean(window.collectorAa?.contrast) + '">' + h(t('고대비 화면', 'High contrast')) + '</button></nav></div>';
+      link('privacy', 'privacy') + link('terms', 'terms') + link('support', 'support') + link('notice', 'notice') + '</nav></div>';
     if (aa) gate.querySelector('.eg-aa').append(aa);
     if (homeButton) { homeButton.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'; homeButton.setAttribute('aria-label', one('home')); }
     if (focused) gate.querySelector('[data-lang="' + focused + '"], [data-entry-action="' + focused + '"]')?.focus({preventScroll: true});

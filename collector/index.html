@@ -15652,8 +15652,11 @@ if (connectedAuth.capabilities.session) {
       '</div></div><p class="eg-one">' + both('one') + '</p><nav class="eg-links" aria-label="' + h(one('info')) + '">' +
       link('privacy', 'privacy') + link('terms', 'terms') + link('support', 'support') + link('notice', 'notice') + '</nav></div>';
     if (aa) gate.querySelector('.eg-aa').append(aa);
-    if (homeButton) { homeButton.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'; homeButton.setAttribute('aria-label', one('home')); }
+    paintHome();
     if (focused) gate.querySelector('[data-lang="' + focused + '"], [data-entry-action="' + focused + '"]')?.focus({preventScroll: true});
+  }
+  function paintHome() {                              // always the small arrow with a spoken name, never a squeezed sentence
+    if (homeButton) { homeButton.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'; homeButton.setAttribute('aria-label', one('home')); }
   }
   function lock(on) {                                 // nothing behind the first screen can be reached or read out
     for (const node of document.body.children) {
@@ -15698,12 +15701,13 @@ if (connectedAuth.capabilities.session) {
     }
     if (wasSignedIn) { wasSignedIn = false; setExplored(false); if (isRoot() && active !== 'home') { active = 'home'; render(); } }
     if (isRoot() && !explored() && active !== 'auth') show();
-    else { hide(); if (homeButton) { homeButton.textContent = one('home'); homeButton.hidden = !exploring(); } }
+    else if (isRoot() && explored() && active === 'home') void explore(true);   // reload while exploring: back to COSMOS
+    else { hide(); if (homeButton) { paintHome(); homeButton.hidden = !exploring(); } }
   }
-  async function explore() {
+  async function explore(again = false) {
     setExplored(true); hide();
-    try { history.replaceState({}, ''); history.pushState({collectorExplore: true, collectorPage: 'cosmos', collectorCollection: ''}, ''); } catch {}
-    if (homeButton) { homeButton.textContent = one('home'); homeButton.hidden = false; }
+    if (!(again && history.state?.collectorExplore)) try { history.replaceState({}, ''); history.pushState({collectorExplore: true, collectorPage: 'cosmos', collectorCollection: ''}, ''); } catch {}
+    if (homeButton) { paintHome(); homeButton.hidden = false; }
     navigate('cosmos');
     feedType = 'collections'; resetFeed(); render(true);
     await loadFeed();
@@ -15743,7 +15747,7 @@ if (connectedAuth.capabilities.session) {
     event.preventDefault(); event.stopImmediatePropagation(); goHome();
   }, true);
   document.addEventListener('click', event => {
-    if (event.target.closest?.('[data-lang]')) setTimeout(() => { if (!gate.hidden) { if (gate.dataset.state === 'ready') paint(); } else if (homeButton) homeButton.textContent = one('home'); }, 0);
+    if (event.target.closest?.('[data-lang]')) setTimeout(() => { if (!gate.hidden) { if (gate.dataset.state === 'ready') paint(); } else if (homeButton) paintHome(); }, 0);
   });
   window.addEventListener('popstate', () => setTimeout(() => {
     if (!exploring() || history.state?.collectorExplore || history.state?.collectorViewer || viewer.open) return;

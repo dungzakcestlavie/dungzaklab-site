@@ -8197,7 +8197,9 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-pair .ap-sheet-link-btn { wi
       '<form class="ap-sheet-form ap-sheet-login" novalidate>' +
       '<input type="email" name="email" placeholder="' + esc(t('email')) + '" aria-label="' + esc(t('email')) + '" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" required>' +
       '<input type="password" name="password" placeholder="' + esc(t('password')) + '" aria-label="' + esc(t('password')) + '" autocomplete="current-password" required>' +
-      '<label class="ap-sheet-check"><input type="checkbox" name="keep"' + (engine.readKeepSignedIn() ? ' checked' : '') + '> ' + esc(t('keep')) + '</label>' +
+      // In the apps a member stays signed in until they log out, so there is nothing to choose.
+      (window.CollectorNative && window.CollectorNative.platform ? '<input type="checkbox" name="keep" checked hidden>' :
+      '<label class="ap-sheet-check"><input type="checkbox" name="keep"' + (engine.readKeepSignedIn() ? ' checked' : '') + '> ' + esc(t('keep')) + '</label>') +
       '<button type="submit" class="ap-sheet-btn">' + esc(t('emailLogin')) + '</button></form>' +
       '<div class="ap-sheet-pair"><button type="button" class="ap-sheet-link-btn ap-sheet-find">' + esc(t('findId')) + '</button>' +
       '<button type="button" class="ap-sheet-link-btn ap-sheet-reset">' + esc(t('reset')) + '</button></div>' +
@@ -9833,6 +9835,12 @@ const SIGN_IN_INTENT = 'collector.sign-in-intent.v1';
 // reload) the signed-in collector keeps their own archive screen. sessionStorage ends with the tab or the app process,
 // so a full quit and relaunch shows the public archive first. Holds only the UID and the page name — no content.
 const OWN_ARCHIVE_SESSION = 'collector.own-archive-session.v1';
+// ELSOL 2026-12-30: opening Collector again (app started again, a new visit, a browser that reopens its old tabs) always begins
+// at the collection. Only a reload of this same tab, or a tab the system unloaded in the background, keeps the page.
+(() => { try {
+  if (performance.getEntriesByType('navigation')[0]?.type === 'reload' || document.wasDiscarded) return;
+  for (const key of [OWN_ARCHIVE_SESSION, 'collector.cosmos.last-viewed.v1']) sessionStorage.removeItem(key);
+} catch {} })();
 const RESTORABLE = ['home', 'collection', 'pdf', 'bio', 'profile', 'add', 'cosmos', 'mypage']; // manage = drawer (ELSOL 2026-12-15)
 function keepOwnArchive() {
   try {
@@ -10072,6 +10080,8 @@ function cloudMessage(error) {
     'Another device saved first. The latest version is loaded; please try again.');
   if (error?.code === 'unavailable' || error?.code === 'storage/retry-limit-exceeded' || (typeof navigator !== 'undefined' && navigator.onLine === false))
     return t('인터넷 연결을 확인해 주세요. 연결되면 다시 시도해 주세요.', 'Check your internet connection, then try again.');
+  if (/(?:^|\/)(?:unauthenticated|user-token-expired|user-disabled|invalid-user-token|invalid-refresh-token)$/.test(error?.code || ''))
+    return t('로그인이 끝났습니다. 로그아웃한 뒤 다시 로그인해 주세요.', 'Your sign-in has ended. Please log out and log in again.');
   if (['permission-denied', 'storage/unauthorized'].includes(error?.code)) return t('이 계정은 아직 작품을 등록하거나 수정할 수 없습니다. 관리 메뉴의 ‘구독 및 계정 관리’에서 이용 상태를 확인해 주세요.',
     'This account cannot add or edit artworks yet. Check your access under Manage → Subscription and account.');
   return '';
@@ -10711,7 +10721,10 @@ async function refreshServices() {
   // its first screen after a sign-in or a restart, the page they were on after a reload of the same tab.
   const ownFirst = publicEntry && cloudAvailable();
   if ((freshSignIn || keptPage || ownFirst) && (!localMode || browserPreviewOnly) && !requestedPublic && !requestedPreview && !requestedCollectorSlug) {
-    await enterLocal(freshSignIn || !keptPage ? 'home' : keptPage);
+    const begin = freshSignIn || !keptPage;
+    if (begin) { resetBrowsing(); try { history.scrollRestoration = 'manual'; } catch {} }
+    await enterLocal(begin ? 'home' : keptPage);
+    if (begin) window.scrollTo?.({top: 0, left: 0, behavior: 'instant'});
     if (generation !== authGeneration) return;
   }
   if (cloudAvailable() && !inOwnArchive()) void loadOwnProfile(generation);
@@ -11995,6 +12008,16 @@ function sortWorks(works) {
 // come from the listed works themselves; in COSMOS a chosen filter first reads the remaining public works.
 const facet = {material: '', year: '', size: ''};
 // ELSOL 2026-12-28 (대표 지시): the logo returns to a clean start: no search words, no filter, filters closed.
+// Only what was being looked at: search, filters, sorting, selections, open viewer. Never works, Bio, QR, language, Aa+ or drafts.
+function resetBrowsing() {
+  if (viewer.open) viewer.close();
+  adminView = {tab: 'dashboard', uid: ''}; adminSearch = '';
+  editId = null; uploadFields.clear(); pdfSelection.clear();
+  feedType = 'works'; feedScope = null; resetFeed();
+  clearFilters(); workSort = 'default';
+  collectionView = {id: '', query: '', page: 1, select: false, reorder: false, picked: new Set()};
+  try { sessionStorage.removeItem(cosmosPositionKey); } catch {}
+}
 function clearFilters() { query = ''; kind = 'all'; collectionScope = 'all'; countryScope = 'all'; filterOpen = false; for (const key of Object.keys(facet)) facet[key] = ''; }
 let filterOpen = false;
 const facetCount = () => Object.values(facet).filter(Boolean).length;
@@ -14360,12 +14383,7 @@ document.addEventListener('click', async event => {
     // and drafts stay.
     if (action === 'my-archive' && identityReady() && !inOwnArchive()) {
       if (!confirmDiscard(main) || (viewer.open && !confirmDiscard(viewer))) return;
-      if (viewer.open) viewer.close();
-      adminView = {tab: 'dashboard', uid: ''}; adminSearch = '';
-      editId = null; uploadFields.clear(); pdfSelection.clear();
-      feedType = 'works'; feedScope = null; resetFeed();
-      clearFilters();
-      collectionView = {id: '', query: '', page: 1, select: false, reorder: false, picked: new Set()};
+      resetBrowsing();
       await enterLocal('home');
       window.scrollTo?.({top: 0, left: 0, behavior: 'instant'});
       return;
@@ -14384,7 +14402,7 @@ document.addEventListener('click', async event => {
       pdfSelection.clear();
       feedType = 'works';
       feedScope = null;
-      clearFilters();
+      clearFilters(); workSort = 'default';
       const fromName = Boolean(target.closest('#collector-name'));
       collectionView = {id: '', query: '', page: 1, select: false, reorder: false, picked: new Set()};
       navigate('home', false);

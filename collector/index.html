@@ -3963,7 +3963,7 @@ setTimeout(function(){document.documentElement.classList.remove('entry-boot');},
     appendLocalized(doc, print, "span", uiLocalized(copy.print, mode).map(entry => entry.text).join(" · "), mode === "KREN" ? "EN" : mode);
     print.disabled = true;
     print.addEventListener("click", () => preview.print());
-    if (window.CollectorNative?.platform === "apple") print.hidden = true;   // the iPhone and iPad app prints from its own bar
+    if (window.CollectorNative?.platform) print.hidden = true;   // the apps print from their own bar
 
     const main = append(doc, doc.body, "main");
     const paper = append(doc, doc.body, "div", undefined, "paper");
@@ -5432,6 +5432,7 @@ module.exports = QRCode;
       "Sharing is unavailable. Download the image or copy the link."],
     copyError: ["링크를 복사하지 못했습니다. 표시된 주소를 선택해 복사해 주세요.",
       "Could not copy the link. Select and copy the displayed URL."],
+    saveError: ["저장할 수 없습니다. 다시 시도해 주세요.", "Could not save the image. Please try again."],
     printError: ["인쇄창을 열 수 없습니다. 이미지를 다운로드해 인쇄해 주세요.",
       "Could not open the print window. Download the image to print it."]
   };
@@ -5511,7 +5512,7 @@ module.exports = QRCode;
       try { preview.print(); } catch { reportPrintError(); }
     };
     print.addEventListener("click", printPage);
-    if (window.CollectorNative?.platform === "apple") print.hidden = true;
+    if (window.CollectorNative?.platform) print.hidden = true;
     picture.addEventListener("load", () => {
       print.disabled = false;
       printPage();
@@ -5539,6 +5540,13 @@ module.exports = QRCode;
     download.className = "button";
     download.href = png;
     download.download = filename;
+    if (window.CollectorNative?.savesFiles === true) download.addEventListener("click", event => {   // Android app: a data: link saves nothing there
+      event.preventDefault();
+      const bytes = Uint8Array.from(atob(png.slice(png.indexOf(",") + 1)), char => char.charCodeAt(0));
+      window.CollectorNative.saveFile(new File([bytes], filename, {type: "image/png"}))?.catch(error => {
+        if (error?.code !== "cancelled") status.textContent = qrText("saveError", mode);
+      });
+    });
 
     const navigator = window.navigator;
     if (typeof navigator.clipboard?.writeText === "function") {
@@ -11286,7 +11294,7 @@ async function fillMyQr(sheet) {
     '<div class="cq-qr" id="cq-qr"></div>' +
     '<div class="cq-actions"><button type="button" class="cq-btn cq-btn-main" data-cq="copy">' + h(qrSheetText('copy')) + '</button>' +
     '<div class="cq-sub"><button type="button" class="cq-btn" data-cq="download">' + h(qrSheetText('download')) + '</button>' +
-    '<button type="button" class="cq-btn" data-cq="share">' + h(qrSheetText('share')) + '</button></div></div>' +
+    (window.CollectorNative?.savesFiles === true && !navigator.share ? '' : '<button type="button" class="cq-btn" data-cq="share">' + h(qrSheetText('share')) + '</button>') + '</div></div>' +   // the Android app has no sharing: it saves the picture
     '<button type="button" class="cq-back">' + h(qrSheetText('back')) + '</button>' +
     '<p class="cq-msg" role="status" aria-live="polite"></p>';
   const box = panel.querySelector('#cq-qr');
@@ -11316,7 +11324,7 @@ async function fillMyQr(sheet) {
       say(qrSheetText('dlStarted'));
     } catch { say(qrSheetText('dlFail'), true); }
   });
-  panel.querySelector('[data-cq="share"]').addEventListener('click', async event => {
+  panel.querySelector('[data-cq="share"]')?.addEventListener('click', async event => {
     const control = event.currentTarget;
     let file;
     try { file = new File([await png], filename, {type: 'image/png'}); } catch { say(qrSheetText('shareFail'), true); return; }
@@ -14340,6 +14348,12 @@ function plainMessage(error) {
     t('처리하지 못했습니다. 잠시 후 다시 시도해 주세요.', 'That did not work. Please try again in a moment.');
 }
 function renderFailure(error) { report(plainMessage(error)); }
+
+// ELSOL 2026-12-31: the store apps show Collector only. Any link that leaves it opens in the phone's browser; in the same window both apps block it.
+if (window.CollectorNative?.platform) document.addEventListener('click', event => {
+  const link = event.target.closest?.('a[href]');
+  if (link?.protocol === 'https:' && !link.hasAttribute('download') && !(link.host === 'dungzaklab.art' && link.pathname.startsWith('/collector/'))) { link.target = '_blank'; link.relList.add('noopener'); }
+}, true);
 
 // Policy pages open in the language of the screen, also in the browser an app opens.
 document.addEventListener('click', event => {

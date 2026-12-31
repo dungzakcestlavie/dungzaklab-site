@@ -2301,6 +2301,13 @@ html[data-contrast="true"]:root #entry-gate .eg-explore:not(#elsol-specificity) 
 .entry-home[hidden]:not(#elsol-specificity) { display: none; }
 /* large text: wide letter spacing would break the brand name into pieces */
 html:is([data-text-scale="200"], [data-text-scale="300"], [data-text-scale="400"]) #entry-gate .eg-brand { letter-spacing: .02em; text-indent: 0; }
+/* ELSOL 2026-12-31 · the product name fits the width of its column, so "Collector" and "ARCHIVE" are never broken in two.
+   It is the logotype only: every other text and button still follows Aa up to 400%. Without container units the rules above stay. */
+.eg-wrap { container-type: inline-size; }
+@supports (width: 1cqi) {
+  html:is([data-text-scale="200"], [data-text-scale="300"], [data-text-scale="400"]) #entry-gate .eg-brand { font-size: min(.95rem, 19cqi); }
+  #entry-gate h1 { font-size: min(clamp(2.1rem, calc(9vw * var(--ui-scale)), 3rem), 21cqi); }
+}
 
 </style>
 <style>
@@ -2814,6 +2821,11 @@ html:root main a.cosmos-site-link:not(#elsol-specificity) { display: inline-bloc
 html:root[data-contrast="true"] main a.cosmos-site-link:not(#elsol-specificity) { color: #FFDC70; background: #000; }
 html main .collector-search.form-grid:not(#elsol-specificity) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px; margin: 0; }
 html main .collector-search.form-grid:not(#elsol-specificity):not(:has(.cs-filter)) { grid-template-columns: minmax(0, 1fr); }
+/* ELSOL 2026-12-31: on covers under 320px the filter takes its own row, so the search hint is never cut */
+@media (max-width: 319px) {
+  html main .collector-search.form-grid:not(#elsol-specificity) { grid-template-columns: minmax(0, 1fr); }
+  html:root main .cs-filter:not(#elsol-specificity) { justify-self: start; }
+}
 main .collector-search > .cs-field { display: block; min-inline-size: 0; }
 html:root main .archive-search:not(#elsol-specificity) { flex-wrap: nowrap; min-height: var(--button); padding: 0 0 0 14px; gap: 0; border: 1px solid var(--field-border); border-radius: var(--radius); background: var(--field-surface); box-shadow: none; }
 html:root main .archive-search:not(#elsol-specificity):focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
@@ -7902,6 +7914,11 @@ html[data-contrast="true"]:root #archivepro-auth-sheet.ap-sheet :is(.ap-sheet-li
 .ap-sheet-label { display: none; margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.35; color: var(--sheet-ink); overflow-wrap: anywhere; hyphens: auto; }
 html[data-text-scale]:not([data-text-scale="100"]) .ap-sheet-label { display: block; }
 html[data-text-scale]:not([data-text-scale="100"]) .ap-sheet-form input::placeholder { color: transparent !important; }
+/* ELSOL 2026-12-31: the same on covers under 320px, where the bilingual hints do not fit */
+@media (max-width: 319px) {
+  .ap-sheet-label { display: block; }
+  .ap-sheet-form input::placeholder { color: transparent !important; }
+}
 .ap-sheet :is(button, a, label, h2, p) { hyphens: auto; }
 .ap-sheet .ap-sheet-btn { font-size: 1.3125rem; }
 .ap-sheet .ap-sheet-link-btn { font-size: 1.25rem; }
@@ -15661,7 +15678,7 @@ if (connectedAuth.capabilities.session) {
     gate.setAttribute('lang', mode === 'EN' ? 'en' : 'ko');
     const link = (key, path) => '<a href="https://dungzaklab.art/collector/' + path + '/"' +
       (window.CollectorNative?.platform ? '' : ' target="_blank" rel="noopener"') + '>' + h(one(key)) + '</a>';
-    gate.innerHTML = '<div class="eg-wrap"><p class="eg-brand" lang="en">ARCHIVE PRO</p><h1 lang="en">Collector Edition</h1>' +
+    gate.innerHTML = '<div class="eg-wrap"><p class="eg-brand" lang="en" data-logotype>ARCHIVE PRO</p><h1 lang="en" data-logotype>Collector Edition</h1>' +
       '<p class="eg-art" lang="en">The Art of Collecting</p><p class="eg-tag">' + both('tag') + '</p>' +
       '<div class="eg-actions">' + ['login', 'create', 'explore'].map(key =>
         '<button type="button" class="eg-' + key + '" data-entry-action="' + key + '">' + h(one(key)) + '</button>').join('') + '</div>' +

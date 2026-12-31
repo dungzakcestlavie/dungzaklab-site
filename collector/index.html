@@ -11919,6 +11919,15 @@ async function setQR() {
     }
     const profile = state.profile;
     if (!profile?.public) return;
+    if (commonAccount() && authState === 'authenticated') {
+      // ELSOL 2026-12-31: a member's QR carries the same permanent address as "My QR code"; the preview address opens in this browser only.
+      const slug = await ownPermanentSlug();
+      if (container !== byId('qr') || container.children.length) return;
+      if (!slug) throw new Error('address');
+      window.renderCollectorQR(container, publicAddress(slug), {publicationConfirmed: true, mode});
+      if (!(myPage?.slug === slug && myPage.published)) container.insertAdjacentHTML('beforeend', '<p class="form-hint">' + h(qrSheetText('hidden')) + '</p>');
+      return;
+    }
     if (!serverWorkspace) {
       window.renderCollectorQR(container, localPreviewURL(profile.id), {demo: true, mode});
       return;
@@ -13980,7 +13989,7 @@ async function enterLocal(page) {
 }
 // ELSOL 2026-12-25: every page and opened collection is one step of the browser history, so the back button (Android, iOS
 // swipe, browser) returns to the previous page. The viewer and the first screen keep their own steps on top of this.
-let historyBack = false;
+let historyBack = false, viewerSteppedBack = false;   // the second: closing the viewer took its own step back, which is not the back button
 function rememberPage(replace = false) {
   if (!publicEntry || historyBack || typeof history === 'undefined') return;
   const now = history.state || {}, next = {collectorPage: active, collectorCollection: active === 'collection' ? collectionView.id : ''};
@@ -13990,6 +13999,7 @@ function rememberPage(replace = false) {
 }
 window.addEventListener?.('popstate', () => setTimeout(() => {
   const step = history.state;
+  if (viewerSteppedBack) { viewerSteppedBack = false; if (localMode && !viewer.open) rememberPage(Boolean(step?.collectorViewer)); return; }   // ELSOL 2026-12-31: a page opened right after closing the viewer stays
   if (!publicEntry || !step?.collectorPage || step.collectorViewer || viewer.open || window.CollectorEntry?.isShown?.()) return;
   const open = step.collectorPage === 'collection' ? step.collectorCollection || '' : '';
   if (step.collectorPage === active && (active !== 'collection' || open === collectionView.id)) return;
@@ -14590,7 +14600,7 @@ document.addEventListener('click', async event => {
       if (action === 'trash-work') pdfSelection.delete(id);
       navigate('collection');
     }
-    if (action === 'edit' && localMode) { active = 'add'; editId = id; render(true); }
+    if (action === 'edit' && localMode) { active = 'add'; editId = id; render(true); rememberPage(); }
     if (action === 'view-public' || (action === 'view' && localMode)) showViewer({action, id}, target);
     if (action === 'viewer-previous') stepViewer(-1, action);
     if (action === 'viewer-next') stepViewer(1, action);
@@ -14794,7 +14804,7 @@ viewer.addEventListener('close', () => {
   if (!lastEntry) { viewerTrigger?.focus({preventScroll: true}); return; }
   restoreViewerPosition(lastEntry, saved);
   // X / ESC: drop the history entry added on open (back gesture already did).
-  if (viewerHistory && !viewerClosedByHistory) { viewerHistory = false; viewerSettleEntry = lastEntry; try { history.back(); } catch (_) {} }
+  if (viewerHistory && !viewerClosedByHistory) { viewerHistory = false; viewerSettleEntry = lastEntry; viewerSteppedBack = true; try { history.back(); } catch (_) { viewerSteppedBack = false; } }
   // A history step may restore its own scroll after this event; settle on the last artwork once more.
   const settle = () => {
     if (!viewer.open && (document.activeElement === viewerCard(lastEntry) || document.activeElement === document.body)) {

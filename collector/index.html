@@ -8018,6 +8018,10 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-pair .ap-sheet-link-btn { wi
     close: { kr: '로그인 닫기', en: 'Close sign in' },
     age: { kr: '만 14세 이상입니다.', en: 'I am 14 or older.' },
     ageNeeded: { kr: '계정을 만들려면 만 14세 이상임을 확인해 주세요.', en: 'Confirm that you are at least 14 to create an account.' },
+    ageBlocked: { kr: '이 기기의 스토어 계정이 만 14세 미만으로 확인되어 로그인과 회원가입을 이용할 수 없습니다. 공개 작품은 계속 보실 수 있습니다. 나이가 잘못되었다면 스토어 계정 설정에서 바로잡아 주세요.',
+      en: 'The store account on this device is confirmed as under 14, so log-in and sign-up are not available. You can still view public works. If the age is wrong, correct it in your store account settings.' },
+    ageVerify: { kr: '계정을 만들려면 먼저 Google Play에서 연령 확인을 마쳐야 합니다. 확인한 뒤 다시 눌러 주세요.',
+      en: 'Google Play needs to confirm your age before you can create an account. Confirm it there, then try again.' },
     google: { kr: 'Google로 계속하기', en: 'Continue with Google' },
     apple: { kr: 'Apple로 계속하기', en: 'Continue with Apple' },
     appleSoon: { kr: 'Apple 로그인은 Apple 웹 로그인 설정이 완료된 후 사용할 수 있습니다. 지금은 Google 또는 이메일로 로그인해 주세요.',
@@ -8102,6 +8106,8 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-pair .ap-sheet-link-btn { wi
     'archivepro/artist-unverified': { kr: 'Artist Edition 계정의 이메일 인증이 끝나지 않았습니다. Artist Edition에서 인증을 마친 뒤 다시 로그인해 주세요.', en: 'Your Artist Edition email is not verified yet. Verify it in Artist Edition, then log in again.' },
     'archivepro/artist-unavailable': { kr: 'Artist Edition 계정을 지금 확인할 수 없습니다. 잠시 후 다시 시도해 주세요.', en: 'Your Artist Edition account cannot be checked right now. Please try again shortly.' },
     'auth/unauthorized-domain': { kr: '이 주소에서는 로그인을 사용할 수 없습니다.', en: 'Sign-in is not available on this address.' },
+    'collector/age-blocked': T.ageBlocked,
+    'collector/age-verify': T.ageVerify,
     'collector/standby': T.standby
   };
   var GENERIC = { kr: '요청을 처리할 수 없습니다. 잠시 후 다시 시도해 주세요.', en: 'The request could not be completed. Please try again.' };
@@ -8166,6 +8172,15 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-pair .ap-sheet-link-btn { wi
     el.textContent = text || '';
     el.classList.toggle('ap-sheet-msg-error', !!isError);
   }
+  // Store apps in places whose law asks for it: the store's age range comes before the person's own confirmation.
+  function inApp() { return !!(window.CollectorNative && window.CollectorNative.platform && window.CollectorNative.age); }
+  function storeAge(creating) {
+    if (!inApp()) return Promise.resolve();
+    return window.CollectorNative.age(true).then(function (state) {
+      if (state === 'blocked') throw { code: 'collector/age-blocked' };
+      if (creating && state === 'verify') throw { code: 'collector/age-verify' };
+    });
+  }
   function heading(key) { return '<h2 class="ap-sheet-heading ap-sheet-title" tabindex="-1">' + esc(t(key)) + '</h2>'; }
   function legal() {
     if (window.CollectorNative?.enabled) return '<p class="ap-sheet-note ap-sheet-legal"><a class="ap-sheet-link" href="/collector/terms/">' + esc(t('termsItem')) + '</a> · <a class="ap-sheet-link" href="/collector/privacy/">' + esc(t('privacyItem')) + '</a></p>';
@@ -8188,7 +8203,9 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-pair .ap-sheet-link-btn { wi
       busy(btn, true, t('connecting'));
       var keep = remember();
       if (beforeStart) beforeStart();
-      (window.CollectorNative ? window.CollectorNative.signIn(method,keep,engine) : engine[method]({remember:keep}))
+      // On the web the provider's window must open inside the tap, so nothing waits in front of it there.
+      (inApp() ? storeAge(false).then(function () { return window.CollectorNative.signIn(method,keep,engine); })
+        : window.CollectorNative ? window.CollectorNative.signIn(method,keep,engine) : engine[method]({remember:keep}))
         .then(after, function (e) { signupDraft = null; msg(errText(e), true); }).then(function () { busy(btn, false); });
     }
     if (window.CollectorNative?.platform) {
@@ -8236,7 +8253,7 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-pair .ap-sheet-link-btn { wi
       var f = e.target, btn = f.querySelector('button[type=submit]');
       if (btn.disabled) return;
       busy(btn, true, t('signingIn'));
-      engine.signIn({ email: f.email.value, password: f.password.value, remember: f.keep.checked })
+      storeAge(false).then(function () { return engine.signIn({ email: f.email.value, password: f.password.value, remember: f.keep.checked }); })
         .then(after, function (err) { msg(errText(err), true); }).then(function () { busy(btn, false); f.password.value = ''; });
     });
     panel.querySelector('.ap-sheet-find').addEventListener('click', function () { show('find'); });
@@ -8291,7 +8308,7 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-pair .ap-sheet-link-btn { wi
       var values = readProfile(f, age);
       if (!values) return;
       busy(btn, true, t('signingUp'));
-      engine.register({ email: f.email.value, password: f.password.value, consent: true })
+      storeAge(true).then(function () { return engine.register({ email: f.email.value, password: f.password.value, consent: true }); })
         .then(function (s) { if (engine.saveSignup && s && /^(?:authenticated|verification-required)$/.test(s.status)) engine.saveSignup(values); return after(s); },
           function (err) { msg(errText(err), true); }).then(function () { busy(btn, false); });
     });
@@ -8315,10 +8332,16 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-pair .ap-sheet-link-btn { wi
       e.preventDefault();
       var values = readProfile(f, f.age);
       if (!values) return;
-      engine.saveSignup(values);
-      signupDraft = null; view = 'login';
-      close();
-      window.dispatchEvent(new CustomEvent('collector:signup-saved'));
+      var btn = f.querySelector('button[type=submit]');
+      if (btn.disabled) return;
+      busy(btn, true);
+      storeAge(true).then(function () {
+        if (!btn.isConnected) return;
+        engine.saveSignup(values);
+        signupDraft = null; view = 'login';
+        close();
+        window.dispatchEvent(new CustomEvent('collector:signup-saved'));
+      }).catch(function (err) { msg(errText(err), true); }).then(function () { busy(btn, false); });
     });
     panel.querySelector('.ap-sheet-cancel').addEventListener('click', leaveConsent);
   }
@@ -8497,8 +8520,24 @@ html:root #archivepro-auth-sheet.ap-sheet .ap-sheet-pair .ap-sheet-link-btn { wi
     e.preventDefault(); e.stopImmediatePropagation();
     open(target);
   }, true);
+  // A session already open on a device whose store says under 14 is closed. Nothing in the account is changed or deleted.
+  var ageClosing = false;
+  function closeUnderAge() {
+    if (!inApp() || ageClosing) return;
+    window.CollectorNative.age().then(function (state) {
+      if (state !== 'blocked' || !engine.currentUid() || ageClosing) return;
+      ageClosing = true;
+      signupDraft = null; view = 'login';
+      return engine.signOut().then(function () {
+        if (frame.hidden) open('login'); else show('login');
+        msg(t('ageBlocked'), true);
+      }).then(function () { ageClosing = false; }, function () { ageClosing = false; });
+    });
+  }
+  closeUnderAge();
   engine.onChange(function (s) {
     if (s.status !== 'authenticated') return;
+    closeUnderAge();
     askConsent().then(function (asked) {
       if (!asked && !frame.hidden && view !== 'verify' && view !== 'consent' && !(engine.linkPending && engine.linkPending()) && !(engine.artistLinkPending && engine.artistLinkPending())) close();
     });
@@ -8711,6 +8750,21 @@ window.CollectorPrimaryLink = (function () {
       } catch { fail(); }
     });
   }
+  // Age range from Apple or Google Play. The app asks only where the law requires it and answers 'none' everywhere else.
+  // Kept in this page's memory only: never stored, never sent to a server, never used for anything but this check.
+  // blocked: the store says under 14 · verify: Google Play still has to check the age · open: the usual confirmation applies.
+  let ageState = 'unknown', ageAsking = null;
+  function age(refresh) {
+    if (!platform) return Promise.resolve('open');
+    if (ageAsking) return ageAsking;
+    if (ageState === 'open' || (ageState !== 'unknown' && !refresh)) return Promise.resolve(ageState);
+    ageAsking = native('ageRange').then(r => {
+      if (r.age === 'shared' && Number.isInteger(r.ageUpper) && r.ageUpper < 14) return 'blocked';
+      return r.age === 'verify' ? 'verify' : ['none','shared','declined'].includes(r.age) ? 'open' : 'unknown';
+    // No answer keeps what is already known; an app without this check answers the same way.
+    }, () => ageState).then(state => { ageAsking = null; return ageState = state; });
+    return ageAsking;
+  }
   const app = () => window.firebase.app('archivepro-collector');
   function callable() {
     const functions = app().functions('us-east1');
@@ -8858,7 +8912,7 @@ window.CollectorPrimaryLink = (function () {
       })().catch(() => done({code:'unavailable'}));
     });
   }
-  window.CollectorNative = Object.freeze({platform,enabled,gateway,signIn,appleProof,store,readPage,saveFile,savesFiles:!!files,
+  window.CollectorNative = Object.freeze({platform,enabled,gateway,signIn,appleProof,store,readPage,saveFile,savesFiles:!!files,age,
     capabilities:()=>native('capabilities')});
 })();
 

@@ -2320,6 +2320,8 @@ html:is([data-text-scale="200"], [data-text-scale="300"], [data-text-scale="400"
 @supports (width: 1cqi) {
   html:is([data-text-scale="200"], [data-text-scale="300"], [data-text-scale="400"]) #entry-gate .eg-brand { font-size: min(.9rem, 19cqi); }
   #entry-gate h1 { font-size: min(clamp(2.1rem, calc(9vw * var(--ui-scale)), 3.1rem), 19.5cqi); }
+  /* at 100% always one line, as in the Artist Edition: real Georgia needs 9.1em for the name */
+  html:not([data-text-scale="150"], [data-text-scale="200"], [data-text-scale="300"], [data-text-scale="400"]) #entry-gate h1 { font-size: min(clamp(2.1rem, 9vw, 3.1rem), 10.5cqi); }
 }
 
 </style>
